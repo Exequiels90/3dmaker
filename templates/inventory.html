@@ -41,7 +41,8 @@
             <div class="col-md-5"><label for="productName">{{ _('Nombre') }}</label><input type="text" id="productName" class="form-control" required></div>
             <div class="col-md-3"><label for="productCategory">{{ _('Categoría') }}</label><select id="productCategory" class="form-select"><option value="General">General</option></select></div>
             <div class="col-md-4"><label for="productRetailPrice">{{ _('Precio de venta') }}</label><div class="input-group"><span class="input-group-text">$</span><input type="number" id="productRetailPrice" class="form-control" min="0" step="0.01" placeholder="{{ _('vacío = precio sugerido') }}"></div></div>
-            <div class="col-12"><label for="productDescription">{{ _('Descripción para el catálogo') }} <span class="opt">({{ _('opcional') }})</span></label><textarea id="productDescription" class="form-control" rows="3" placeholder="{{ _('Medidas, material, para qué sirve...') }}"></textarea></div>
+            <div class="col-md-8"><label for="productDescription">{{ _('Descripción para el catálogo') }} <span class="opt">({{ _('opcional') }})</span></label><textarea id="productDescription" class="form-control" rows="3" placeholder="{{ _('Material, para qué sirve, detalles...') }}"></textarea></div>
+            <div class="col-md-4"><label for="productDimensions">{{ _('Medidas') }} <span class="opt">({{ _('opcional') }})</span></label><input type="text" id="productDimensions" class="form-control" maxlength="120" placeholder="{{ _('Ej: 12 x 8 x 5 cm') }}"><small class="form-text">{{ _('Ancho × profundidad × alto. Se muestra en la ficha del catálogo.') }}</small></div>
         </div>
     </div>
 
@@ -187,7 +188,7 @@ document.getElementById('toggleNewProductForm').addEventListener('click', functi
     const btn = document.getElementById('saveProductBtn');
     if (form.style.display === 'block' && !btn.hasAttribute('data-product-id')) { closeProductForm(); return; }
     btn.removeAttribute('data-product-id');
-    ['productName', 'productDescription', 'productRetailPrice', 'productWeight', 'productMaterialCost', 'productPrintTime',
+    ['productName', 'productDescription', 'productDimensions', 'productRetailPrice', 'productWeight', 'productMaterialCost', 'productPrintTime',
      'productPowerConsumption', 'productImageUrl', 'productVideoUrl'].forEach(id => { document.getElementById(id).value = ''; });
     document.getElementById('productPostTime').value = 0;
     document.getElementById('productAdditional').value = 0;
@@ -312,6 +313,7 @@ async function saveProduct() {
         name: document.getElementById('productName').value,
         category: categoryValue,
         description: document.getElementById('productDescription').value || null,
+        dimensions: document.getElementById('productDimensions').value.trim(),
         retail_price: parseFloat(document.getElementById('productRetailPrice').value) || 0,
         slicer_weight: parseFloat(document.getElementById('productWeight').value),
         material_cost: parseFloat(document.getElementById('productMaterialCost').value) || 0,
@@ -348,6 +350,7 @@ async function saveProduct() {
             document.getElementById('newProductForm').style.display = 'none';
             document.getElementById('productName').value = '';
             document.getElementById('productDescription').value = '';
+            document.getElementById('productDimensions').value = '';
             document.getElementById('productRetailPrice').value = '';
             document.getElementById('productWeight').value = '';
             document.getElementById('productPrintTime').value = '';
@@ -502,6 +505,7 @@ function editProduct(productId) {
             document.getElementById('productName').value = product.name;
             document.getElementById('productCategory').value = product.category || 'General';
             document.getElementById('productDescription').value = product.description || '';
+            document.getElementById('productDimensions').value = product.dimensions || '';
             document.getElementById('productRetailPrice').value = product.retail_price || 0;
             document.getElementById('productWeight').value = product.slicer_weight;
             document.getElementById('productMaterialCost').value = product.material_cost || 0;
@@ -554,6 +558,7 @@ async function updateProduct(productId) {
         name: document.getElementById('productName').value,
         category: document.getElementById('productCategory').value || 'General',
         description: document.getElementById('productDescription').value || null,
+        dimensions: document.getElementById('productDimensions').value.trim(),
         retail_price: parseFloat(document.getElementById('productRetailPrice').value) || 0,
         slicer_weight: parseFloat(document.getElementById('productWeight').value),
         material_cost: parseFloat(document.getElementById('productMaterialCost').value) || 0,
@@ -590,6 +595,7 @@ async function updateProduct(productId) {
             document.getElementById('newProductForm').style.display = 'none';
             document.getElementById('productName').value = '';
             document.getElementById('productDescription').value = '';
+            document.getElementById('productDimensions').value = '';
             document.getElementById('productRetailPrice').value = '';
             document.getElementById('productWeight').value = '';
             document.getElementById('productMaterialCost').value = '';

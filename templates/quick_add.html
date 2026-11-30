@@ -301,6 +301,11 @@
                 </div>
 
                 <div class="field">
+                    <label>{{ _('Medidas') }}</label>
+                    <input type="text" id="qDimensions" maxlength="120" placeholder="{{ _('Ej: 12 x 8 x 5 cm (opcional)') }}">
+                </div>
+
+                <div class="field">
                     <label>{{ _('Fotos') }}</label>
                     <button type="button" class="photo-upload-btn" onclick="document.getElementById('qPhotoFileInput').click()">
                         <i class="fas fa-camera"></i> {{ _('Sacar o elegir fotos') }}
@@ -467,6 +472,7 @@
                 name: name,
                 category: document.getElementById('qCategory').value.trim() || 'General',
                 description: document.getElementById('qDescription').value.trim() || null,
+                dimensions: document.getElementById('qDimensions').value.trim() || null,
                 retail_price: parseFloat(document.getElementById('qPrice').value) || 0,
                 images: images,
                 image_url: images.length > 0 ? images[0] : null,

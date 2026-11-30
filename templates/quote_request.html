@@ -161,10 +161,7 @@
             <h2>{{ _('¡Listo, lo recibimos!') }}</h2>
             <p>{{ _('Vamos a revisar tu pedido y te contactamos con el presupuesto lo antes posible.') }}</p>
             <div class="actions">
-                {% if config and config.whatsapp_url %}
-                <a href="{{ config.whatsapp_url }}{{ '&' if '?' in config.whatsapp_url else '?' }}text={{ _('¡Hola! Te acabo de mandar un pedido de presupuesto desde la web.') | urlencode }}" target="_blank" rel="noopener" class="btn btn-wa btn-block"><i class="fab fa-whatsapp"></i> {{ _('Seguir la charla por WhatsApp') }}</a>
-                {% endif %}
-                <a href="{{ url_for('main.public_catalog') }}" class="btn btn-outline btn-block">{{ _('Ver el catálogo') }}</a>
+                <a href="{{ url_for('main.public_catalog') }}" class="btn btn-dark btn-block">{{ _('Ver el catálogo') }}</a>
             </div>
         </div>
     </section>

@@ -89,6 +89,7 @@ def _ensure_new_columns(db_path):
         'product': [
             ('video_url', 'VARCHAR(500)'),
             ('colors_json', 'TEXT'),
+            ('dimensions', 'VARCHAR(120)'),
         ],
         'customer_order': [
             ('tracking_code', 'VARCHAR(20)'),
@@ -179,6 +180,17 @@ CSRF_EXEMPT_PATHS = {'/api/customer-orders/create', '/api/quote-requests/create'
 
 def _install_security(app):
     """Protección CSRF (token por sesión) + respuestas claras cuando se supera un límite."""
+    @app.after_request
+    def _retry_pending_telegram(response):
+        # Reintenta avisos de Telegram que fallaron por el proxy (máx. 1 vez por minuto)
+        if not request.path.startswith('/static/'):
+            try:
+                from routes import flush_telegram_queue
+                flush_telegram_queue()
+            except Exception:
+                pass
+        return response
+
     import hmac
     import secrets
     from flask import jsonify, flash, redirect, render_template_string

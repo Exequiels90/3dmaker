@@ -108,12 +108,120 @@ def _thumb_url(url):
 
 # ==================== TELEGRAM NOTIFICATIONS ====================
 
-def send_telegram_message(text, config=None, force=False):
+TELEGRAM_RETRIES = 4
+
+
+def _mask_token(text):
+    """Saca el token del bot de los mensajes de error antes de escribirlos en el log."""
+    import re
+    return re.sub(r'bot\d+:[\w-]+', 'bot***', str(text))
+
+
+def _telegram_request(method, config, data=None, json_payload=None, file_path=None, timeout=10):
+    """Llama a la API de Telegram reintentando ante fallas de red.
+
+    En PythonAnywhere (cuenta gratis) todo sale por un proxy que a veces
+    responde "503 Tunnel connection failed" de forma intermitente: un solo
+    intento hace que el aviso llegue "a veces sí, a veces no". Por eso se
+    reintenta varias veces con una pausa corta antes de darlo por perdido.
+    Devuelve (ok, motivo)."""
+    import time
+    url = f"https://api.telegram.org/bot{config.telegram_bot_token}/{method}"
+    last_error = ''
+    for attempt in range(1, TELEGRAM_RETRIES + 1):
+        try:
+            if file_path:
+                with open(file_path, 'rb') as f:
+                    response = requests.post(url, data=data, files={"document": f}, timeout=(5, timeout))
+            else:
+                response = requests.post(url, json=json_payload, timeout=(5, timeout))
+            if response.status_code == 200:
+                return True, ''
+            last_error = f"HTTP {response.status_code}: {response.text[:300]}"
+            # 4xx (token/chat_id mal cargados, HTML inválido) no se arregla reintentando
+            if 400 <= response.status_code < 500 and response.status_code != 429:
+                break
+        except requests.RequestException as e:
+            last_error = _mask_token(e)
+        if attempt < TELEGRAM_RETRIES:
+            time.sleep(0.7 * attempt)
+    print(f"⚠️ Telegram ({method}) falló tras {attempt} intento(s): {_mask_token(last_error)[:400]}")
+    return False, last_error
+
+
+def _telegram_queue_path():
+    from flask import current_app
+    return os.path.join(current_app.instance_path, 'telegram_pendientes.json')
+
+
+def _telegram_queue(item):
+    """Guarda un aviso que no se pudo mandar para reintentarlo más tarde."""
+    try:
+        path = _telegram_queue_path()
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        pending = []
+        if os.path.exists(path):
+            with open(path, encoding='utf-8') as f:
+                pending = json.load(f)
+        pending.append(dict(item, queued_at=datetime.utcnow().isoformat()))
+        with open(path, 'w', encoding='utf-8') as f:
+            json.dump(pending[-50:], f, ensure_ascii=False)
+    except Exception as e:
+        print(f"⚠️ No se pudo guardar el aviso pendiente de Telegram: {e}")
+
+
+_last_telegram_flush = {'t': 0.0}
+
+
+def flush_telegram_queue(min_interval=60):
+    """Reintenta los avisos pendientes (como mucho una vez por minuto).
+    Se llama al final de las visitas a la web, así un aviso que falló por el
+    proxy llega igual unos minutos después."""
+    import time
+    now = time.time()
+    if now - _last_telegram_flush['t'] < min_interval:
+        return
+    _last_telegram_flush['t'] = now
+    try:
+        path = _telegram_queue_path()
+        if not os.path.exists(path):
+            return
+        with open(path, encoding='utf-8') as f:
+            pending = json.load(f)
+        if not pending:
+            return
+        config = GlobalConfig.get_singleton()
+        if not config or not config.telegram_bot_token or not config.telegram_chat_id:
+            return
+        remaining = []
+        for item in pending:
+            # descartar avisos de más de 3 días
+            try:
+                if datetime.utcnow() - datetime.fromisoformat(item.get('queued_at')) > timedelta(days=3):
+                    continue
+            except Exception:
+                pass
+            if remaining:  # si ya falló uno, no insistir con el resto en esta pasada
+                remaining.append(item)
+                continue
+            text = item.get('text', '')
+            if item.get('file_path') and os.path.exists(item['file_path']):
+                ok, _ = _telegram_request('sendDocument', config, data={'chat_id': config.telegram_chat_id, 'caption': text[:1024], 'parse_mode': 'HTML'}, file_path=item['file_path'], timeout=20)
+            else:
+                ok, _ = _telegram_request('sendMessage', config, json_payload={'chat_id': config.telegram_chat_id, 'text': '🔁 <i>(aviso demorado)</i>\n' + text, 'parse_mode': 'HTML', 'disable_web_page_preview': True})
+            if not ok:
+                remaining.append(item)
+        with open(path, 'w', encoding='utf-8') as f:
+            json.dump(remaining, f, ensure_ascii=False)
+    except Exception as e:
+        print(f"⚠️ Error reintentando avisos de Telegram: {e}")
+
+
+def send_telegram_message(text, config=None, force=False, queue_on_fail=True):
     """Envía un mensaje de texto por Telegram usando el bot configurado.
-    No lanza excepciones: si falla (token/chat_id mal cargados, sin internet,
-    Telegram caído, etc.) sólo lo deja registrado en consola para no romper
-    el flujo de creación de pedidos. `force=True` ignora el interruptor de
-    notificaciones activas (se usa para el botón de "enviar prueba")."""
+    No lanza excepciones: si falla no rompe el flujo del pedido; reintenta
+    varias veces y, si igual no sale, lo deja en cola para mandarlo después.
+    `force=True` ignora el interruptor de notificaciones activas (botón de prueba)."""
     try:
         config = config or GlobalConfig.get_singleton()
         if not config:
@@ -122,22 +230,28 @@ def send_telegram_message(text, config=None, force=False):
             return False
         if not config.telegram_bot_token or not config.telegram_chat_id:
             return False
-
-        url = f"https://api.telegram.org/bot{config.telegram_bot_token}/sendMessage"
         payload = {
             'chat_id': config.telegram_chat_id,
             'text': text,
             'parse_mode': 'HTML',
             'disable_web_page_preview': True
         }
-        response = requests.post(url, json=payload, timeout=8)
-        if response.status_code != 200:
-            print(f"⚠️ Telegram respondió {response.status_code}: {response.text}")
-            return False
-        return True
+        ok, error = _telegram_request('sendMessage', config, json_payload=payload)
+        if not ok and queue_on_fail and not error.startswith('HTTP 4'):
+            _telegram_queue({'text': text})
+        return ok
     except Exception as e:
-        print(f"⚠️ No se pudo enviar la notificación de Telegram: {e}")
+        print(f"⚠️ No se pudo enviar la notificación de Telegram: {_mask_token(e)}")
         return False
+
+
+def _clean_dimensions(value):
+    """Medidas tal como las escribe el dueño (ej: "12 x 8 x 5 cm"), prolijas y acotadas."""
+    import re as _re
+    text = _re.sub(r'\s+', ' ', str(value or '')).strip()[:120]
+    # "12x8x5" o "12 x 8 x 5" → "12 × 8 × 5" (sólo entre números)
+    text = _re.sub(r'(?<=\d)\s*[xX×*]\s*(?=\d)', ' × ', text)
+    return text or None
 
 
 def _h(value):
@@ -181,7 +295,7 @@ def notify_new_customer_order(customer_order):
 
 def send_telegram_document(file_path, caption='', config=None, force=False):
     """Envía un archivo (ej: STL de una cotización) directo al Telegram del dueño.
-    Igual que send_telegram_message, nunca lanza excepciones."""
+    Igual que send_telegram_message: reintenta, encola si falla y nunca lanza excepciones."""
     try:
         config = config or GlobalConfig.get_singleton()
         if not config:
@@ -192,18 +306,14 @@ def send_telegram_document(file_path, caption='', config=None, force=False):
             return False
         if not os.path.exists(file_path):
             return False
-
-        url = f"https://api.telegram.org/bot{config.telegram_bot_token}/sendDocument"
-        with open(file_path, 'rb') as f:
-            files = {'document': f}
-            data = {'chat_id': config.telegram_chat_id, 'caption': caption[:1024], 'parse_mode': 'HTML'}
-            response = requests.post(url, data=data, files=files, timeout=20)
-        if response.status_code != 200:
-            print(f"⚠️ Telegram (documento) respondió {response.status_code}: {response.text}")
-            return False
-        return True
+        data = {'chat_id': config.telegram_chat_id, 'caption': caption[:1024], 'parse_mode': 'HTML'}
+        ok, error = _telegram_request('sendDocument', config, data=data, file_path=file_path, timeout=20)
+        if not ok and not error.startswith('HTTP 4'):
+            _telegram_queue({'text': caption, 'file_path': file_path})
+            return None  # encolado: que el llamador no mande además el texto suelto
+        return ok
     except Exception as e:
-        print(f"⚠️ No se pudo enviar el archivo por Telegram: {e}")
+        print(f"⚠️ No se pudo enviar el archivo por Telegram: {_mask_token(e)}")
         return False
 
 
@@ -224,8 +334,15 @@ def notify_new_quote_request(quote):
 
         if quote.file_path:
             full_path = os.path.join(_quote_upload_dir(), quote.file_path)
-            sent_with_file = send_telegram_document(full_path, caption=text)
-            if sent_with_file:
+            if len(text) <= 1000:
+                # None = quedó en cola con el archivo; no duplicar con el texto suelto
+                if send_telegram_document(full_path, caption=text) is not False:
+                    return
+            else:
+                # Telegram corta los epígrafes en 1024 caracteres (y un corte a mitad
+                # de una etiqueta HTML hace que rechace el mensaje): texto aparte.
+                send_telegram_message(text)
+                send_telegram_document(full_path, caption=f"📎 Archivo de la cotización #{quote.id}")
                 return
         send_telegram_message(text)
     except Exception as e:
@@ -1167,6 +1284,7 @@ def api_products():
         'thumb_url': _thumb_url(_to_direct_image_url(p.image_url)) if p.image_url else None,
         'colors': p.colors,
         'video_url': p.video_url,
+        'dimensions': p.dimensions or '',
         'images': [img.image_url for img in p.images] if hasattr(p, 'images') else [],
         'enable_quantity_discounts': p.enable_quantity_discounts,
         'visible': p.visible,
@@ -1246,6 +1364,7 @@ def api_products_create():
             additional_costs=data.get('additional_costs', 0),
             image_url=data.get('image_url'),
             video_url=data.get('video_url') or None,
+            dimensions=_clean_dimensions(data.get('dimensions')),
             enable_quantity_discounts=data.get('enable_quantity_discounts', True),
             visible=data.get('visible', True),
             quantity_discounts_json=data.get('quantity_discounts_json'),
@@ -1319,6 +1438,8 @@ def api_products_update(product_id):
         product.additional_costs = data.get('additional_costs', product.additional_costs)
         product.image_url = data.get('image_url', product.image_url)
         product.video_url = data.get('video_url', product.video_url)
+        if 'dimensions' in data:
+            product.dimensions = _clean_dimensions(data.get('dimensions'))
         product.enable_quantity_discounts = data.get('enable_quantity_discounts', product.enable_quantity_discounts)
         if 'colors' in data:
             product.colors_json = _clean_colors(data.get('colors'))
@@ -2208,7 +2329,8 @@ def api_config_test_telegram():
     ok = send_telegram_message(
         "✅ <b>¡Todo listo!</b>\nAsí se van a ver los avisos de pedidos nuevos.",
         config=config,
-        force=True
+        force=True,
+        queue_on_fail=False
     )
 
     if ok:
@@ -2486,6 +2608,7 @@ def _catalog_product_payload(p, new_cutoff):
         'thumbs': [_thumb_url(i) for i in images],
         'colors': p.colors,
         'video': p.video_url or '',
+        'dimensions': p.dimensions or '',
         'is_new': bool(p.created_at and p.created_at >= new_cutoff),
         'url': url_for('main.public_product', product_id=p.id, slug=_slugify(p.name)),
     }

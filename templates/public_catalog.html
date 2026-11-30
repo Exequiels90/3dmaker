@@ -649,11 +649,34 @@ p { margin: 0; }
 .copy-row button:hover { border-color: var(--ink); }
 .done-actions { display: grid; gap: 10px; margin-top: 18px; }
 
-/* Lightbox */
-.lightbox { position: fixed; inset: 0; z-index: 130; background: rgba(8,9,16,.94); display: none; align-items: center; justify-content: center; padding: 40px; }
-.lightbox.open { display: flex; animation: fadeIn .2s ease; }
-.lightbox img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 12px; }
-.lightbox button { position: absolute; top: 20px; right: 20px; width: 46px; height: 46px; border-radius: 50%; background: rgba(255,255,255,.12); color: #fff; font-size: 18px; }
+/* Visor de fotos con zoom */
+.lightbox { position: fixed; inset: 0; z-index: 130; background: rgba(8,9,16,.96); display: none; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.lightbox.open { display: block; animation: fadeIn .2s ease; }
+.lb-img { position: absolute; left: 50%; top: 50%; max-width: calc(100vw - 32px); max-height: calc(100vh - 120px); max-height: calc(100dvh - 120px); transform-origin: 0 0; will-change: transform; cursor: zoom-in; border-radius: 8px; -webkit-user-drag: none; }
+.lightbox.zoomed .lb-img { cursor: grab; border-radius: 0; }
+.lightbox.dragging .lb-img { cursor: grabbing; }
+.lightbox.anim .lb-img { transition: transform .25s var(--ease); }
+.lb-btn { position: absolute; z-index: 2; width: 46px; height: 46px; border-radius: 50%; background: rgba(255,255,255,.14); color: #fff; font-size: 18px; display: grid; place-items: center; backdrop-filter: blur(6px); transition: background .15s; }
+.lb-btn:hover { background: rgba(255,255,255,.26); }
+.lb-close { top: 16px; right: 16px; }
+.lb-prev, .lb-next { top: 50%; transform: translateY(-50%); }
+.lb-prev { left: 16px; } .lb-next { right: 16px; }
+.lightbox.zoomed .lb-prev, .lightbox.zoomed .lb-next { display: none; }
+.lb-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); color: rgba(255,255,255,.8); font-size: 13.5px; pointer-events: none; }
+.lb-bar > * { pointer-events: auto; }
+.lb-zoom { display: flex; gap: 6px; }
+.lb-zoom .lb-btn { position: static; width: 40px; height: 40px; font-size: 15px; }
+.lb-hint { opacity: .75; line-height: 1.3; text-align: center; }
+.lb-count { white-space: nowrap; font-variant-numeric: tabular-nums; background: rgba(255,255,255,.12); padding: 6px 12px; border-radius: 999px; }
+.lb-count:empty { display: none; }
+@media (pointer: coarse) { .lb-hint-desk { display: none; } }
+@media (pointer: fine) { .lb-hint-touch { display: none; } }
+.pd-zoom { position: absolute; right: 14px; bottom: 14px; z-index: 2; height: 38px; padding: 0 14px; border-radius: 999px; background: rgba(255,255,255,.92); box-shadow: var(--shadow-sm); display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink); transition: transform .15s; }
+.pd-zoom:hover { transform: scale(1.04); }
+.pd-dims { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2, #f6f7fa); }
+.pd-dims i { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: #fff; border: 1px solid var(--line); color: var(--ink); flex: none; }
+.pd-dims small { display: block; font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); font-weight: 700; }
+.pd-dims strong { font-size: 15px; color: var(--ink); font-variant-numeric: tabular-nums; }
 
 /* Toasts */
 .toasts { position: fixed; z-index: 140; left: 50%; bottom: 24px; transform: translateX(-50%); display: grid; gap: 10px; justify-items: center; pointer-events: none; }
@@ -760,7 +783,7 @@ p { margin: 0; }
     .mobile-bar .btn { height: 44px; padding: 0 18px; font-size: 14px; }
     .wa-fab { bottom: 20px; right: 16px; width: 52px; height: 52px; font-size: 25px; transition: bottom .35s var(--ease), transform .2s; }
     body.has-cart .wa-fab { bottom: calc(84px + env(safe-area-inset-bottom)); }
-    .lightbox { padding: 12px; }
+    .lb-prev, .lb-next { display: none; }
     /* iPhone: con letra < 16px Safari hace zoom al tocar un campo */
     input, textarea, select, .field input, .field textarea, .search input, .stepper input, .track-form input { font-size: 16px !important; }
     .toasts { width: calc(100vw - 32px); bottom: calc(16px + env(safe-area-inset-bottom)); transition: bottom .3s; }
@@ -1098,6 +1121,7 @@ p { margin: 0; }
             <h2 id="pdName"></h2>
             <div class="pd-price"><span class="now" id="pdPrice"></span><span class="was" id="pdWas" hidden></span><span class="unit">{{ _('por unidad') }}</span></div>
             <p class="pd-desc" id="pdDesc"></p>
+            <div class="pd-dims" id="pdDims" hidden><i class="fas fa-ruler-combined"></i><div><small>{{ _('Medidas') }}</small><strong id="pdDimsText"></strong></div></div>
             <div class="pd-colors" id="pdColors" hidden>
                 <div class="pd-colors-head"><span>{{ _('Color') }}:</span> <strong id="pdColorName">{{ _('Elegí uno') }}</strong></div>
                 <div class="swatches" id="pdSwatches" role="radiogroup" aria-label="{{ _('Color') }}"></div>
@@ -1179,10 +1203,7 @@ p { margin: 0; }
                     <button type="button" id="doneCopy"><i class="far fa-copy"></i> {{ _('Copiar') }}</button>
                 </div>
                 <div class="done-actions">
-                    {% if config and config.whatsapp_url %}
-                    <a class="btn btn-wa btn-block" id="doneNotify" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> {{ _('Avisar por WhatsApp que hice el pedido') }}</a>
-                    {% endif %}
-                    <a class="btn btn-outline btn-block" id="doneTrack" target="_blank" rel="noopener"><i class="fas fa-location-crosshairs"></i> {{ _('Ver estado del pedido') }}</a>
+                    <a class="btn btn-dark btn-block" id="doneTrack" target="_blank" rel="noopener"><i class="fas fa-location-crosshairs"></i> {{ _('Ver estado del pedido') }}</a>
                 </div>
             </div>
         </div>
@@ -1191,8 +1212,15 @@ p { margin: 0; }
 </aside>
 
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="{{ _('Imagen ampliada') }}">
-    <button type="button" aria-label="{{ _('Cerrar') }}"><i class="fas fa-xmark"></i></button>
-    <img id="lightboxImg" alt="">
+    <img class="lb-img" id="lightboxImg" alt="" draggable="false">
+    <button type="button" class="lb-btn lb-close" aria-label="{{ _('Cerrar') }}"><i class="fas fa-xmark"></i></button>
+    <button type="button" class="lb-btn lb-prev" aria-label="{{ _('Anterior') }}"><i class="fas fa-chevron-left"></i></button>
+    <button type="button" class="lb-btn lb-next" aria-label="{{ _('Siguiente') }}"><i class="fas fa-chevron-right"></i></button>
+    <div class="lb-bar">
+        <span class="lb-count" id="lbCount"></span>
+        <span class="lb-hint"><span class="lb-hint-desk">{{ _('Doble clic o rueda para acercar') }}</span><span class="lb-hint-touch">{{ _('Pellizcá para acercar') }}</span></span>
+        <div class="lb-zoom"><button type="button" class="lb-btn" id="lbOut" aria-label="{{ _('Alejar') }}"><i class="fas fa-minus"></i></button><button type="button" class="lb-btn" id="lbIn" aria-label="{{ _('Acercar') }}"><i class="fas fa-plus"></i></button></div>
+    </div>
 </div>
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
@@ -1224,7 +1252,7 @@ p { margin: 0; }
         'orderNum': _('Pedido'), 'contactSoon': _('te vamos a contactar pronto para coordinar pago y entrega.'),
         'codeNotFound': _('Ingresá un código válido'), 'video': _('Video'), 'removed': _('Producto quitado'),
         'undo': _('Deshacer'), 'saveLabel': _('Ahorrás'),
-        'pickColor': _('Elegí uno'), 'pickColorFirst': _('Elegí un color para continuar'),
+        'pickColor': _('Elegí uno'), 'pickColorFirst': _('Elegí un color para continuar'), 'zoom': _('Ampliar'),
         'colorToConfirm': _('Color a confirmar')
     }
 } | tojson }}</script>
@@ -1363,6 +1391,13 @@ p { margin: 0; }
             if ($('#lightbox').classList.contains('open')) return closeLightbox();
             if (openLayer) hideLayer(openLayer);
         }
+        if ($('#lightbox').classList.contains('open')) {
+            if (e.key === 'ArrowRight') lbGo(1);
+            if (e.key === 'ArrowLeft') lbGo(-1);
+            if (e.key === '+' || e.key === '=') $('#lbIn').click();
+            if (e.key === '-') $('#lbOut').click();
+            return;
+        }
         if (openLayer && openLayer.id === 'productModal' && !$('#lightbox').classList.contains('open')) {
             if (e.key === 'ArrowRight' && document.activeElement.tagName !== 'INPUT') go(1);
             if (e.key === 'ArrowLeft' && document.activeElement.tagName !== 'INPUT') go(-1);
@@ -1393,8 +1428,10 @@ p { margin: 0; }
         if (!item) { stage.innerHTML = placeholderHTML(); return; }
         let html = item.type === 'img' ? `<img src="${esc(item.src)}" alt="${esc(current.name)}">` : videoEmbed(item.src);
         if (media.length > 1) html += `<button type="button" class="pd-nav prev" aria-label="Anterior"><i class="fas fa-chevron-left"></i></button><button type="button" class="pd-nav next" aria-label="Siguiente"><i class="fas fa-chevron-right"></i></button>`;
+        if (item.type === 'img') html += `<button type="button" class="pd-zoom" aria-label="${T.zoom}"><i class="fas fa-magnifying-glass-plus"></i>${T.zoom}</button>`;
         stage.innerHTML = html;
-        const img = stage.querySelector('img'); if (img) img.addEventListener('click', () => openLightbox(item.src));
+        const img = stage.querySelector('img'); if (img) img.addEventListener('click', () => openLightbox(mediaIdx));
+        const zb = stage.querySelector('.pd-zoom'); if (zb) zb.addEventListener('click', () => openLightbox(mediaIdx));
         const pv = stage.querySelector('.prev'), nx = stage.querySelector('.next');
         if (pv) pv.addEventListener('click', () => go(-1));
         if (nx) nx.addEventListener('click', () => go(1));
@@ -1466,6 +1503,7 @@ p { margin: 0; }
         $('#pdCat').textContent = p.category;
         $('#pdName').textContent = p.name;
         const desc = $('#pdDesc'); desc.textContent = p.description; desc.hidden = !p.description;
+        $('#pdDimsText').textContent = p.dimensions || ''; $('#pdDims').hidden = !p.dimensions;
         $('#pdThumbs').innerHTML = media.length > 1 ? media.map((m, i) => m.type === 'img'
             ? `<button type="button" class="pd-thumb" data-i="${i}"><img src="${esc(m.thumb || m.src)}" alt=""></button>`
             : `<button type="button" class="pd-thumb video" data-i="${i}" aria-label="${T.video}"><i class="fas fa-play"></i></button>`).join('') : '';
@@ -1518,11 +1556,102 @@ p { margin: 0; }
         }
     });
 
-    // Lightbox
-    const lb = $('#lightbox');
-    function openLightbox(src) { $('#lightboxImg').src = src; lb.classList.add('open'); }
-    function closeLightbox() { lb.classList.remove('open'); }
-    lb.addEventListener('click', closeLightbox);
+    // ------------------------------------------------ visor de fotos con zoom
+    // Pellizcar / doble toque / rueda del mouse para acercar, arrastrar para mover.
+    const lb = $('#lightbox'), lbImg = $('#lightboxImg');
+    const hiRes = src => /lh3\.googleusercontent\.com/.test(src) ? src.replace(/=w\d+(-h\d+)?$/, '') + '=w2400' : src;
+    let lbList = [], lbIdx = 0, z = { s: 1, x: 0, y: 0 }, base = { w: 0, h: 0 };
+    const MAXZ = 5;
+    function lbImages() { return media.map((m, i) => ({ m, i })).filter(o => o.m.type === 'img'); }
+    function openLightbox(idx) {
+        lbList = lbImages(); if (!lbList.length) return;
+        lbIdx = Math.max(0, lbList.findIndex(o => o.i === idx));
+        lb.classList.add('open'); lbShow();
+    }
+    function lbShow() {
+        const it = lbList[lbIdx];
+        lbImg.style.visibility = 'hidden';
+        lbImg.onload = () => { lbFit(); lbImg.style.visibility = ''; };
+        lbImg.src = hiRes(it.m.src); lbImg.alt = current ? current.name : '';
+        if (lbImg.complete && lbImg.naturalWidth) lbImg.onload();
+        $('#lbCount').textContent = lbList.length > 1 ? `${lbIdx + 1} / ${lbList.length}` : '';
+        lb.querySelector('.lb-prev').hidden = lb.querySelector('.lb-next').hidden = lbList.length < 2;
+    }
+    function lbFit() {
+        lbImg.style.transform = 'none';
+        const r = lbImg.getBoundingClientRect(); base = { w: r.width, h: r.height };
+        z = { s: 1, x: (innerWidth - base.w) / 2, y: (innerHeight - base.h) / 2 };
+        lbImg.style.left = lbImg.style.top = '0'; lbApply();
+    }
+    function lbClamp() {
+        const w = base.w * z.s, h = base.h * z.s;
+        z.x = w <= innerWidth ? (innerWidth - w) / 2 : Math.min(0, Math.max(innerWidth - w, z.x));
+        z.y = h <= innerHeight ? (innerHeight - h) / 2 : Math.min(0, Math.max(innerHeight - h, z.y));
+    }
+    function lbApply(anim) {
+        lbClamp();
+        lb.classList.toggle('anim', !!anim); lb.classList.toggle('zoomed', z.s > 1.01);
+        lbImg.style.transform = `translate(${z.x}px, ${z.y}px) scale(${z.s})`;
+    }
+    function lbZoomAt(ns, cx, cy, anim) {
+        ns = Math.max(1, Math.min(MAXZ, ns));
+        z.x = cx - (cx - z.x) * (ns / z.s); z.y = cy - (cy - z.y) * (ns / z.s); z.s = ns; lbApply(anim);
+    }
+    function closeLightbox() { lb.classList.remove('open', 'zoomed'); lbImg.removeAttribute('src'); }
+    function lbGo(d) { if (lbList.length < 2 || z.s > 1.01) return; lbIdx = (lbIdx + d + lbList.length) % lbList.length; lbShow(); }
+    lb.querySelector('.lb-close').addEventListener('click', closeLightbox);
+    lb.querySelector('.lb-prev').addEventListener('click', () => lbGo(-1));
+    lb.querySelector('.lb-next').addEventListener('click', () => lbGo(1));
+    $('#lbIn').addEventListener('click', () => lbZoomAt(z.s * 1.6, innerWidth / 2, innerHeight / 2, true));
+    $('#lbOut').addEventListener('click', () => lbZoomAt(z.s / 1.6, innerWidth / 2, innerHeight / 2, true));
+    addEventListener('resize', () => { if (lb.classList.contains('open')) lbFit(); });
+    lb.addEventListener('wheel', e => { e.preventDefault(); lbZoomAt(z.s * Math.exp(-e.deltaY * 0.0022), e.clientX, e.clientY); }, { passive: false });
+    // puntero (mouse y dedos): arrastrar, pellizcar, deslizar para cambiar de foto
+    const ptrs = new Map(); let pinch = null, drag = null, moved = false, lastTap = 0, downOnBg = false;
+    lb.addEventListener('pointerdown', e => {
+        if (e.target.closest('.lb-btn')) return;
+        downOnBg = e.target === lb;
+        lb.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = false;
+        if (ptrs.size === 2) {
+            const [a, b] = [...ptrs.values()];
+            pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), s: z.s, cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2, x: z.x, y: z.y }; drag = null;
+        } else if (ptrs.size === 1) { drag = { sx: e.clientX, sy: e.clientY, x: z.x, y: z.y }; }
+    });
+    lb.addEventListener('pointermove', e => {
+        if (!ptrs.has(e.pointerId)) return;
+        ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pinch && ptrs.size >= 2) {
+            const [a, b] = [...ptrs.values()];
+            const ns = Math.max(1, Math.min(MAXZ, pinch.s * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d));
+            const cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
+            z.s = ns; z.x = cx - (pinch.cx - pinch.x) * (ns / pinch.s); z.y = cy - (pinch.cy - pinch.y) * (ns / pinch.s);
+            moved = true; lbApply();
+        } else if (drag) {
+            const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+            if (Math.abs(dx) + Math.abs(dy) > 6) moved = true;
+            if (z.s > 1.01) { z.x = drag.x + dx; z.y = drag.y + dy; lb.classList.add('dragging'); lbApply(); }
+        }
+    });
+    function ptrEnd(e) {
+        if (!ptrs.has(e.pointerId)) return;
+        ptrs.delete(e.pointerId); lb.classList.remove('dragging');
+        if (pinch) { if (ptrs.size < 2) { pinch = null; drag = null; if (z.s < 1.05) { z.s = 1; lbApply(true); } } return; }
+        if (!drag) return;
+        const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy; drag = null;
+        if (z.s <= 1.01 && moved) {
+            if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) lbGo(dx < 0 ? 1 : -1);
+            else if (dy > 90) closeLightbox();   // deslizar hacia abajo cierra
+            return;
+        }
+        if (moved) return;
+        if (downOnBg && e.pointerType === 'mouse' && z.s <= 1.01) return closeLightbox();  // clic en el fondo
+        // doble clic / doble toque: acercar donde se tocó, o volver al tamaño normal
+        const now = Date.now();
+        if (now - lastTap < 320) { z.s > 1.01 ? lbZoomAt(1, e.clientX, e.clientY, true) : lbZoomAt(2.5, e.clientX, e.clientY, true); lastTap = 0; }
+        else lastTap = now;
+    }
+    lb.addEventListener('pointerup', ptrEnd);
+    lb.addEventListener('pointercancel', ptrEnd);
 
     // ---------------------------------------------------------------- carrito
     const KEY = 'catalog_cart_v2';
@@ -1686,8 +1815,6 @@ p { margin: 0; }
             $('#doneCode').textContent = res.tracking_code || '—';
             $('#doneUrl').value = res.tracking_url || '';
             $('#doneTrack').href = res.tracking_url || '#';
-            const notify = $('#doneNotify');
-            if (notify) notify.href = CFG.whatsapp + (CFG.whatsapp.includes('?') ? '&' : '?') + 'text=' + encodeURIComponent(`${T.orderMsg} #${res.order_id} (${payload.customer_name}).\n${summary}\nTotal: ${money(total)}\n${T.track}: ${res.tracking_url || ''}`);
             setStep('done');
         } catch (err) {
             toast(`<i class="fas fa-triangle-exclamation" style="color:#ff8a9a"></i><span>${esc(err.message || T.error)}</span>`);

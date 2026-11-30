@@ -204,6 +204,7 @@ class Product(db.Model):
     image_url = db.Column(db.String(500), nullable=True)  # URL de imagen del producto
     video_url = db.Column(db.String(500), nullable=True)  # Link de video (Google Drive, YouTube o archivo directo)
     colors_json = db.Column(db.Text, nullable=True)  # Colores disponibles (lista JSON de {name, hex})
+    dimensions = db.Column(db.String(120), nullable=True)  # Medidas para el catálogo (ej: 12 × 8 × 5 cm)
     retail_price = db.Column(db.Float, default=0.0)  # Precio minorista (precio base)
     enable_quantity_discounts = db.Column(db.Boolean, default=True)  # Habilitar descuentos por cantidad
     quantity_discounts_json = db.Column(db.Text, nullable=True)  # Descuentos por cantidad personalizados (JSON)
