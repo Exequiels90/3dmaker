@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ _('Configuración inicial') }}</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b0d18">
+<link rel="icon" href="{{ url_for('static', filename='img/logo_icon.png') }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+<link href="{{ url_for('static', filename='css/public.css') }}" rel="stylesheet">
+<style>
+    .l-main { flex: 1; display: grid; place-items: center; padding: 32px 18px; }
+    .l-box { width: 100%; max-width: 440px; }
+    .l-brand { text-align: center; margin-bottom: 24px; }
+    .l-brand img { width: 64px; height: 64px; object-fit: contain; margin: 0 auto 16px; filter: drop-shadow(0 12px 24px rgba(77,94,240,.45)); }
+    .l-brand h1 { font-size: 28px; }
+    .l-brand p { color: rgba(255,255,255,.62); margin-top: 8px; font-size: 14.5px; }
+    .panel { padding: 30px; }
+</style>
+</head>
+<body>
+<div class="dark-shell">
+    <main class="l-main">
+        <div class="l-box">
+            <div class="l-brand">
+                <img src="{{ url_for('static', filename='img/logo_icon.png') }}" alt="">
+                <h1>{{ _('¡Bienvenido!') }}</h1>
+                <p>{{ _('Creá tu usuario administrador para empezar a usar el panel.') }}</p>
+            </div>
+            <div class="panel">
+                {% if error %}<div class="alert alert-error"><i class="fas fa-circle-exclamation"></i><span>{{ error }}</span></div>{% endif %}
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="field"><label for="username">{{ _('Usuario') }}</label><input id="username" name="username" value="{{ request.form.get('username', 'admin') }}" autocomplete="username" autocapitalize="none" required></div>
+                    <div class="field"><label for="password">{{ _('Contraseña') }}</label><input id="password" name="password" type="password" minlength="6" autocomplete="new-password" required></div>
+                    <div class="field"><label for="password2">{{ _('Repetí la contraseña') }}</label><input id="password2" name="password2" type="password" minlength="6" autocomplete="new-password" required></div>
+                    <button class="btn btn-dark btn-block" type="submit">{{ _('Crear y entrar') }} <i class="fas fa-arrow-right"></i></button>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

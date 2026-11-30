@@ -1,158 +1,192 @@
+{%- set brand = config.company_name if config and config.company_name else _('Impresión 3D') -%}
+{%- set logo = config.company_logo_url if config and config.company_logo_url else url_for('static', filename='img/logo_icon.png') -%}
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{{ _('Seguimiento de tu pedido') }} - {{ config.company_name if config and config.company_name else _('Catálogo 3D') }}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>{% if order %}{{ _('Pedido') }} #{{ order.id }}{% else %}{{ _('Seguimiento de pedido') }}{% endif %} · {{ brand }}</title>
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0d18">
+<link rel="icon" href="{{ logo }}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+<link href="{{ url_for('static', filename='css/public.css') }}" rel="stylesheet">
 <style>
-    :root {
-        --ink: #17181c;
-        --accent: #ff5a1f;
-        --paper: #f7f6f3;
-        --border: #e9e7e2;
-        --success: #1c9d6c;
-    }
-    * { box-sizing: border-box; }
-    body {
-        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-        background: var(--ink);
-        background-image: radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px);
-        background-size: 22px 22px;
-        min-height: 100vh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 24px 16px;
-    }
-    h1, h2, h3, .brand-mark { font-family: 'Poppins', sans-serif; }
-    .track-card {
-        background: #fff;
-        border-radius: 20px;
-        box-shadow: 0 30px 70px rgba(0,0,0,0.35);
-        padding: 40px 34px;
-        width: 100%;
-        max-width: 560px;
-    }
-    .track-header { text-align: center; margin-bottom: 24px; }
-    .brand-mark {
-        width: 52px; height: 52px; border-radius: 14px;
-        background: var(--ink); color: var(--accent);
-        display: flex; align-items: center; justify-content: center;
-        font-size: 1.5rem; margin: 0 auto 14px;
-    }
-    .track-header h2 { font-weight: 700; font-size: 1.25rem; color: var(--ink); margin-bottom: 2px; }
-    .track-header p { color: #85888f; font-size: 0.88rem; margin: 0; }
+    .t-main { flex: 1; width: 100%; max-width: 640px; margin: 0 auto; padding: 48px 20px 24px; }
+    .t-head { text-align: center; margin-bottom: 28px; animation: riseIn .5s var(--ease) both; }
+    .t-head .label { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.6); }
+    .t-head h1 { font-size: clamp(32px, 5vw, 44px); margin: 10px 0 8px; }
+    .t-head p { color: rgba(255,255,255,.62); }
+    .code-pill { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 6px 8px 6px 14px; border-radius: 999px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); font-size: 13px; color: rgba(255,255,255,.75); }
+    .code-pill strong { color: #fff; letter-spacing: .08em; font-weight: 700; }
+    .code-pill button { width: 28px; height: 28px; border-radius: 50%; background: rgba(255,255,255,.1); color: #fff; font-size: 12px; }
+    .code-pill button:hover { background: rgba(255,255,255,.2); }
 
-    .order-meta {
-        background: var(--paper);
-        border-radius: 14px;
-        padding: 16px 18px;
-        margin-bottom: 26px;
-        font-size: 0.9rem;
-    }
-    .order-meta .label { color: #85888f; font-size: 0.75rem; text-transform: uppercase; letter-spacing: .04em; }
-    .order-items { list-style: none; padding: 0; margin: 8px 0 0; }
-    .order-items li { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px dashed var(--border); font-size: 0.88rem; }
-    .order-items li:last-child { border-bottom: none; }
-    .order-total { display: flex; justify-content: space-between; font-weight: 700; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .panel { padding: 30px; animation: riseIn .5s .08s var(--ease) both; }
+    .status-hero { display: flex; align-items: center; gap: 16px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+    .status-hero .ic { flex: none; width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; background: var(--grad); color: #fff; font-size: 22px; box-shadow: 0 12px 24px -10px rgba(77,94,240,.6); }
+    .status-hero small { display: block; font-size: 12.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); }
+    .status-hero strong { display: block; font-family: var(--display); font-size: 24px; letter-spacing: -0.02em; color: var(--ink); line-height: 1.2; }
+    .status-hero span { font-size: 14px; color: var(--muted); }
+    .progress { height: 6px; border-radius: 6px; background: var(--line); margin: 22px 0 6px; overflow: hidden; }
+    .progress div { height: 100%; border-radius: 6px; background: var(--grad); transition: width 1s var(--ease); }
+    .progress-meta { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--faint); }
 
-    /* ---------- Progreso ---------- */
-    .steps { list-style: none; padding: 0; margin: 0 0 24px; position: relative; }
-    .step {
-        display: flex; align-items: flex-start; gap: 14px; position: relative; padding-bottom: 26px;
-    }
+    .steps { list-style: none; margin: 26px 0 0; padding: 0; }
+    .step { position: relative; display: grid; grid-template-columns: 36px 1fr; gap: 14px; padding-bottom: 22px; }
     .step:last-child { padding-bottom: 0; }
-    .step::before {
-        content: ''; position: absolute; left: 15px; top: 34px; bottom: -4px; width: 2px; background: var(--border);
-    }
+    .step::before { content: ''; position: absolute; left: 17px; top: 38px; bottom: 2px; width: 2px; background: var(--line); border-radius: 2px; }
     .step:last-child::before { display: none; }
-    .step-dot {
-        flex: 0 0 32px; height: 32px; border-radius: 50%;
-        background: var(--paper); border: 2px solid var(--border);
-        display: flex; align-items: center; justify-content: center;
-        color: #b7b9c0; font-size: 0.85rem; z-index: 1;
-    }
-    .step.done .step-dot { background: var(--success); border-color: var(--success); color: #fff; }
-    .step.current .step-dot { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 0 0 5px rgba(255,90,31,0.15); }
-    .step-label { font-weight: 600; color: var(--ink); font-size: 0.95rem; margin-top: 4px; }
-    .step-label small { display: block; font-weight: 400; color: #9a9da3; font-size: 0.78rem; margin-top: 2px; }
-    .step.done .step-label, .step.current .step-label { color: var(--ink); }
-    .step:not(.done):not(.current) .step-label { color: #b7b9c0; }
+    .step.done::before { background: var(--ink); }
+    .dot { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; background: var(--bg); color: var(--faint); border: 1px solid var(--line); position: relative; z-index: 1; }
+    .step.done .dot { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .step.current .dot { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 0 0 6px rgba(77,94,240,.15); }
+    .step.current .dot::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid rgba(77,94,240,.35); animation: ring 2.2s ease-out infinite; }
+    @keyframes ring { 0% { transform: scale(.9); opacity: 1; } 100% { transform: scale(1.4); opacity: 0; } }
+    .step-text { padding-top: 6px; }
+    .step-text strong { display: block; font-size: 15px; font-weight: 600; color: var(--faint); }
+    .step.done .step-text strong, .step.current .step-text strong { color: var(--ink); }
+    .step-text span { font-size: 13.5px; color: var(--faint); }
+    .step.current .step-text span { color: var(--muted); }
 
-    .cancelled-banner {
-        background: #fdeceb; color: #b3261e; border-radius: 14px;
-        padding: 16px 18px; text-align: center; font-weight: 600; margin-bottom: 20px;
-    }
-    .not-found { text-align: center; color: #85888f; padding: 20px 0; }
-    .not-found i { font-size: 2.4rem; color: var(--border); margin-bottom: 12px; display: block; }
+    .items { margin-top: 26px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+    .items-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--bg); font-size: 12.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    .item { display: flex; justify-content: space-between; gap: 14px; padding: 12px 16px; border-top: 1px solid var(--line); font-size: 14.5px; }
+    .item .q { color: var(--faint); margin-right: 6px; font-variant-numeric: tabular-nums; }
+    .item span:last-child { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .item.total { font-size: 16px; font-weight: 700; color: var(--ink); background: var(--bg); }
+    .item.total span:last-child { font-family: var(--display); font-size: 20px; }
+    .t-actions { display: grid; gap: 10px; margin-top: 24px; }
 
-    .btn-wa {
-        background: #25d366; border: none; color: #fff; border-radius: 10px;
-        padding: 11px; font-weight: 600; width: 100%;
+    .cancelled { display: flex; gap: 14px; align-items: center; padding: 18px; border-radius: 14px; background: var(--danger-soft); color: #b42339; }
+    .cancelled i { font-size: 22px; }
+    .cancelled strong { display: block; font-size: 16px; }
+
+    .nf { text-align: center; padding: 10px 4px; }
+    .nf .ic { width: 72px; height: 72px; margin: 0 auto 18px; border-radius: 20px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-size: 26px; }
+    .nf h2 { font-size: 24px; margin-bottom: 8px; }
+    .nf p { color: var(--muted); margin-bottom: 22px; }
+    .lookup { display: flex; gap: 8px; }
+    .lookup input { flex: 1; min-width: 0; height: 50px; border: 1px solid var(--line-2); border-radius: 12px; padding: 0 14px; font-size: 15px; letter-spacing: .08em; text-transform: uppercase; outline: none; }
+    .lookup input::placeholder { letter-spacing: normal; text-transform: none; }
+    .lookup input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(77,94,240,.12); }
+    .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #fff; color: var(--ink); padding: 10px 18px; border-radius: 999px; font-size: 14px; font-weight: 600; box-shadow: var(--shadow-lg); opacity: 0; transition: opacity .25s; pointer-events: none; }
+    .toast.show { opacity: 1; }
+    @media (max-width: 560px) {
+        .t-main { padding: 28px 14px 12px; }
+        .panel { padding: 22px 18px; border-radius: 20px; }
+        .status-hero strong { font-size: 20px; }
     }
-    .btn-wa:hover { background: #1fb958; color: #fff; }
 </style>
 </head>
 <body>
-<div class="track-card">
-    <div class="track-header">
-        <div class="brand-mark"><i class="fas fa-cube"></i></div>
-        <h2>{{ config.company_name if config and config.company_name else _('Seguimiento de pedido') }}</h2>
-        <p>{{ _('Estado de tu pedido en tiempo real') }}</p>
-    </div>
+<div class="dark-shell">
+    <header class="pub-top">
+        <div class="inner">
+            <a href="{{ url_for('main.public_catalog') }}" class="pub-brand"><img src="{{ logo }}" alt=""><span>{{ brand }}</span></a>
+            <a href="{{ url_for('main.public_catalog') }}" class="pub-back"><i class="fas fa-store"></i> {{ _('Catálogo') }}</a>
+        </div>
+    </header>
 
+    <main class="t-main">
     {% if not order %}
-    <div class="not-found">
-        <i class="fas fa-magnifying-glass"></i>
-        <p>{{ _('No encontramos ningún pedido con ese código.') }}<br>{{ _('Revisá el link que te enviamos al hacer tu pedido.') }}</p>
-    </div>
+        <div class="t-head">
+            <span class="label"><i class="fas fa-location-crosshairs"></i> {{ _('Seguimiento') }}</span>
+            <h1>{{ _('Seguí tu pedido') }}</h1>
+        </div>
+        <div class="panel">
+            <div class="nf">
+                <div class="ic"><i class="fas fa-magnifying-glass"></i></div>
+                <h2>{{ _('No encontramos ese código') }}</h2>
+                <p>{{ _('Revisá el link o el código que recibiste al hacer tu pedido y probá de nuevo.') }}</p>
+                <form class="lookup" id="lookup">
+                    <label class="sr-only" for="code" style="position:absolute;left:-9999px">{{ _('Código') }}</label>
+                    <input id="code" placeholder="{{ _('Código de seguimiento') }}" maxlength="20" autocomplete="off">
+                    <button class="btn btn-dark" type="submit">{{ _('Buscar') }}</button>
+                </form>
+            </div>
+        </div>
     {% else %}
-        <div class="order-meta">
-            <span class="label">{{ _('Pedido') }} #{{ order.id }}</span>
-            <ul class="order-items">
-                {% for item in order.items %}
-                <li><span>{{ item.name }} x{{ item.quantity }}</span><span>${{ '%.2f'|format(item.quantity * item.unit_price) }}</span></li>
-                {% endfor %}
-            </ul>
-            <div class="order-total"><span>{{ _('Total') }}</span><span>${{ '%.2f'|format(order.total_amount) }}</span></div>
+        {% set current_index = steps.index(order.tracking_status) if order.tracking_status in steps else 0 %}
+        {% set step_icons = {'Recibido': 'fa-inbox', 'En cola': 'fa-hourglass-half', 'Imprimiendo': 'fa-print', 'Listo para retirar': 'fa-box-open', 'Entregado': 'fa-circle-check'} %}
+        {% set step_hints = {
+            'Recibido': _('Registramos tu pedido. Te vamos a contactar para confirmarlo.'),
+            'En cola': _('Está anotado para imprimirse pronto.'),
+            'Imprimiendo': _('¡Tu pedido se está imprimiendo ahora mismo!'),
+            'Listo para retirar': _('Ya está listo: coordinamos la entrega o el retiro.'),
+            'Entregado': _('Pedido entregado. ¡Gracias por tu compra!')
+        } %}
+        <div class="t-head">
+            <span class="label"><i class="fas fa-receipt"></i> {{ _('Pedido') }} #{{ order.id }}</span>
+            <h1>{{ _('Hola') }}, {{ order.customer_name.split(' ')[0] }}</h1>
+            <p>{{ _('Acá podés ver en qué etapa está tu pedido.') }}</p>
+            <div class="code-pill">{{ _('Código') }} <strong>{{ order.tracking_code }}</strong><button type="button" id="copyLink" aria-label="{{ _('Copiar link') }}"><i class="far fa-copy"></i></button></div>
         </div>
 
-        {% if order.tracking_status == 'Cancelada' %}
-        <div class="cancelled-banner"><i class="fas fa-circle-xmark me-2"></i>{{ _('Este pedido fue cancelado.') }}</div>
-        {% else %}
-        <ul class="steps">
-            {% set current_index = steps.index(order.tracking_status) if order.tracking_status in steps else 0 %}
-            {% set step_icons = {'Recibido': 'fa-inbox', 'En cola': 'fa-hourglass-half', 'Imprimiendo': 'fa-print', 'Listo para retirar': 'fa-box-open', 'Entregado': 'fa-circle-check'} %}
-            {% set step_hints = {
-                'Recibido': _('Registramos tu pedido.'),
-                'En cola': _('Está anotado para imprimirse pronto.'),
-                'Imprimiendo': _('¡Se está imprimiendo ahora mismo!'),
-                'Listo para retirar': _('Ya podés coordinar la entrega o retiro.'),
-                'Entregado': _('Pedido entregado. ¡Gracias por tu compra!')
-            } %}
-            {% for step in steps %}
-            {% set idx = loop.index0 %}
-            <li class="step {% if idx < current_index %}done{% elif idx == current_index %}current{% endif %}">
-                <div class="step-dot"><i class="fas {{ 'fa-check' if idx < current_index else step_icons.get(step, 'fa-circle') }}"></i></div>
-                <div class="step-label">{{ step }}<small>{{ step_hints.get(step, '') }}</small></div>
-            </li>
-            {% endfor %}
-        </ul>
-        {% endif %}
+        <div class="panel">
+            {% if order.tracking_status == 'Cancelada' %}
+            <div class="cancelled"><i class="fas fa-circle-xmark"></i><div><strong>{{ _('Este pedido fue cancelado') }}</strong>{{ _('Si creés que es un error, escribinos.') }}</div></div>
+            {% else %}
+            <div class="status-hero">
+                <div class="ic"><i class="fas {{ step_icons.get(steps[current_index], 'fa-circle') }}"></i></div>
+                <div>
+                    <small>{{ _('Estado actual') }}</small>
+                    <strong>{{ steps[current_index] }}</strong>
+                    <span>{{ _('Pedido realizado el') }} {{ order.created_at.strftime('%d/%m/%Y') }}</span>
+                </div>
+            </div>
+            <div class="progress"><div style="width: {{ ((current_index + 1) / steps|length * 100)|round|int }}%"></div></div>
+            <div class="progress-meta"><span>{{ _('Paso') }} {{ current_index + 1 }} {{ _('de') }} {{ steps|length }}</span><span>{{ ((current_index + 1) / steps|length * 100)|round|int }}%</span></div>
 
-        {% if config and config.whatsapp_url %}
-        <a href="{{ config.whatsapp_url }}{{ '&' if '?' in config.whatsapp_url else '?' }}text={{ (_('Hola! Quería consultar por mi pedido #') ~ order.id) | urlencode }}"
-           target="_blank" rel="noopener" class="btn btn-wa d-flex align-items-center justify-content-center gap-2">
-            <i class="fab fa-whatsapp"></i> {{ _('Consultar por WhatsApp') }}
-        </a>
-        {% endif %}
+            <ol class="steps">
+                {% for step in steps %}
+                {% set idx = loop.index0 %}
+                <li class="step {% if idx < current_index or (idx == current_index and idx == steps|length - 1) %}done{% elif idx == current_index %}current{% endif %}">
+                    <div class="dot"><i class="fas {{ 'fa-check' if idx < current_index else step_icons.get(step, 'fa-circle') }}"></i></div>
+                    <div class="step-text"><strong>{{ step }}</strong>{% if idx >= current_index %}<span>{{ step_hints.get(step, '') }}</span>{% endif %}</div>
+                </li>
+                {% endfor %}
+            </ol>
+            {% endif %}
+
+            <div class="items">
+                <div class="items-head"><span>{{ _('Tu pedido') }}</span><span>{{ order.items|length }} {{ _('ítems') if order.items|length != 1 else _('ítem') }}</span></div>
+                {% for item in order.items %}
+                <div class="item"><span><span class="q">{{ item.quantity }}×</span>{{ item.name }}{% if item.color %} <span style="color:var(--faint)">· {{ item.color }}</span>{% endif %}</span><span>{{ (item.quantity * item.unit_price)|money }}</span></div>
+                {% endfor %}
+                <div class="item total"><span>{{ _('Total') }}</span><span>{{ order.total_amount|money }}</span></div>
+            </div>
+
+            <div class="t-actions">
+                {% if config and config.whatsapp_url %}
+                <a href="{{ config.whatsapp_url }}{{ '&' if '?' in config.whatsapp_url else '?' }}text={{ (_('¡Hola! Quería consultar por mi pedido #') ~ order.id ~ ' (' ~ order.tracking_code ~ ')') | urlencode }}" target="_blank" rel="noopener" class="btn btn-wa btn-block"><i class="fab fa-whatsapp"></i> {{ _('Consultar por WhatsApp') }}</a>
+                {% endif %}
+                <a href="{{ url_for('main.public_catalog') }}" class="btn btn-outline btn-block">{{ _('Seguir viendo el catálogo') }}</a>
+            </div>
+        </div>
     {% endif %}
+    </main>
+    <footer class="pub-foot">&copy; {{ current_year }} {{ brand }}</footer>
 </div>
+<div class="toast" id="toast">{{ _('Link copiado') }}</div>
+<script>
+(function () {
+    const copy = document.getElementById('copyLink');
+    if (copy) copy.addEventListener('click', () => {
+        const done = () => { const t = document.getElementById('toast'); t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1800); };
+        if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(location.href).then(done);
+        else { const ta = document.createElement('textarea'); ta.value = location.href; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) {} ta.remove(); }
+    });
+    const lookup = document.getElementById('lookup');
+    if (lookup) lookup.addEventListener('submit', e => {
+        e.preventDefault();
+        const code = document.getElementById('code').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (code) location.href = {{ url_for('main.track_order', code='CODE') | tojson }}.replace('CODE', code);
+    });
+})();
+</script>
 </body>
 </html>

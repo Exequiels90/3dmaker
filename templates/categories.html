@@ -1,132 +1,129 @@
 {% extends "layout.html" %}
 
+{% block title %}{{ _('Categorías') }}{% endblock %}
 {% block page_title %}{{ _('Categorías') }}{% endblock %}
 
+{% block extra_css %}
+<style>
+    .cat-layout { display: grid; grid-template-columns: 1fr 340px; gap: 22px; align-items: start; }
+    .cat-row { display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-top: 1px solid var(--line); }
+    .cat-row:first-child { border-top: 0; }
+    .cat-row .ic { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); flex: none; font-size: 14px; }
+    .cat-row .grow { flex: 1; min-width: 0; }
+    .cat-row .name { font-weight: 600; color: var(--ink); font-size: 14.5px; }
+    .cat-row .desc { font-size: 12.5px; color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cat-row input.form-control { max-width: 360px; }
+    .count-pill { font-size: 12px; font-weight: 600; color: var(--muted); background: var(--bg); padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+    .cat-row .actions { display: flex; gap: 6px; }
+    .cat-row.editing .view, .cat-row:not(.editing) .edit { display: none !important; }
+    .orphan { background: var(--warning-soft); border-radius: 12px; padding: 14px 16px; font-size: 13px; color: var(--warning-ink); }
+    @media (max-width: 960px) { .cat-layout { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="content-wrapper">
-    <div class="content-header">
-        <div class="container-fluid">
-            <div class="row mb-2">
-                <div class="col-sm-6">
-                    <h1 class="m-0">{{ _('Categorías de Productos') }}</h1>
+<div class="cat-layout">
+    <div class="card mb-0">
+        <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-tags"></i> {{ _('Tus categorías') }}</h3>
+            <div class="card-tools"><span class="small text-muted">{{ _('Se muestran en este orden en el catálogo') }}</span></div>
+        </div>
+        <div class="card-body p-0" id="catList">
+            {% for c in categories %}
+            <div class="cat-row" data-id="{{ c.id }}" data-name="{{ c.name }}" data-desc="{{ c.description or '' }}">
+                <span class="ic"><i class="fas fa-tag"></i></span>
+                <div class="grow view">
+                    <div class="name">{{ c.name }}</div>
+                    <div class="desc">{{ c.description or _('Sin descripción') }}</div>
+                </div>
+                <div class="grow edit" style="display:flex;gap:8px;flex-wrap:wrap">
+                    <input class="form-control form-control-sm js-name" value="{{ c.name }}" maxlength="100" placeholder="{{ _('Nombre') }}">
+                    <input class="form-control form-control-sm js-desc" value="{{ c.description or '' }}" maxlength="200" placeholder="{{ _('Descripción (opcional)') }}">
+                </div>
+                <span class="count-pill view">{{ counts.get(c.name, 0) }} {{ _('productos') if counts.get(c.name, 0) != 1 else _('producto') }}</span>
+                <div class="actions view">
+                    <button class="btn btn-sm btn-light js-edit" title="{{ _('Editar') }}"><i class="fas fa-pen"></i></button>
+                    <button class="btn btn-sm btn-danger js-del" title="{{ _('Eliminar') }}"><i class="fas fa-trash"></i></button>
+                </div>
+                <div class="actions edit">
+                    <button class="btn btn-sm btn-secondary js-cancel">{{ _('Cancelar') }}</button>
+                    <button class="btn btn-sm btn-primary js-save">{{ _('Guardar') }}</button>
                 </div>
             </div>
+            {% else %}
+            <div class="empty-state"><div class="ic"><i class="fas fa-tags"></i></div><strong>{{ _('Todavía no hay categorías') }}</strong>{{ _('Creá la primera con el formulario.') }}</div>
+            {% endfor %}
         </div>
     </div>
 
-    <div class="content">
-        <div class="container-fluid">
-            <div class="row">
-                <div class="col-lg-6">
-                    <div class="card card-info">
-                        <div class="card-header">
-                            <h3 class="card-title">
-                                <i class="fas fa-tags mr-2"></i> {{ _('Gestión de Categorías') }}
-                            </h3>
-                        </div>
-                        <div class="card-body">
-                            <div class="form-group">
-                                <label>{{ _('Categorías Disponibles') }}</label>
-                                <div id="categoriesContainer">
-                                    <!-- Las categorías se cargarán dinámicamente aquí -->
-                                </div>
-                                <button type="button" class="btn btn-sm btn-success mt-2" onclick="addCategory()">
-                                    <i class="fas fa-plus"></i> {{ _('Agregar Categoría') }}
-                                </button>
-                                <small class="text-muted">{{ _('Agregue las categorías de productos que ofrece') }}</small>
-                            </div>
-                        </div>
+    <div>
+        <div class="card">
+            <div class="card-header"><h3 class="card-title"><i class="fas fa-plus"></i> {{ _('Nueva categoría') }}</h3></div>
+            <div class="card-body">
+                <form id="newCat">
+                    <div class="form-group">
+                        <label for="ncName">{{ _('Nombre') }}</label>
+                        <input id="ncName" class="form-control" maxlength="100" placeholder="{{ _('Ej: Llaveros') }}" required>
                     </div>
-                </div>
+                    <div class="form-group">
+                        <label for="ncDesc">{{ _('Descripción') }} <span class="text-muted fw-normal">({{ _('opcional') }})</span></label>
+                        <input id="ncDesc" class="form-control" maxlength="200">
+                    </div>
+                    <button class="btn btn-primary btn-block" type="submit"><i class="fas fa-plus"></i> {{ _('Crear categoría') }}</button>
+                </form>
             </div>
         </div>
+        {% if orphan %}
+        <div class="orphan">
+            <strong><i class="fas fa-triangle-exclamation"></i> {{ _('Productos con categorías sueltas') }}</strong>
+            <div class="mt-1">{{ _('Estos nombres se usan en productos pero no existen como categoría. Creala con el mismo nombre para ordenarla:') }}</div>
+            <div class="mt-2">{% for name, n in orphan %}<span class="badge bg-warning me-1">{{ name }} · {{ n }}</span>{% endfor %}</div>
+        </div>
+        {% endif %}
     </div>
 </div>
+{% endblock %}
 
+{% block extra_js %}
 <script>
-// Load categories on page load
-document.addEventListener('DOMContentLoaded', function() {
-    loadCategories();
-});
-
-function loadCategories() {
-    fetch('/api/categories')
-        .then(r => r.json())
-        .then(categories => {
-            const container = document.getElementById('categoriesContainer');
-            container.innerHTML = '';
-            
-            categories.forEach(cat => {
-                const categoryDiv = document.createElement('div');
-                categoryDiv.className = 'input-group mb-2';
-                categoryDiv.innerHTML = `
-                    <input type="text" class="form-control" value="${cat.name}" 
-                           onchange="updateCategory(${cat.id}, this.value)">
-                    <div class="input-group-append">
-                        <button class="btn btn-danger" onclick="deleteCategory(${cat.id})">
-                            <i class="fas fa-trash"></i>
-                        </button>
-                    </div>
-                `;
-                container.appendChild(categoryDiv);
-            });
-        })
-        .catch(err => console.error('Error loading categories:', err));
-}
-
-function addCategory() {
-    const categoryName = prompt('Nombre de la nueva categoría:');
-    if (categoryName && categoryName.trim()) {
-        fetch('/api/categories', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name: categoryName.trim() })
-        })
-        .then(r => r.json())
-        .then(data => {
-            if (data.success) {
-                loadCategories();
-            } else {
-                alert('Error al crear categoría: ' + data.message);
-            }
-        })
-        .catch(err => console.error('Error creating category:', err));
+(function () {
+    const CATS = {{ categories | map(attribute='name') | list | tojson }};
+    async function api(url, opts) {
+        const r = await fetch(url, opts); const d = await r.json().catch(() => ({}));
+        if (!r.ok || d.success === false) throw new Error(d.error || '{{ _("Algo salió mal") }}');
+        return d;
     }
-}
-
-function updateCategory(categoryId, newName) {
-    if (newName && newName.trim()) {
-        fetch(`/api/categories/${categoryId}`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name: newName.trim() })
-        })
-        .then(r => r.json())
-        .then(data => {
-            if (!data.success) {
-                alert('Error al actualizar categoría: ' + data.message);
-                loadCategories();
-            }
-        })
-        .catch(err => console.error('Error updating category:', err));
-    }
-}
-
-function deleteCategory(categoryId) {
-    if (confirm('¿Está seguro de eliminar esta categoría?')) {
-        fetch(`/api/categories/${categoryId}`, {
-            method: 'DELETE'
-        })
-        .then(r => r.json())
-        .then(data => {
-            if (data.success) {
-                loadCategories();
-            } else {
-                alert('Error al eliminar categoría: ' + data.message);
-            }
-        })
-        .catch(err => console.error('Error deleting category:', err));
-    }
-}
+    document.getElementById('newCat').addEventListener('submit', e => {
+        e.preventDefault();
+        const name = document.getElementById('ncName').value.trim(); if (!name) return;
+        api('/api/categories', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, description: document.getElementById('ncDesc').value.trim() }) })
+            .then(() => { adminToast('{{ _("Categoría creada") }}'); setTimeout(() => location.reload(), 500); })
+            .catch(err => adminToast(err.message, 'error'));
+    });
+    document.querySelectorAll('.cat-row').forEach(row => {
+        const id = row.dataset.id, name = row.dataset.name;
+        row.querySelector('.js-edit').onclick = () => { row.classList.add('editing'); row.querySelector('.js-name').focus(); };
+        row.querySelector('.js-cancel').onclick = () => row.classList.remove('editing');
+        row.querySelector('.js-save').onclick = () => {
+            const n = row.querySelector('.js-name').value.trim();
+            api(`/api/categories/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: n, description: row.querySelector('.js-desc').value.trim() }) })
+                .then(d => { adminToast(d.products_updated ? `{{ _("Guardado") }} · ${d.products_updated} {{ _("productos actualizados") }}` : '{{ _("Guardado") }}'); setTimeout(() => location.reload(), 600); })
+                .catch(err => adminToast(err.message, 'error'));
+        };
+        row.querySelector('.js-del').onclick = () => {
+            const count = parseInt(row.querySelector('.count-pill').textContent) || 0;
+            let target = 'General';
+            if (count > 0) {
+                const others = CATS.filter(c => c !== name);
+                const answer = prompt(`{{ _("Esta categoría tiene") }} ${count} {{ _("productos. ¿A qué categoría los paso?") }}\n\n${others.join(', ') || 'General'}`, others[0] || 'General');
+                if (answer === null) return;
+                target = answer.trim() || 'General';
+            } else if (!confirm(`{{ _("¿Eliminar la categoría") }} "${name}"?`)) return;
+            api(`/api/categories/${id}?move_to=${encodeURIComponent(target)}`, { method: 'DELETE' })
+                .then(d => { adminToast(d.products_moved ? `{{ _("Eliminada") }} · ${d.products_moved} {{ _("productos pasaron a") }} ${d.moved_to}` : '{{ _("Categoría eliminada") }}'); setTimeout(() => location.reload(), 700); })
+                .catch(err => adminToast(err.message, 'error'));
+        };
+    });
+})();
 </script>
 {% endblock %}

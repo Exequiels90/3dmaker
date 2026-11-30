@@ -1,344 +1,252 @@
+{%- set brand = config.company_name if config and config.company_name else _('Impresión 3D') -%}
+{%- set logo = config.company_logo_url if config and config.company_logo_url else url_for('static', filename='img/logo_icon.png') -%}
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
-<title>{{ _('Pedir cotización a medida') }} - {{ config.company_name if config and config.company_name else _('Catálogo 3D') }}</title>
-<meta name="description" content="{{ _('¿No encontrás lo que buscás en el catálogo? Contanos qué pieza necesitás y te pasamos un presupuesto.') }}">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>{{ _('Presupuesto a medida') }} · {{ brand }}</title>
+<meta name="description" content="{{ _('Pedí presupuesto para una pieza impresa en 3D a medida. Subí tu archivo STL, una foto o describí lo que necesitás.') }}">
+<meta name="theme-color" content="#0b0d18">
+<link rel="canonical" href="{{ url_for('main.quote_request_form', _external=True) }}">
+<link rel="icon" href="{{ logo }}">
+<meta property="og:title" content="{{ _('Presupuesto a medida') }} · {{ brand }}">
+<meta property="og:description" content="{{ _('Subí tu archivo o contanos tu idea y te pasamos presupuesto sin compromiso.') }}">
+<meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+<link href="{{ url_for('static', filename='css/public.css') }}" rel="stylesheet">
 <style>
-    :root {
-        --ink: #17181c;
-        --accent: #ff5a1f;
-        --accent-dark: #e14e15;
-        --accent-soft: #fff1ea;
-        --paper: #f7f6f3;
-        --border: #e9e7e2;
-        --success: #1c9d6c;
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body { margin: 0; padding: 0; }
-    body {
-        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-        background: var(--paper);
-        color: var(--ink);
-        min-height: 100vh;
-        padding-bottom: 60px;
-    }
-    h1, h2, .brand-font { font-family: 'Poppins', sans-serif; }
+    .q-wrap { max-width: 1120px; margin: 0 auto; padding: 56px 24px 40px; display: grid; grid-template-columns: .9fr 1.1fr; gap: 56px; align-items: start; }
+    .q-aside { position: sticky; top: 104px; }
+    .kicker { display: inline-block; font-size: 12.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; }
+    .q-aside h1 { font-size: clamp(34px, 4.4vw, 52px); margin-bottom: 16px; }
+    .q-aside > p { color: var(--muted); font-size: 16.5px; max-width: 440px; }
+    .q-steps { list-style: none; margin: 34px 0 0; padding: 0; display: grid; gap: 4px; }
+    .q-steps li { display: grid; grid-template-columns: 40px 1fr; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
+    .q-steps li:last-child { border-bottom: 1px solid var(--line); }
+    .q-steps .n { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--line); font-family: var(--display); font-weight: 700; color: var(--ink); }
+    .q-steps strong { display: block; font-size: 15px; color: var(--ink); }
+    .q-steps span { font-size: 13.5px; color: var(--muted); }
+    .formats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
+    .formats span { font-size: 12px; font-weight: 700; letter-spacing: .04em; padding: 6px 10px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); }
 
-    .topbar {
-        background: var(--ink);
-        color: #fff;
-        padding: 18px 20px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        position: sticky;
-        top: 0;
-        z-index: 10;
+    .q-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow); padding: 36px; animation: riseIn .5s var(--ease) both; }
+    .q-card h2 { font-size: 22px; margin-bottom: 4px; }
+    .q-card .sub { color: var(--muted); font-size: 14px; margin-bottom: 26px; }
+    .req { color: var(--danger); }
+    .drop {
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center;
+        padding: 26px 18px; border: 1.5px dashed var(--line-2); border-radius: 14px; background: var(--bg);
+        cursor: pointer; transition: border-color .15s, background .15s;
     }
-    .topbar .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; }
-    .topbar .brand-mark {
-        width: 34px; height: 34px; border-radius: 9px;
-        background: var(--accent); color: #fff;
-        display: flex; align-items: center; justify-content: center;
-    }
-    .topbar a.back {
-        color: rgba(255,255,255,0.75);
-        text-decoration: none;
-        font-size: 0.85rem;
-        display: flex;
-        align-items: center;
-        gap: 6px;
-    }
-    .topbar a.back:hover { color: #fff; }
+    .drop:hover, .drop.drag { border-color: var(--accent); background: var(--accent-soft); }
+    .drop .ic { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: var(--surface); color: var(--accent); font-size: 19px; box-shadow: 0 1px 2px rgba(16,18,32,.06); }
+    .drop strong { font-size: 14.5px; color: var(--ink); }
+    .drop small { font-size: 12.5px; color: var(--faint); }
+    .drop.has-file { border-style: solid; border-color: var(--success); background: var(--success-soft); }
+    .drop.has-file .ic { color: var(--success); }
+    .file-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+    .file-remove { display: none; margin-top: 2px; font-size: 12.5px; font-weight: 600; color: var(--danger); }
+    .drop.has-file .file-remove { display: inline; }
+    .qty { justify-self: start; display: inline-flex; align-items: center; height: 50px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--surface); overflow: hidden; }
+    .qty button { width: 46px; height: 100%; font-size: 13px; }
+    .qty button:hover { background: var(--bg); }
+    .qty input { width: 64px; border: 0 !important; box-shadow: none !important; text-align: center; font-weight: 650; padding: 0 !important; -moz-appearance: textfield; }
+    .qty input::-webkit-outer-spin-button, .qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .privacy { display: flex; gap: 8px; align-items: center; justify-content: center; font-size: 12.5px; color: var(--faint); margin-top: 14px; }
 
-    .wrap { max-width: 560px; margin: 0 auto; padding: 20px 16px 0; }
+    .success { display: none; text-align: center; padding: 20px 6px; }
+    .success.show { display: block; animation: riseIn .5s var(--ease) both; }
+    .success .check { width: 88px; height: 88px; margin: 0 auto 22px; border-radius: 50%; display: grid; place-items: center; background: var(--success-soft); color: var(--success); font-size: 36px; animation: pop .5s var(--ease); }
+    .success h2 { font-size: 30px; margin-bottom: 10px; }
+    .success p { color: var(--muted); max-width: 380px; margin: 0 auto 26px; }
+    .success .actions { display: grid; gap: 10px; max-width: 360px; margin: 0 auto; }
+    .hide { display: none !important; }
 
-    .intro { margin-bottom: 18px; }
-    .intro h1 { font-size: 1.25rem; font-weight: 700; margin: 0 0 4px; }
-    .intro p { color: #6b6e76; font-size: 0.88rem; margin: 0; }
-
-    .field { margin-bottom: 18px; }
-    .field label {
-        display: block;
-        font-weight: 600;
-        font-size: 0.88rem;
-        margin-bottom: 6px;
+    @media (max-width: 920px) {
+        .q-wrap { grid-template-columns: 1fr; gap: 28px; padding-top: 32px; }
+        .q-aside { position: static; }
+        .q-steps { display: none; }
     }
-    .field .hint { color: #8b8e95; font-size: 0.76rem; margin-top: 5px; line-height: 1.4; }
-    .field input[type=text],
-    .field input[type=tel],
-    .field input[type=email],
-    .field input[type=number],
-    .field input[type=url],
-    .field textarea {
-        width: 100%;
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        padding: 13px 14px;
-        font-size: 1rem;
-        background: #fff;
-        font-family: inherit;
-        color: var(--ink);
+    @media (max-width: 560px) {
+        .q-wrap { padding: 24px 16px 32px; }
+        .q-card { padding: 24px 18px; border-radius: 20px; }
     }
-    .field textarea { resize: vertical; min-height: 90px; line-height: 1.5; }
-    .field input:focus, .field textarea:focus {
-        outline: none;
-        border-color: var(--accent);
-        box-shadow: 0 0 0 3px var(--accent-soft);
-    }
-
-    .file-drop {
-        border: 2px dashed var(--border);
-        border-radius: 12px;
-        padding: 22px 14px;
-        text-align: center;
-        background: #fff;
-        cursor: pointer;
-        color: #6b6e76;
-        font-size: 0.88rem;
-    }
-    .file-drop.has-file { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); font-weight: 600; }
-    .file-drop i { display: block; font-size: 1.4rem; margin-bottom: 6px; color: var(--accent); }
-    #qFile { display: none; }
-
-    .required-mark { color: var(--accent); }
-
-    .submit-btn {
-        width: 100%;
-        background: var(--ink);
-        color: #fff;
-        border: none;
-        border-radius: 12px;
-        padding: 16px;
-        font-size: 1rem;
-        font-weight: 700;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-        margin-top: 6px;
-    }
-    .submit-btn:active { background: var(--accent); }
-    .submit-btn:disabled { opacity: 0.6; }
-
-    .banner {
-        border-radius: 12px;
-        padding: 13px 14px;
-        font-size: 0.86rem;
-        margin-bottom: 18px;
-        display: none;
-    }
-    .banner.error { background: #fdeceb; color: #c23c2b; border: 1px solid #f6c9c2; }
-    .banner.show { display: block; }
-
-    /* ---------- Success screen ---------- */
-    .success-screen {
-        display: none;
-        text-align: center;
-        padding: 50px 20px 30px;
-    }
-    .success-screen.show { display: block; }
-    .success-icon {
-        width: 72px; height: 72px; border-radius: 50%;
-        background: var(--success); color: #fff;
-        display: flex; align-items: center; justify-content: center;
-        font-size: 2rem; margin: 0 auto 20px;
-    }
-    .success-screen h2 { font-size: 1.2rem; margin-bottom: 6px; }
-    .success-screen p { color: #6b6e76; font-size: 0.9rem; margin-bottom: 26px; }
-    .success-actions { display: flex; flex-direction: column; gap: 10px; }
-    .btn-block {
-        display: block;
-        padding: 14px;
-        border-radius: 12px;
-        font-weight: 700;
-        font-size: 0.92rem;
-        text-decoration: none;
-        text-align: center;
-        border: none;
-    }
-    .btn-block.primary { background: var(--ink); color: #fff; }
-    .btn-block.secondary { background: #fff; color: var(--ink); border: 1px solid var(--border); }
-    .btn-block.whatsapp { background: #25d366; color: #fff; }
-
-    #formScreen.hide { display: none; }
-    @keyframes spin { to { transform: rotate(360deg); } }
 </style>
 </head>
 <body>
-    <div class="topbar">
-        <div class="brand">
-            <span class="brand-mark"><i class="fas fa-ruler-combined"></i></span>
-            {{ _('Cotización a medida') }}
-        </div>
-        <a href="{{ url_for('main.public_catalog') }}" class="back"><i class="fas fa-arrow-left"></i> {{ _('Catálogo') }}</a>
+<header class="pub-top">
+    <div class="inner">
+        <a href="{{ url_for('main.public_catalog') }}" class="pub-brand"><img src="{{ logo }}" alt=""><span>{{ brand }}</span></a>
+        <a href="{{ url_for('main.public_catalog') }}" class="pub-back"><i class="fas fa-arrow-left"></i> {{ _('Volver al catálogo') }}</a>
     </div>
+</header>
 
-    <div class="wrap">
+<main class="q-wrap">
+    <aside class="q-aside">
+        <span class="kicker">{{ _('Pedidos a medida') }}</span>
+        <h1>{{ _('Contanos tu idea,') }} <span class="grad-text">{{ _('la imprimimos.') }}</span></h1>
+        <p>{{ _('Repuestos, regalos personalizados, prototipos o producción en cantidad. Mandanos el archivo o una descripción y te respondemos con el presupuesto.') }}</p>
+        <ol class="q-steps">
+            <li><span class="n">1</span><div><strong>{{ _('Completá el formulario') }}</strong><span>{{ _('Con archivo, foto, link o solo una descripción.') }}</span></div></li>
+            <li><span class="n">2</span><div><strong>{{ _('Revisamos tu pieza') }}</strong><span>{{ _('Calculamos material, tiempo de impresión y terminación.') }}</span></div></li>
+            <li><span class="n">3</span><div><strong>{{ _('Te pasamos el precio') }}</strong><span>{{ _('Sin compromiso. Si te sirve, arrancamos a imprimir.') }}</span></div></li>
+        </ol>
+        <div class="formats"><span>STL</span><span>OBJ</span><span>3MF</span><span>STEP</span><span>JPG / PNG</span><span>PDF</span></div>
+    </aside>
+
+    <section class="q-card">
         <div id="formScreen">
-            <div class="intro">
-                <h1>{{ _('¿No encontrás lo que buscás?') }}</h1>
-                <p>{{ _('Contanos qué pieza necesitás — podés subir el archivo (STL, OBJ, 3MF) o simplemente describirla — y te pasamos un presupuesto.') }}</p>
-            </div>
+            <h2>{{ _('Pedir presupuesto') }}</h2>
+            <p class="sub">{{ _('Los campos con') }} <span class="req">*</span> {{ _('son obligatorios.') }}</p>
 
-            <div class="banner error" id="errorBanner"></div>
+            <div class="alert alert-error hide" id="errorBanner" role="alert"><i class="fas fa-circle-exclamation"></i><span></span></div>
 
-            <form id="quoteForm">
-                <div class="field">
-                    <label>{{ _('Tu nombre') }} <span class="required-mark">*</span></label>
-                    <input type="text" id="qName" required placeholder="{{ _('Ej: Martín') }}">
+            <form id="quoteForm" novalidate>
+                <div class="field-row">
+                    <div class="field" id="fName">
+                        <label for="qName">{{ _('Nombre') }} <span class="req">*</span></label>
+                        <input type="text" id="qName" autocomplete="name" maxlength="200" placeholder="{{ _('Ej: Martín') }}">
+                    </div>
+                    <div class="field" id="fPhone">
+                        <label for="qPhone">{{ _('Teléfono / WhatsApp') }} <span class="req">*</span></label>
+                        <input type="tel" id="qPhone" autocomplete="tel" inputmode="tel" maxlength="50" placeholder="{{ _('Ej: 11 2345 6789') }}">
+                    </div>
                 </div>
-
                 <div class="field">
-                    <label>{{ _('Teléfono / WhatsApp') }} <span class="required-mark">*</span></label>
-                    <input type="tel" id="qPhone" required placeholder="{{ _('Ej: 1122334455') }}">
+                    <label for="qEmail">{{ _('Email') }} <small>({{ _('opcional') }})</small></label>
+                    <input type="email" id="qEmail" autocomplete="email" maxlength="120" placeholder="tu@email.com">
                 </div>
-
-                <div class="field">
-                    <label>{{ _('Email (opcional)') }}</label>
-                    <input type="email" id="qEmail" placeholder="tu@email.com">
+                <div class="field" id="fDesc">
+                    <label for="qDescription">{{ _('¿Qué pieza necesitás?') }} <span class="req">*</span></label>
+                    <textarea id="qDescription" rows="4" maxlength="4000" placeholder="{{ _('Ej: Soporte para auriculares, unos 15 cm de alto, en negro mate...') }}"></textarea>
+                    <span class="hint">{{ _('Medidas aproximadas, color, uso que le vas a dar: todo suma.') }}</span>
                 </div>
-
                 <div class="field">
-                    <label>{{ _('Describí la pieza que necesitás') }} <span class="required-mark">*</span></label>
-                    <textarea id="qDescription" rows="4" required placeholder="{{ _('Ej: Soporte para auriculares, unos 15cm de alto, en negro...') }}"></textarea>
+                    <label for="qQuantity">{{ _('Cantidad') }}</label>
+                    <div class="qty">
+                        <button type="button" data-step="-1" aria-label="{{ _('Restar') }}"><i class="fas fa-minus"></i></button>
+                        <input type="number" id="qQuantity" min="1" step="1" value="1" inputmode="numeric">
+                        <button type="button" data-step="1" aria-label="{{ _('Sumar') }}"><i class="fas fa-plus"></i></button>
+                    </div>
                 </div>
-
                 <div class="field">
-                    <label>{{ _('Cantidad') }}</label>
-                    <input type="number" id="qQuantity" min="1" step="1" value="1">
-                </div>
-
-                <div class="field">
-                    <label>{{ _('Archivo (opcional)') }}</label>
-                    <label class="file-drop" id="fileDrop" for="qFile">
-                        <i class="fas fa-cloud-upload-alt"></i>
-                        <span id="fileDropText">{{ _('Tocá para subir un STL, OBJ, 3MF, foto o PDF (máx. 20MB)') }}</span>
+                    <label>{{ _('Archivo') }} <small>({{ _('opcional') }})</small></label>
+                    <label class="drop" id="fileDrop" for="qFile">
+                        <span class="ic"><i class="fas fa-cloud-arrow-up"></i></span>
+                        <strong id="fileDropText">{{ _('Arrastrá tu archivo o tocá para elegirlo') }}</strong>
+                        <small id="fileDropSub">{{ _('STL, OBJ, 3MF, STEP, foto o PDF · hasta 20 MB') }}</small>
+                        <button type="button" class="file-remove" id="fileRemove">{{ _('Quitar archivo') }}</button>
                     </label>
-                    <input type="file" id="qFile" accept=".stl,.obj,.3mf,.step,.stp,.jpg,.jpeg,.png,.pdf">
+                    <input type="file" class="file-input" id="qFile" accept=".stl,.obj,.3mf,.step,.stp,.jpg,.jpeg,.png,.pdf">
                 </div>
-
                 <div class="field">
-                    <label>{{ _('Link de referencia (opcional)') }}</label>
-                    <input type="url" id="qReferenceLink" placeholder="{{ _('Link de Drive con fotos o planos') }}">
-                    <div class="hint">{{ _('Útil si preferís mandar el archivo por Drive en vez de subirlo acá.') }}</div>
+                    <label for="qReferenceLink">{{ _('Link de referencia') }} <small>({{ _('opcional') }})</small></label>
+                    <input type="url" id="qReferenceLink" maxlength="500" placeholder="{{ _('Drive, Thingiverse, Printables...') }}">
+                    <span class="hint">{{ _('Útil si tu archivo pesa más de 20 MB o tenés varias fotos.') }}</span>
                 </div>
 
-                <!-- Campo trampa anti-spam: invisible para personas -->
-                <input type="text" id="qWebsite" name="website" tabindex="-1" autocomplete="off"
-                       style="position:absolute; left:-9999px; top:-9999px; opacity:0;" aria-hidden="true">
+                <input type="text" id="qWebsite" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0" aria-hidden="true">
 
-                <button type="submit" class="submit-btn" id="submitBtn">
-                    <i class="fas fa-paper-plane"></i> {{ _('Pedir presupuesto') }}
-                </button>
+                <button type="submit" class="btn btn-grad btn-block" id="submitBtn"><i class="fas fa-paper-plane"></i> {{ _('Enviar pedido de presupuesto') }}</button>
+                <p class="privacy"><i class="fas fa-lock"></i> {{ _('Usamos tus datos solo para responderte.') }}</p>
             </form>
         </div>
 
-        <div class="success-screen" id="successScreen">
-            <div class="success-icon"><i class="fas fa-check"></i></div>
-            <h2>{{ _('¡Listo, la recibimos!') }}</h2>
-            <p>{{ _('Te vamos a contactar apenas la revisemos con un presupuesto.') }}</p>
-            <div class="success-actions">
+        <div class="success" id="successScreen" aria-live="polite">
+            <div class="check"><i class="fas fa-check"></i></div>
+            <h2>{{ _('¡Listo, lo recibimos!') }}</h2>
+            <p>{{ _('Vamos a revisar tu pedido y te contactamos con el presupuesto lo antes posible.') }}</p>
+            <div class="actions">
                 {% if config and config.whatsapp_url %}
-                <a href="{{ config.whatsapp_url }}{{ '&' if '?' in config.whatsapp_url else '?' }}text={{ (_('Hola! Te acabo de mandar un pedido de cotización desde la web 🙂')) | urlencode }}" target="_blank" rel="noopener" class="btn-block whatsapp">
-                    <i class="fab fa-whatsapp"></i> {{ _('Seguir por WhatsApp') }}
-                </a>
+                <a href="{{ config.whatsapp_url }}{{ '&' if '?' in config.whatsapp_url else '?' }}text={{ _('¡Hola! Te acabo de mandar un pedido de presupuesto desde la web.') | urlencode }}" target="_blank" rel="noopener" class="btn btn-wa btn-block"><i class="fab fa-whatsapp"></i> {{ _('Seguir la charla por WhatsApp') }}</a>
                 {% endif %}
-                <a href="{{ url_for('main.public_catalog') }}" class="btn-block secondary">{{ _('Volver al catálogo') }}</a>
+                <a href="{{ url_for('main.public_catalog') }}" class="btn btn-outline btn-block">{{ _('Ver el catálogo') }}</a>
             </div>
         </div>
-    </div>
+    </section>
+</main>
 
-    <script>
-        const form = document.getElementById('quoteForm');
-        const errorBanner = document.getElementById('errorBanner');
-        const submitBtn = document.getElementById('submitBtn');
-        const fileInput = document.getElementById('qFile');
-        const fileDrop = document.getElementById('fileDrop');
-        const fileDropText = document.getElementById('fileDropText');
+<footer class="pub-foot">&copy; {{ current_year }} {{ brand }}</footer>
 
-        fileInput.addEventListener('change', function() {
-            if (fileInput.files.length > 0) {
-                fileDrop.classList.add('has-file');
-                fileDropText.textContent = fileInput.files[0].name;
+<script>
+(function () {
+    const $ = s => document.querySelector(s);
+    const form = $('#quoteForm'), banner = $('#errorBanner'), btn = $('#submitBtn');
+    const fileInput = $('#qFile'), drop = $('#fileDrop');
+    const MAX = 20 * 1024 * 1024;
+    const T = {{ {
+        'pick': _('Arrastrá tu archivo o tocá para elegirlo'),
+        'sub': _('STL, OBJ, 3MF, STEP, foto o PDF · hasta 20 MB'),
+        'name': _('Completá tu nombre.'), 'phone': _('Necesitamos un teléfono para contactarte.'),
+        'desc': _('Contanos brevemente qué pieza necesitás.'), 'big': _('El archivo supera los 20 MB. Podés compartirlo con un link.'),
+        'fail': _('No se pudo enviar. Probá de nuevo.'), 'net': _('Error de conexión. Revisá tu internet y probá de nuevo.'),
+        'sending': _('Enviando...')
+    } | tojson }};
+
+    const fmtSize = b => b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+    function showFile() {
+        const f = fileInput.files[0];
+        drop.classList.toggle('has-file', !!f);
+        $('#fileDropText').textContent = f ? f.name : T.pick;
+        $('#fileDropSub').textContent = f ? fmtSize(f.size) : T.sub;
+        drop.querySelector('.ic i').className = f ? 'fas fa-file-circle-check' : 'fas fa-cloud-arrow-up';
+    }
+    fileInput.addEventListener('change', showFile);
+    $('#fileRemove').addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); fileInput.value = ''; showFile(); });
+    ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('drag'); }));
+    ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('drag'); }));
+    drop.addEventListener('drop', e => { if (e.dataTransfer.files.length) { fileInput.files = e.dataTransfer.files; showFile(); } });
+
+    document.querySelectorAll('.qty button').forEach(b => b.addEventListener('click', () => {
+        const q = $('#qQuantity'); q.value = Math.max(1, (parseInt(q.value) || 1) + parseInt(b.dataset.step));
+    }));
+
+    function showError(msg, field) {
+        banner.querySelector('span').textContent = msg; banner.classList.remove('hide');
+        if (field) { field.classList.add('invalid'); const i = field.querySelector('input,textarea'); if (i) i.focus(); }
+        banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    form.querySelectorAll('input,textarea').forEach(i => i.addEventListener('input', () => { const f = i.closest('.field'); if (f) f.classList.remove('invalid'); }));
+
+    form.addEventListener('submit', async e => {
+        e.preventDefault();
+        banner.classList.add('hide');
+        const name = $('#qName').value.trim(), phone = $('#qPhone').value.trim(), desc = $('#qDescription').value.trim();
+        if (name.length < 2) return showError(T.name, $('#fName'));
+        if (phone.replace(/\D/g, '').length < 6) return showError(T.phone, $('#fPhone'));
+        if (!desc) return showError(T.desc, $('#fDesc'));
+        if (fileInput.files[0] && fileInput.files[0].size > MAX) return showError(T.big);
+
+        const fd = new FormData();
+        fd.append('customer_name', name);
+        fd.append('customer_phone', phone);
+        fd.append('customer_email', $('#qEmail').value.trim());
+        fd.append('description', desc);
+        fd.append('quantity', $('#qQuantity').value || 1);
+        fd.append('reference_link', $('#qReferenceLink').value.trim());
+        fd.append('website', $('#qWebsite').value);
+        if (fileInput.files[0]) fd.append('file', fileInput.files[0]);
+
+        const html = btn.innerHTML;
+        btn.disabled = true; btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> ' + T.sending;
+        try {
+            const r = await fetch({{ url_for('main.api_quote_requests_create') | tojson }}, { method: 'POST', body: fd });
+            if (r.ok) {
+                $('#formScreen').classList.add('hide');
+                $('#successScreen').classList.add('show');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
             } else {
-                fileDrop.classList.remove('has-file');
-                fileDropText.textContent = '{{ _("Tocá para subir un STL, OBJ, 3MF, foto o PDF (máx. 20MB)") }}';
+                const res = await r.json().catch(() => ({}));
+                showError(res.error || T.fail);
             }
-        });
-
-        function showError(msg) {
-            errorBanner.textContent = msg;
-            errorBanner.classList.add('show');
-        }
-        function clearError() {
-            errorBanner.classList.remove('show');
-            errorBanner.textContent = '';
-        }
-
-        form.addEventListener('submit', async function(e) {
-            e.preventDefault();
-            clearError();
-
-            const name = document.getElementById('qName').value.trim();
-            const phone = document.getElementById('qPhone').value.trim();
-            const description = document.getElementById('qDescription').value.trim();
-
-            if (!name || !phone) {
-                showError('{{ _("Completá tu nombre y teléfono.") }}');
-                return;
-            }
-            if (!description) {
-                showError('{{ _("Contanos brevemente qué pieza necesitás.") }}');
-                return;
-            }
-            if (fileInput.files.length > 0 && fileInput.files[0].size > 20 * 1024 * 1024) {
-                showError('{{ _("El archivo supera los 20MB permitidos.") }}');
-                return;
-            }
-
-            const formData = new FormData();
-            formData.append('customer_name', name);
-            formData.append('customer_phone', phone);
-            formData.append('customer_email', document.getElementById('qEmail').value.trim());
-            formData.append('description', description);
-            formData.append('quantity', document.getElementById('qQuantity').value || 1);
-            formData.append('reference_link', document.getElementById('qReferenceLink').value.trim());
-            formData.append('website', document.getElementById('qWebsite').value);
-            if (fileInput.files.length > 0) {
-                formData.append('file', fileInput.files[0]);
-            }
-
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = '<span style="width:1rem;height:1rem;border:2px solid #fff;border-right-color:transparent;border-radius:50%;display:inline-block;animation:spin .6s linear infinite;"></span> {{ _("Enviando...") }}';
-
-            try {
-                const response = await fetch('{{ url_for("main.api_quote_requests_create") }}', {
-                    method: 'POST',
-                    body: formData
-                });
-
-                if (response.ok) {
-                    document.getElementById('formScreen').classList.add('hide');
-                    document.getElementById('successScreen').classList.add('show');
-                    window.scrollTo(0, 0);
-                } else {
-                    const result = await response.json().catch(() => ({}));
-                    showError(result.error || '{{ _("No se pudo enviar. Probá de nuevo.") }}');
-                }
-            } catch (err) {
-                showError('{{ _("Error de conexión: ") }}' + err.message);
-            } finally {
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> {{ _("Pedir presupuesto") }}';
-            }
-        });
-    </script>
+        } catch (err) { showError(T.net); }
+        finally { btn.disabled = false; btn.innerHTML = html; }
+    });
+})();
+</script>
 </body>
 </html>

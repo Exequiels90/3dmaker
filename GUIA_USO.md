@@ -1,276 +1,136 @@
-# 📚 GUÍA DE USO - Sistema de Gestión 3D Printing Workshop
+# Guía de uso
 
-## 🚀 Inicio Rápido
+Sistema de gestión del taller + catálogo público con pedidos online.
 
-### Opción 1: Ejecución Directa
-```bash
-cd c:\Users\PC-001-8325\Pictures\so
-python app.py
-```
-
-La aplicación iniciará en: **http://localhost:5000**
-
-### Opción 2: Con Entorno Virtual (Recomendado)
-```bash
-cd c:\Users\PC-001-8325\Pictures\so
-venv\Scripts\activate
-python app.py
-```
-
-## ⚙️ Configuración Inicial
-
-### Si es la primera vez:
-1. La aplicación creará automáticamente la base de datos SQLite
-2. Se inicializará con valores por defecto en GlobalConfig
-3. La tabla `global_config` se creará con valores para:
-   - Costo de electricidad: $0.12/kWh
-   - Costo de mano de obra: $15/hora
-   - Margen de ganancia base: 150%
-   - Multiplicador de riesgo: 1.05
-
-### Si hay error de esquema:
-Si ves un error `sqlalchemy.exc.OperationalError: no such column`:
-1. La app automáticamente reconstruirá las tablas
-2. Todos los datos antiguos se perderán (primera ejecución)
-3. Luego funcionará normalmente
-
-## 📱 Acceso a Funciones
-
-### Dashboard (`/dashboard`)
-- **KPI Boxes**: Revenue, Profit, Stock, Alerts
-- **Gráficos interactivos**:
-  - Revenue vs Costs (últimos 12 meses)
-  - Waste Trends (tendencia de desperdicio)
-  - Cost Breakdown (desglose dinámico por producto)
-
-### Sales (`/sales`)
-- Crear nuevas órdenes
-- Seleccionar cliente y productos
-- Validar stock automáticamente
-- Historial de ventas con filtros
-
-### Inventory (`/inventory`)
-- **Pestaña Products**: Catálogo de diseños
-- **Pestaña Materials**: Inventario de filamentos
-- Progress bars de stock (verde/amarillo/rojo)
-- Registrar desperdicio con cálculo de impacto
-
-### Configuration (`/config`)
-- Parámetros globales (kWh, labor, margins)
-- Gestión de impresoras
-- Historial de mantenimiento
-- Gestión de proveedores
-
-## 💾 Base de Datos
-
-**Archivo**: `so.sqlite`  
-**Ubicación**: `c:\Users\PC-001-8325\Pictures\so\so.sqlite`
-
-### Tablas Principales:
-- `supplier` - Proveedores
-- `material` - Filamentos/resinas
-- `printer` - Máquinas
-- `maintenance_log` - Historial de servicio
-- `product` - Catálogo de productos
-- `customer` - Clientes
-- `order` - Órdenes (encabezado)
-- `order_item` - Detalle de órdenes
-- `waste_log` - Control de fallas
-- `global_config` - Parámetros del sistema
-
-## 🔧 Solución de Problemas
-
-### Error: "ModuleNotFoundError: No module named 'flask'"
-```bash
-pip install -r requirements.txt
-```
-
-### Error: "OperationalError: no such column"
-1. La app reconstruirá automáticamente la BD
-2. Si persiste, elimina `so.sqlite` manualmente
-3. Reinicia la aplicación
-
-### Los gráficos no cargan
-1. Abre la consola del navegador (F12)
-2. Verifica si hay errores de CORS
-3. Recarga la página
-
-### Stock no se deduce en órdenes
-1. Verifica que el producto tenga un material asociado
-2. Verifica que haya stock disponible
-3. Revisa el estado de la orden en historial
-
-## 📊 Fórmulas Utilizadas
-
-**Costo de Material:**
-```
-peso_gramos × (costo_rollo / total_peso_rollo)
-```
-
-**Costo de Electricidad:**
-```
-(watts_impresora / 1000) × horas_impresión × $/kWh
-```
-
-**Costo de Depreciación:**
-```
-horas_impresión × (precio_máquina / horas_vida_útil)
-```
-
-**Costo de Mano de Obra:**
-```
-horas_post_proceso × $/hora
-```
-
-**Costo Total Producción:**
-```
-Material + Electricidad + Depreciación + Labor + Costos_Adicionales
-```
-
-**Precio Sugerido:**
-```
-Costo_Total × (1 + margen_ganancia/100)
-```
-
-**Ganancia Neta:**
-```
-Ingresos - Costo_Producción - Comisión_Plataforma
-```
-
-## 🎯 Workflow Típico
-
-### 1. Configuración Inicial
-1. Ir a `/config`
-2. Revisar/ajustar parámetros globales
-3. Crear al menos 1 impresora
-4. Crear al menos 1 proveedor
-
-### 2. Agregar Materiales
-1. Ir a `/inventory` → pestaña Materials
-2. Click "+ Add New Material"
-3. Ingresar: brand, type, color, weight, cost
-
-### 3. Crear Productos
-1. Ir a `/inventory` → pestaña Products
-2. Click "+ Add New Product"
-3. Ingresar: nombre, peso, tiempo, material, impresora, costos adicionales
-4. El sistema calcula automáticamente el precio sugerido
-
-### 4. Registrar Ventas
-1. Ir a `/sales`
-2. Click "Create New Order"
-3. Seleccionar cliente (o crear uno nuevo)
-4. Agregar productos a la orden
-5. Sistema valida stock y calcula precios
-6. Confirmar orden
-
-### 5. Registrar Desperdicio (si falla impresión)
-1. Ir a `/inventory` → pestaña Materials
-2. Click "Log Waste" en el filamento
-3. Ingresar gramos perdidos y motivo
-4. Stock se deduce automáticamente
-
-### 6. Monitorear en Dashboard
-1. Ir a `/dashboard`
-2. Ver KPIs del mes
-3. Analizar gráficos de tendencias
-4. Revisar alertas de stock/mantenimiento
-
-## 🔒 Consideraciones de Seguridad
-
-⚠️ **Advertencias para Producción:**
-1. Cambiar `secret_key` en app.py
-2. Implementar autenticación de usuarios
-3. Usar HTTPS/SSL
-4. Realizar backups regulares de la BD
-5. Configurar logs de auditoría
-
-## 🆕 Funciones Nuevas
-
-### Seguimiento de pedidos (link público)
-Cada pedido hecho desde `/catalogo` genera automáticamente un link único tipo
-`/seguimiento/CODIGO123` que el cliente recibe apenas hace el pedido (con botón
-para copiarlo o mandárselo por WhatsApp). Desde `/customer-orders` (panel admin)
-podés ir cambiando el estado del pedido con un selector: **Recibido → En cola →
-Imprimiendo → Listo para retirar → Entregado**. El cliente ve ese progreso en
-tiempo real entrando a su link, sin tener que preguntarte por WhatsApp.
-
-### Cotización de piezas a medida
-En `/cotizar` (con un botón visible en el catálogo: "¿No lo encontrás? Pedí un
-presupuesto a medida") el cliente puede describir una pieza que no está en el
-catálogo y, opcionalmente, subir un archivo (STL, OBJ, 3MF, STEP, foto o PDF,
-hasta 20MB) o pegar un link de Drive de referencia. Te llega un aviso a Telegram
-con los datos y, si subió un archivo, **el archivo llega directo adjunto al
-mensaje de Telegram**. Gestionás las solicitudes desde `/cotizaciones` en el panel
-(cambiar estado, descargar el archivo, contactar por WhatsApp con un clic).
-
-### Backup automático de la base de datos por email
-En `/config`, sección "Backup automático de la base de datos", cargás:
-1. El email donde querés recibir el backup.
-2. Una cuenta de Gmail remitente.
-3. Una **contraseña de aplicación** de esa cuenta de Gmail (no la contraseña
-   normal — se genera en https://myaccount.google.com/apppasswords, requiere
-   tener la verificación en 2 pasos activada).
-4. Activás el interruptor y probás con el botón "Enviar backup de prueba ahora".
-
-Para que se envíe solo (por ejemplo, una vez por semana) sin que tengas que
-apretar el botón, hay que programarlo **una vez** desde PythonAnywhere:
-1. Entrá a tu cuenta de PythonAnywhere → pestaña **Tasks**.
-2. En "Scheduled task", elegí un horario semanal (ej: todos los lunes 6:00 AM).
-3. En el comando, poné: `python3 /home/TU_USUARIO/3dmaker/backup.py`
-   (reemplazá `TU_USUARIO` y la ruta según donde esté tu proyecto).
-4. Guardá. A partir de ahí corre solo, según lo que hayas activado en `/config`.
-
-Si tu plan de PythonAnywhere no tiene la pestaña Tasks disponible (algunos
-planes gratuitos limitan esto), el botón manual de "Enviar backup de prueba
-ahora" siempre te sirve para hacerlo a mano cuando quieras.
-
-### SEO y vista previa al compartir
-El catálogo ahora tiene meta tags Open Graph: al compartir el link de
-`/catalogo` por WhatsApp o Instagram se va a ver una tarjeta con el nombre,
-descripción e imagen del taller (usando el logo configurado en `/config`, o si
-no la primera foto de producto disponible). También se agregó `/robots.txt` y
-`/sitemap.xml` para que Google pueda indexar el catálogo.
-
-### Ficha de detalle del producto
-En el catálogo, al hacer click en la imagen, el video, el nombre/descripción de un
-producto o en el link "Ver detalle completo", se abre una ficha con la información
-completa: descripción sin recortar, todas las fotos (con miniaturas para cambiar
-entre ellas) y, si el producto tiene video cargado, se reproduce ahí mismo. Desde
-la ficha también se puede elegir cantidad y agregar al carrito, igual que desde la
-tarjeta de la grilla.
-
-La tarjeta en la grilla se mantiene liviana a propósito: muestra una sola imagen
-de portada (no el video) con una descripción corta de 2 líneas, y el video/galería
-completos recién se cargan cuando el cliente hace click para ver el detalle — así
-la página carga rápido aunque tengas muchos productos con video.
-
-### Protección anti-spam
-Los formularios públicos (pedido y cotización) tienen un campo trampa invisible
-que descarta envíos de bots automáticos, y un límite de intentos por hora por
-dirección IP para evitar abuso. El login del panel también tiene un límite de
-intentos para dificultar ataques de fuerza bruta.
-
-## 📈 Próximos Pasos Recomendados
-
-1. **Integrar Mercado Pago**: pagos automáticos desde el catálogo (pendiente:
-   requiere monotributo habilitado, según lo conversado).
-2. **Uber Direct / delivery a domicilio**: quedó en veremos — la disponibilidad
-   en Argentina no está confirmada y depende de tener antes una pasarela de pago.
-3. **App móvil**: versión nativa para smartphone (hoy ya es usable desde el
-   navegador del celular, incluida la carga rápida de productos).
-4. **Reseñas de clientes** y sección "Cómo trabajo" en el catálogo, para sumar
-   confianza.
-
-## 📞 Soporte
-
-Consulta los comentarios en:
-- `models.py` - Estructura de datos
-- `routes.py` - Endpoints y lógica
-- `templates/` - Estructura del frontend
+- **Catálogo público:** `tudominio/` o `tudominio/catalogo`
+- **Panel de gestión:** `tudominio/login`
 
 ---
 
-**Version:** 1.0  
-**Última actualización:** 2026-05-29  
-**Estado:** ✅ Production Ready (con ajustes de seguridad)
+## 1. Publicar o actualizar en PythonAnywhere
+
+### Actualizar una instalación que ya funciona
+
+1. En la pestaña **Files**, entrá a la carpeta del proyecto (por ejemplo `/home/TU_USUARIO/mysite`).
+2. Subí y reemplazá estos archivos y carpetas:
+   - `app.py`, `models.py`, `routes.py`, `extensions.py`, `images.py`, `emails.py`, `requirements.txt`
+   - la carpeta `templates/` completa
+   - la carpeta `static/css/` y la carpeta `static/js/` (son nuevas)
+   - la carpeta `scripts/` (nueva) y `translations/` (con los `.mo` actualizados)
+   - **No** subas ni reemplaces `so.sqlite`: es tu base de datos con todos tus datos.
+3. Abrí una consola **Bash** y comprobá que Pillow esté instalado (sirve para optimizar fotos):
+   ```bash
+   python3 -c "import PIL; print('Pillow OK')"
+   ```
+   Si da error: `pip3 install --user Pillow`
+4. En la pestaña **Web**, tocá **Reload**.
+5. Entrá a la web. La base se actualiza sola al arrancar: agrega las columnas nuevas sin borrar nada y guarda una copia de seguridad diaria en `instance/backups/`.
+6. Opcional, una sola vez: optimizá las fotos que ya tenías subidas.
+   ```bash
+   cd /home/TU_USUARIO/mysite
+   python3 scripts/optimizar_imagenes.py
+   ```
+
+### Archivos viejos que podés borrar
+
+Ya no se usan, y algunos borraban la base de datos:
+`cleanup_db.py`, `fix_db.py`, `recreate_db.py`, `recreate_db.bat`, `create_admin.py`, `create_admin_user.py`, `migrate_pythonanywhere.py`, `migrate_whatsapp.py`, `SOLUCION_ERROR.md`, `templates/base.html`, `templates/producto_detalle.html`.
+`instrucciones.md` quedó como `docs/especificacion_original.md`.
+
+### Instalación desde cero
+
+1. Subí el proyecto a una carpeta (por ejemplo `/home/TU_USUARIO/mysite`).
+2. Consola Bash: `pip3 install --user -r requirements.txt`
+3. Pestaña **Web** → *Add a new web app* → *Manual configuration* → la versión de Python más nueva.
+4. Editá el archivo **WSGI** (link en la pestaña Web) y dejalo así:
+   ```python
+   import sys
+   path = '/home/TU_USUARIO/mysite'
+   if path not in sys.path:
+       sys.path.insert(0, path)
+   from app import create_app
+   application = create_app()
+   ```
+5. En **Static files** agregá: URL `/static/` → carpeta `/home/TU_USUARIO/mysite/static` (así las fotos y estilos cargan más rápido).
+6. **Reload**, entrá a tu dominio y vas a ver la pantalla de bienvenida para **crear tu usuario administrador**.
+
+### Si te olvidaste la contraseña
+
+```bash
+cd /home/TU_USUARIO/mysite
+python3 scripts/crear_admin.py
+```
+Te pide usuario y contraseña nueva. Si el usuario existe, le cambia la contraseña.
+
+---
+
+## 2. Uso diario
+
+### Cargar productos
+- **Desde el celular:** *Carga rápida*. Sacás la foto, ponés nombre y precio, y listo. La foto se optimiza sola.
+- **Desde la PC:** *Productos* → *Nuevo producto*. Ahí completás los costos (peso, horas, impresora y filamento) para ver costo, margen y precio sugerido. Si elegís el filamento, el costo de material se calcula solo y el stock se descuenta al vender.
+- **Colores:** en la ficha del producto, tocá los colores en los que lo hacés. El cliente tiene que elegir uno antes de agregar al carrito. Si no marcás ninguno, no aparece selector.
+- **Fotos:** la primera es la principal. Si subís dos o más, en el catálogo la segunda aparece al pasar el mouse por la tarjeta.
+
+### Filamentos
+- En *Filamentos* ves cada rollo con su color, cuánto queda y cuánto te costó el kilo. Los que bajan del 15% aparecen como **Reponer** y también en el panel principal.
+- **Agregar rollo:** tipo, marca, color, peso y precio. Si dejás marcado *Anotar también la compra en Gastos*, se carga solo el gasto.
+- **Ajustar:** pesás el rollo, le restás el carrete vacío (≈ 200 g) y ponés lo que queda. Si pusiste uno nuevo igual, tocá *Puse un rollo nuevo igual*.
+- **Falla:** cuando una impresión sale mal, anotá los gramos perdidos. Se descuentan del stock y suman al "desperdicio del año".
+
+### Compartir el catálogo
+El botón **Compartir** de arriba muestra el link del catálogo, un botón para mandarlo por WhatsApp y un **código QR** para descargar e imprimir (stand, local, packaging).
+
+### Pedidos web
+1. Llega el pedido: aviso por Telegram (si está activado) y contador en el menú.
+2. En *Pedidos web* tenés el WhatsApp del cliente a un clic, sus comentarios y el color elegido de cada producto.
+3. **Confirmar** crea la venta y descuenta el stock de filamento.
+4. Cambiá el **estado de seguimiento** (En cola → Imprimiendo → Listo para retirar → Entregado). El cliente lo ve en su link y, si activaste el aviso por email y dejó su email, le llega un correo.
+5. Los pedidos pendientes vencen a las 48 horas si no se confirman.
+
+### Cotizaciones a medida
+Llegan desde el botón *Pedir a medida* del catálogo, con archivo o link opcional. En *Cotizaciones* las filtrás por estado, descargás el archivo y respondés por WhatsApp o email.
+
+### Precios y descuentos
+- Los descuentos por cantidad se configuran en *Configuración → Descuentos*, y cada producto puede tener los suyos.
+- El descuento se calcula sumando todas las unidades del mismo producto, aunque sean de distintos colores.
+- El precio final siempre lo calcula el servidor, así que nadie puede cambiarlo desde el navegador.
+
+### Reportes
+*Reportes* muestra día, semana o mes, con flechas para ir a períodos anteriores. **Exportar CSV** descarga el detalle para abrirlo en Excel.
+
+---
+
+## 3. Configuración (solo administradores)
+
+- **Costos y precios:** tarifa de luz, hora de trabajo, margen y recargo por fallas.
+- **Tu negocio:** nombre, logo, Instagram y WhatsApp (formato `https://wa.me/549...`).
+- **Métodos de pago:** aparecen en las preguntas frecuentes del catálogo.
+- **Avisos:**
+  - **Telegram:** te avisa a vos de cada pedido o cotización. El token te lo da @BotFather y el Chat ID, @userinfobot.
+  - **Email al cliente:** cuando cambiás el estado de seguimiento. Usa la cuenta de Gmail de la sección Backup.
+- **Backup por email:** cuenta de Gmail + *contraseña de aplicación* (se genera en myaccount.google.com/apppasswords con la verificación en 2 pasos activada). Para que se envíe solo, en PythonAnywhere → **Tasks** programá semanalmente:
+  `python3 /home/TU_USUARIO/mysite/backup.py`
+
+**Usuarios:** el *administrador* ve todo. El *vendedor* carga ventas, productos y gastos, pero no entra a Configuración ni Usuarios. Siempre queda al menos un administrador.
+
+---
+
+## 4. Seguridad incluida
+
+- Todas las APIs internas piden login, y las acciones del panel llevan protección CSRF.
+- Límite de intentos por visitante en login, pedidos y cotizaciones. Usa la IP real que informa PythonAnywhere.
+- Contraseñas con hash. La clave de sesión se genera sola en `instance/secret_key`; también se puede definir con la variable `SECRET_KEY`.
+- Copia diaria de la base en `instance/backups/` (se guardan las últimas 7). La app **nunca** borra la base automáticamente.
+
+---
+
+## 5. Problemas frecuentes
+
+| Problema | Qué hacer |
+|---|---|
+| Error después de actualizar | Pestaña Web → *Error log*. Si falta un paquete, `pip3 install --user -r requirements.txt` y Reload. |
+| Las fotos de Drive no se ven | El archivo tiene que estar compartido como "Cualquier persona con el enlace". |
+| No llegan los emails | Revisá que la contraseña sea *de aplicación* (16 letras) y probá el botón "Enviar backup de prueba". |
+| "Hiciste demasiados intentos" | Es el límite antispam. Se libera solo en unos minutos. |
+| Quiero volver a una copia anterior | En `instance/backups/` está la copia de cada día. Copiala sobre `so.sqlite` y tocá Reload. |

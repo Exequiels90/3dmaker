@@ -1,130 +1,83 @@
+{%- set brand = config.company_name if config and config.company_name else _('Sistema de Gestión 3D') -%}
+{%- set logo = config.company_logo_url if config and config.company_logo_url else url_for('static', filename='img/logo_icon.png') -%}
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ _('Login - Sistema de Gestión 3D') }}</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <style>
-        :root {
-            --ink: #17181c;
-            --accent: #ff5a1f;
-            --paper: #f7f6f3;
-            --border: #e9e7e2;
-        }
-        * { box-sizing: border-box; }
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: var(--ink);
-            background-image: radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px);
-            background-size: 22px 22px;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-        h3, .brand-mark { font-family: 'Poppins', sans-serif; }
-        .login-card {
-            background: #fff;
-            border-radius: 20px;
-            box-shadow: 0 30px 70px rgba(0,0,0,0.35);
-            padding: 44px 40px;
-            width: 100%;
-            max-width: 400px;
-        }
-        .login-header { text-align: center; margin-bottom: 30px; }
-        .brand-mark {
-            width: 56px;
-            height: 56px;
-            border-radius: 14px;
-            background: var(--ink);
-            color: var(--accent);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.6rem;
-            margin: 0 auto 16px;
-        }
-        .login-header h3 {
-            font-weight: 700;
-            font-size: 1.3rem;
-            color: var(--ink);
-            margin-bottom: 4px;
-        }
-        .login-header p { color: #85888f; font-size: 0.9rem; margin: 0; }
-        .form-label { font-weight: 600; font-size: 0.85rem; color: var(--ink); }
-        .form-control {
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 11px 14px;
-            background: var(--paper);
-        }
-        .form-control:focus {
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px rgba(255,90,31,0.15);
-            background: #fff;
-        }
-        .input-group-text {
-            background: var(--paper);
-            border: 1px solid var(--border);
-            color: #85888f;
-        }
-        .btn-login {
-            background: var(--ink);
-            border: none;
-            border-radius: 10px;
-            padding: 12px;
-            font-weight: 600;
-            color: #fff;
-        }
-        .btn-login:hover { background: var(--accent); color: #fff; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ _('Iniciar sesión') }} · {{ brand }}</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b0d18">
+<link rel="icon" href="{{ logo }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+<link href="{{ url_for('static', filename='css/public.css') }}" rel="stylesheet">
+<style>
+    .l-main { flex: 1; display: grid; place-items: center; padding: 32px 18px; }
+    .l-box { width: 100%; max-width: 420px; }
+    .l-brand { text-align: center; margin-bottom: 26px; animation: riseIn .5s var(--ease) both; }
+    .l-brand img { width: 64px; height: 64px; object-fit: contain; margin: 0 auto 16px; filter: drop-shadow(0 12px 24px rgba(77,94,240,.45)); }
+    .l-brand h1 { font-size: 28px; }
+    .l-brand p { color: rgba(255,255,255,.6); margin-top: 6px; font-size: 14.5px; }
+    .panel { padding: 30px; animation: riseIn .5s .06s var(--ease) both; }
+    .input-ic { position: relative; }
+    .input-ic > i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--faint); font-size: 14px; pointer-events: none; }
+    .input-ic input { padding-left: 42px !important; }
+    .input-ic .toggle { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; border-radius: 10px; color: var(--faint); }
+    .input-ic .toggle:hover { background: var(--bg); color: var(--ink); }
+    .remember { display: flex; align-items: center; gap: 9px; font-size: 13.5px; color: var(--muted); margin: -4px 0 20px; cursor: pointer; user-select: none; }
+    .remember input { width: 17px; height: 17px; accent-color: var(--ink); }
+    .l-foot { display: flex; justify-content: center; margin-top: 22px; }
+    .l-foot a { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; color: rgba(255,255,255,.65); }
+    .l-foot a:hover { color: #fff; }
+</style>
 </head>
 <body>
-    <div class="login-card">
-        <div class="login-header">
-            <div class="brand-mark"><i class="fas fa-cube"></i></div>
-            <h3>{{ _('Sistema de Gestión 3D') }}</h3>
-            <p>{{ _('Inicia sesión para continuar') }}</p>
-        </div>
-
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                {% for category, message in messages %}
-                    <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} alert-dismissible fade show" role="alert">
-                        {{ message }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+<div class="dark-shell">
+    <main class="l-main">
+        <div class="l-box">
+            <div class="l-brand">
+                <img src="{{ logo }}" alt="">
+                <h1>{{ brand }}</h1>
+                <p>{{ _('Panel de gestión del taller') }}</p>
+            </div>
+            <div class="panel">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% for category, message in messages %}
+                    <div class="alert alert-{{ 'error' if category in ('error', 'danger') else ('success' if category == 'success' else 'info') }}" role="alert">
+                        <i class="fas {{ 'fa-circle-exclamation' if category in ('error', 'danger') else ('fa-circle-check' if category == 'success' else 'fa-circle-info') }}"></i><span>{{ message }}</span>
                     </div>
-                {% endfor %}
-            {% endif %}
-        {% endwith %}
-
-        <form method="POST">
-            <div class="mb-3">
-                <label for="username" class="form-label">{{ _('Usuario') }}</label>
-                <div class="input-group">
-                    <span class="input-group-text"><i class="fas fa-user"></i></span>
-                    <input type="text" class="form-control" id="username" name="username" required autofocus>
-                </div>
+                    {% endfor %}
+                {% endwith %}
+                <form method="POST" id="loginForm">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="field">
+                        <label for="username">{{ _('Usuario') }}</label>
+                        <div class="input-ic"><i class="fas fa-user"></i><input type="text" id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus></div>
+                    </div>
+                    <div class="field">
+                        <label for="password">{{ _('Contraseña') }}</label>
+                        <div class="input-ic"><i class="fas fa-lock"></i><input type="password" id="password" name="password" autocomplete="current-password" required>
+                            <button type="button" class="toggle" id="togglePw" aria-label="{{ _('Mostrar contraseña') }}"><i class="far fa-eye"></i></button></div>
+                    </div>
+                    <label class="remember"><input type="checkbox" name="remember" value="1" checked> {{ _('Mantener la sesión iniciada') }}</label>
+                    <button type="submit" class="btn btn-dark btn-block" id="loginBtn">{{ _('Ingresar') }} <i class="fas fa-arrow-right"></i></button>
+                </form>
             </div>
-            <div class="mb-4">
-                <label for="password" class="form-label">{{ _('Contraseña') }}</label>
-                <div class="input-group">
-                    <span class="input-group-text"><i class="fas fa-lock"></i></span>
-                    <input type="password" class="form-control" id="password" name="password" required>
-                </div>
-            </div>
-            <button type="submit" class="btn btn-login w-100">
-                <i class="fas fa-sign-in-alt me-2"></i> {{ _('Iniciar Sesión') }}
-            </button>
-        </form>
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+            <div class="l-foot"><a href="{{ url_for('main.public_catalog') }}"><i class="fas fa-store"></i> {{ _('Ir al catálogo público') }}</a></div>
+        </div>
+    </main>
+</div>
+<script>
+    document.getElementById('togglePw').addEventListener('click', function () {
+        const pw = document.getElementById('password'); const show = pw.type === 'password';
+        pw.type = show ? 'text' : 'password'; this.querySelector('i').className = show ? 'far fa-eye-slash' : 'far fa-eye';
+    });
+    document.getElementById('loginForm').addEventListener('submit', function () {
+        const b = document.getElementById('loginBtn'); b.disabled = true; b.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i>';
+    });
+</script>
 </body>
 </html>

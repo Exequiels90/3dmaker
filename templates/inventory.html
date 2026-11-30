@@ -5,219 +5,118 @@
 {% block page_title %}{{ _('Gestión de Inventario y Catálogo') }}{% endblock %}
 
 {% block content %}
-<div class="row">
-    <!-- Products Section -->
-    <div class="col-lg-12">
-        <div class="card card-primary">
-            <div class="card-header">
-                <h3 class="card-title">
-                    <i class="fas fa-boxes mr-2"></i> {{ _('Catálogo de Productos') }}
-                </h3>
-                <div class="card-tools">
-                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
-                        <i class="fas fa-minus"></i>
-                    </button>
-                </div>
-            </div>
-            
-            <div class="card-body">
-                <!-- New Product Form -->
-                <div class="mb-3">
-                    <button class="btn btn-success" id="toggleNewProductForm">
-                        <i class="fas fa-plus mr-2"></i> {{ _('Agregar Nuevo Producto') }}
-                    </button>
-                    <a href="{{ url_for('main.quick_add_product') }}" class="btn btn-warning">
-                        <i class="fas fa-mobile-alt mr-2"></i> {{ _('Carga rápida desde el celular') }}
-                    </a>
-                    <a href="/catalogo/export" class="btn btn-info" target="_blank">
-                        <i class="fas fa-download mr-2"></i> {{ _('Exportar Catálogo') }}
-                    </a>
-                </div>
-                
-                <div id="newProductForm" class="card card-secondary mb-3" style="display:none;">
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-md-3">
-                                <div class="form-group">
-                                    <label>{{ _('Nombre del Producto *') }}</label>
-                                    <input type="text" id="productName" class="form-control" required>
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="form-group">
-                                    <label>{{ _('Categoría') }}</label>
-                                    <select id="productCategory" class="form-control">
-                                        <option value="General">General</option>
-                                        <!-- Las categorías se cargarán dinámicamente aquí -->
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="form-group">
-                                    <label>{{ _('Descripción (para catálogo)') }}</label>
-                                    <input type="text" id="productDescription" class="form-control" placeholder="Descripción breve del producto">
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="form-group">
-                                    <label>{{ _('Precio Minorista ($)') }}</label>
-                                    <input type="number" id="productRetailPrice" class="form-control" min="0" step="0.01" placeholder="{{ _('0 = precio sugerido') }}">
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="row">
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    <label>{{ _('Peso Laminado (gramos) *') }}</label>
-                                    <input type="number" id="productWeight" class="form-control" min="0" step="0.1" required>
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    <label>{{ _('Costo Laminado ($) (opcional)') }}</label>
-                                    <input type="number" id="productMaterialCost" class="form-control" min="0" step="0.01" placeholder="0 = calcular desde gramos">
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    <label>{{ _('Tiempo de Impresión (horas) *') }}</label>
-                                    <input type="number" id="productPrintTime" class="form-control" min="0" step="0.1" required>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="row">
-                            <div class="col-md-3">
-                                <div class="form-group">
-                                    <label>{{ _('Consumo Energía (Watts) (opcional)') }}</label>
-                                    <input type="number" id="productPowerConsumption" class="form-control" min="0" step="1" placeholder="0 = usar impresora">
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="form-group">
-                                    <label>{{ _('Tiempo de Post-Procesado (horas)') }}</label>
-                                    <input type="number" id="productPostTime" class="form-control" min="0" step="0.1" value="0">
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="form-group">
-                                    <label>{{ _('Impresora') }}</label>
-                                    <select id="productPrinter" class="form-select">
-                                        <option value="">-- Seleccionar --</option>
-                                        <!-- Will be populated by JS -->
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="form-group">
-                                    <label>{{ _('Costos Adicionales ($)') }}</label>
-                                    <input type="number" id="productAdditional" class="form-control" min="0" step="0.01" value="0">
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="row">
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    <label>{{ _('URL de Imagen') }}</label>
-                                    <input type="text" id="productImageUrl" class="form-control" placeholder="https://...">
-                                    <div class="mt-1">
-                                        <button type="button" class="btn btn-sm btn-secondary" onclick="addImage()">
-                                            <i class="fas fa-plus"></i> {{ _('Agregar link') }}
-                                        </button>
-                                        <button type="button" class="btn btn-sm btn-primary" onclick="document.getElementById('productImageFileInput').click()">
-                                            <i class="fas fa-camera"></i> {{ _('Subir foto') }}
-                                        </button>
-                                        <input type="file" id="productImageFileInput" accept="image/*" style="display:none" onchange="uploadProductImage(this)">
-                                    </div>
-                                    <small class="text-muted">{{ _('Subí rápido desde el celular; después reemplazá por un link definitivo (Drive/OneDrive) y bajá el archivo con el botón de nube.') }}</small>
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="form-group">
-                                    <label>{{ _('URL de Video (opcional)') }}</label>
-                                    <input type="text" id="productVideoUrl" class="form-control" placeholder="Drive o YouTube">
-                                    <small class="text-muted">{{ _('Aparece con un botón "Ver video" en el catálogo') }}</small>
-                                </div>
-                            </div>
-                            <div class="col-md-2">
-                                <div class="form-group">
-                                    <label>{{ _('Habilitar Descuentos') }}</label>
-                                    <select id="productEnableDiscounts" class="form-control">
-                                        <option value="true">{{ _('Sí') }}</option>
-                                        <option value="false">{{ _('No') }}</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="col-md-2">
-                                <div class="form-group">
-                                    <label>{{ _('Visible en Catálogo') }}</label>
-                                    <select id="productVisible" class="form-control">
-                                        <option value="true">{{ _('Sí') }}</option>
-                                        <option value="false">{{ _('No') }}</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="row">
-                            <div class="col-md-12">
-                                <div class="form-group">
-                                    <label>{{ _('Reglas de Descuento (vacío = usar globales)') }}</label>
-                                    <div id="productDiscountsContainer">
-                                        <!-- Los descuentos se cargarán dinámicamente aquí -->
-                                    </div>
-                                    <button type="button" class="btn btn-sm btn-success mt-2" onclick="addProductDiscount()">
-                                        <i class="fas fa-plus"></i> {{ _('Agregar Regla') }}
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
+<style>
+    .inv-toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; }
+    .inv-toolbar .search { position: relative; margin-left: auto; }
+    .inv-toolbar .search i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--faint); font-size: 13px; }
+    .inv-toolbar .search input { padding-left: 34px; min-width: 240px; border-radius: 999px; }
+    .pform { border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); margin-bottom: 22px; box-shadow: var(--shadow); overflow: hidden; }
+    .pform-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 22px; border-bottom: 1px solid var(--line); background: var(--surface-2); }
+    .pform-head h3 { margin: 0; font-size: 18px; }
+    .pblock { padding: 20px 22px; border-bottom: 1px solid var(--line); }
+    .pblock:last-of-type { border-bottom: 0; }
+    .pblock h4 { font-family: var(--body); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); margin: 0 0 14px; display: flex; align-items: center; gap: 8px; }
+    .pblock h4 i { color: var(--accent); }
+    .pform-foot { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 22px; background: var(--surface-2); border-top: 1px solid var(--line); position: sticky; bottom: 0; z-index: 5; }
+    .opt { font-weight: 500; color: var(--faint); }
+    @media (max-width: 640px) { .inv-toolbar .search { margin-left: 0; width: 100%; } .inv-toolbar .search input { min-width: 0; width: 100%; } }
+</style>
 
-                        <div class="row" id="imagesRow" style="display: none;">
-                            <div class="col-md-12">
-                                <div class="card">
-                                    <div class="card-header">
-                                        <h6 class="mb-0">{{ _('Imágenes del Producto') }}</h6>
-                                    </div>
-                                    <div class="card-body">
-                                        <div id="imagesList"></div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="row mt-3">
-                            <div class="col-md-3">
-                                <div class="form-group" style="margin-top: 1.5rem;">
-                                    <button type="button" class="btn btn-primary btn-block" id="saveProductBtn">Guardar Producto</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+<div class="inv-toolbar">
+    <button class="btn btn-primary" id="toggleNewProductForm"><i class="fas fa-plus"></i> {{ _('Nuevo producto') }}</button>
+    <a href="{{ url_for('main.quick_add_product') }}" class="btn btn-secondary"><i class="fas fa-mobile-screen"></i> {{ _('Carga rápida (celular)') }}</a>
+    <a href="/catalogo/export" class="btn btn-secondary" target="_blank"><i class="fas fa-file-arrow-down"></i> {{ _('Exportar catálogo') }}</a>
+    <label class="search mb-0"><i class="fas fa-magnifying-glass"></i><input type="search" class="form-control" id="productSearch" placeholder="{{ _('Buscar producto o categoría') }}"></label>
+</div>
+
+<div id="newProductForm" class="pform" style="display:none;">
+    <div class="pform-head">
+        <h3 id="productFormTitle">{{ _('Nuevo producto') }}</h3>
+        <button type="button" class="btn-close" id="closeProductForm" aria-label="{{ _('Cerrar') }}"></button>
+    </div>
+
+    <div class="pblock">
+        <h4><i class="fas fa-circle-info"></i> {{ _('Información') }}</h4>
+        <div class="row g-3">
+            <div class="col-md-5"><label for="productName">{{ _('Nombre') }}</label><input type="text" id="productName" class="form-control" required></div>
+            <div class="col-md-3"><label for="productCategory">{{ _('Categoría') }}</label><select id="productCategory" class="form-select"><option value="General">General</option></select></div>
+            <div class="col-md-4"><label for="productRetailPrice">{{ _('Precio de venta') }}</label><div class="input-group"><span class="input-group-text">$</span><input type="number" id="productRetailPrice" class="form-control" min="0" step="0.01" placeholder="{{ _('vacío = precio sugerido') }}"></div></div>
+            <div class="col-12"><label for="productDescription">{{ _('Descripción para el catálogo') }} <span class="opt">({{ _('opcional') }})</span></label><textarea id="productDescription" class="form-control" rows="3" placeholder="{{ _('Medidas, material, para qué sirve...') }}"></textarea></div>
+        </div>
+    </div>
+
+    <div class="pblock">
+        <h4><i class="fas fa-images"></i> {{ _('Fotos y video') }}</h4>
+        <div class="row g-3">
+            <div class="col-md-7">
+                <label for="productImageUrl">{{ _('Foto') }}</label>
+                <div class="input-group">
+                    <input type="text" id="productImageUrl" class="form-control" placeholder="{{ _('Pegá un link (Drive, OneDrive...)') }}">
+                    <button type="button" class="btn btn-secondary" onclick="addImage()"><i class="fas fa-plus"></i> {{ _('Agregar') }}</button>
                 </div>
-                
-                <!-- Products Table -->
-                <div class="table-responsive">
-                    <table id="productsTable" class="table table-striped table-hover">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Nombre del Producto</th>
-                                <th>Imagen</th>
-                                <th>Peso (g)</th>
-                                <th>Tiempo de Impresión</th>
-                                <th>Material</th>
-                                <th>Costo de Producción</th>
-                                <th>Precio Sugerido</th>
-                                <th>Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody id="productsBody">
-                        </tbody>
-                    </table>
+                <div class="d-flex align-items-center gap-2 mt-2">
+                    <button type="button" class="btn btn-sm btn-primary" onclick="document.getElementById('productImageFileInput').click()"><i class="fas fa-camera"></i> {{ _('Subir foto') }}</button>
+                    <input type="file" id="productImageFileInput" accept="image/*" style="display:none" onchange="uploadProductImage(this)">
+                    <small class="form-text m-0">{{ _('Se optimiza sola al subirla. La primera es la principal.') }}</small>
                 </div>
             </div>
+            <div class="col-md-5"><label for="productVideoUrl">{{ _('Video') }} <span class="opt">({{ _('opcional') }})</span></label><input type="text" id="productVideoUrl" class="form-control" placeholder="{{ _('Link de YouTube o Drive') }}"></div>
+            <div class="col-12" id="imagesRow" style="display:none;"><div id="imagesList"></div></div>
+        </div>
+    </div>
+
+    <div class="pblock">
+        <h4><i class="fas fa-calculator"></i> {{ _('Costos de producción') }} <span class="opt" style="text-transform:none;letter-spacing:0;font-weight:500">— {{ _('para calcular costo y precio sugerido; podés completarlo después') }}</span></h4>
+        <div class="row g-3">
+            <div class="col-md-3 col-6"><label for="productWeight">{{ _('Peso') }}</label><div class="input-group"><input type="number" id="productWeight" class="form-control" min="0" step="0.1"><span class="input-group-text">g</span></div></div>
+            <div class="col-md-3 col-6"><label for="productPrintTime">{{ _('Impresión') }}</label><div class="input-group"><input type="number" id="productPrintTime" class="form-control" min="0" step="0.1"><span class="input-group-text">h</span></div></div>
+            <div class="col-md-3 col-6"><label for="productPostTime">{{ _('Post-procesado') }}</label><div class="input-group"><input type="number" id="productPostTime" class="form-control" min="0" step="0.1" value="0"><span class="input-group-text">h</span></div></div>
+            <div class="col-md-3 col-6"><label for="productPrinter">{{ _('Impresora') }}</label><select id="productPrinter" class="form-select"><option value="">—</option>{% for pr in printers %}<option value="{{ pr.id }}">{{ pr.name }}</option>{% endfor %}</select>{% if not printers %}<small class="form-text"><a href="{{ url_for('main.config_page') }}#s-impresoras">{{ _('Cargá tu impresora') }}</a></small>{% endif %}</div>
+            <div class="col-md-4"><label for="productMaterial">{{ _('Filamento') }}</label><select id="productMaterial" class="form-select"><option value="">—</option>{% for m in materials %}<option value="{{ m.id }}">{{ m.type }} {{ m.color }} · {{ m.brand }}</option>{% endfor %}</select><small class="form-text">{{ _('Para calcular el costo por gramo y descontar stock al vender.') }}</small></div>
+            <div class="col-md-4"><label for="productMaterialCost">{{ _('Costo de material') }} <span class="opt">({{ _('opcional') }})</span></label><div class="input-group"><span class="input-group-text">$</span><input type="number" id="productMaterialCost" class="form-control" min="0" step="0.01" placeholder="{{ _('vacío = se calcula por gramos') }}"></div></div>
+            <div class="col-md-4"><label for="productPowerConsumption">{{ _('Consumo') }} <span class="opt">({{ _('opcional') }})</span></label><div class="input-group"><input type="number" id="productPowerConsumption" class="form-control" min="0" step="1" placeholder="{{ _('vacío = el de la impresora') }}"><span class="input-group-text">W</span></div></div>
+            <div class="col-md-4"><label for="productAdditional">{{ _('Costos adicionales') }}</label><div class="input-group"><span class="input-group-text">$</span><input type="number" id="productAdditional" class="form-control" min="0" step="0.01" value="0"></div><small class="form-text">{{ _('Imanes, tornillos, packaging...') }}</small></div>
+        </div>
+    </div>
+
+    <div class="pblock">
+        <h4><i class="fas fa-store"></i> {{ _('En el catálogo') }}</h4>
+        <div class="row g-3">
+            <div class="col-md-3 col-6"><label for="productVisible">{{ _('Visible') }}</label><select id="productVisible" class="form-select"><option value="true">{{ _('Sí, mostrarlo') }}</option><option value="false">{{ _('No, ocultarlo') }}</option></select></div>
+            <div class="col-md-3 col-6"><label for="productEnableDiscounts">{{ _('Descuento por cantidad') }}</label><select id="productEnableDiscounts" class="form-select"><option value="true">{{ _('Sí') }}</option><option value="false">{{ _('No') }}</option></select></div>
+            <div class="col-12"><label>{{ _('Colores disponibles') }}</label><div id="productColors"></div></div>
+            <div class="col-12">
+                <label>{{ _('Reglas de descuento propias') }} <span class="opt">({{ _('vacío = usa las generales de Configuración') }})</span></label>
+                <div id="productDiscountsContainer"></div>
+                <button type="button" class="btn btn-sm btn-secondary mt-1" onclick="addProductDiscount()"><i class="fas fa-plus"></i> {{ _('Agregar regla') }}</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="pform-foot">
+        <button type="button" class="btn btn-secondary" id="cancelProductForm">{{ _('Cancelar') }}</button>
+        <button type="button" class="btn btn-primary" id="saveProductBtn"><i class="fas fa-check"></i> {{ _('Guardar producto') }}</button>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header"><h3 class="card-title"><i class="fas fa-cubes"></i> {{ _('Productos') }}</h3><div class="card-tools"><span class="small text-muted" id="productCount"></span></div></div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table id="productsTable" class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>{{ _('Producto') }}</th>
+                        <th>{{ _('Estado') }}</th>
+                        <th class="text-end">{{ _('Impresión') }}</th>
+                        <th class="text-end">{{ _('Costo') }}</th>
+                        <th class="text-end">{{ _('Precio') }}</th>
+                        <th class="text-end">{{ _('Margen') }}</th>
+                        <th class="text-end">{{ _('Acciones') }}</th>
+                    </tr>
+                </thead>
+                <tbody id="productsBody"></tbody>
+            </table>
         </div>
     </div>
 </div>
@@ -247,7 +146,9 @@
     </div>
 </div>
 
+<script src="{{ url_for('static', filename='js/color-picker.js') }}"></script>
 <script>
+const colorPicker = ColorPicker(document.getElementById('productColors'));
 // Convert Google Drive and OneDrive sharing links to direct image links
 function convertToDirectImageUrl(url) {
     if (!url) return url;
@@ -277,12 +178,38 @@ function convertToDirectImageUrl(url) {
 }
 
 // Toggle forms
+function closeProductForm() {
+    document.getElementById('newProductForm').style.display = 'none';
+    document.getElementById('saveProductBtn').removeAttribute('data-product-id');
+}
 document.getElementById('toggleNewProductForm').addEventListener('click', function() {
     const form = document.getElementById('newProductForm');
-    form.style.display = form.style.display === 'none' ? 'block' : 'none';
-    if (form.style.display === 'block') {
-        clearProductDiscounts();
-    }
+    const btn = document.getElementById('saveProductBtn');
+    if (form.style.display === 'block' && !btn.hasAttribute('data-product-id')) { closeProductForm(); return; }
+    btn.removeAttribute('data-product-id');
+    ['productName', 'productDescription', 'productRetailPrice', 'productWeight', 'productMaterialCost', 'productPrintTime',
+     'productPowerConsumption', 'productImageUrl', 'productVideoUrl'].forEach(id => { document.getElementById(id).value = ''; });
+    document.getElementById('productPostTime').value = 0;
+    document.getElementById('productAdditional').value = 0;
+    document.getElementById('productPrinter').value = '';
+    document.getElementById('productMaterial').value = '';
+    document.getElementById('productVisible').value = 'true';
+    document.getElementById('productEnableDiscounts').value = 'true';
+    colorPicker.set([]);
+    productImages = []; document.getElementById('imagesList').innerHTML = ''; document.getElementById('imagesRow').style.display = 'none';
+    clearProductDiscounts();
+    document.getElementById('productFormTitle').textContent = '{{ _("Nuevo producto") }}';
+    form.style.display = 'block';
+    form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => document.getElementById('productName').focus(), 300);
+});
+document.getElementById('closeProductForm').addEventListener('click', closeProductForm);
+document.getElementById('cancelProductForm').addEventListener('click', closeProductForm);
+document.getElementById('productSearch').addEventListener('input', function () {
+    const q = this.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    document.querySelectorAll('#productsBody tr').forEach(tr => {
+        tr.style.display = tr.textContent.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(q) ? '' : 'none';
+    });
 });
 
 // Image management
@@ -392,17 +319,20 @@ async function saveProduct() {
         power_consumption: parseFloat(document.getElementById('productPowerConsumption').value) || 0,
         post_process_hours: parseFloat(document.getElementById('productPostTime').value),
         printer_id: document.getElementById('productPrinter').value || null,
+        material_id: document.getElementById('productMaterial').value || null,
         additional_costs: parseFloat(document.getElementById('productAdditional').value) || 0,
         image_url: productImages.length > 0 ? productImages[0] : document.getElementById('productImageUrl').value || null,
         video_url: document.getElementById('productVideoUrl').value.trim() || null,
         images: productImages,
         enable_quantity_discounts: document.getElementById('productEnableDiscounts').value === 'true',
         visible: document.getElementById('productVisible').value === 'true',
-        quantity_discounts_json: productDiscounts.length > 0 ? JSON.stringify(productDiscounts) : null
+        quantity_discounts_json: productDiscounts.length > 0 ? JSON.stringify(productDiscounts) : null,
+        colors: colorPicker.get()
     };
     
-    if (!productData.name || !productData.slicer_weight || !productData.print_time_hours) {
-        alert('Por favor complete los campos requeridos');
+    if (!productData.name) {
+        adminToast('{{ _("Poné al menos el nombre del producto") }}', 'error');
+        document.getElementById('productName').focus();
         return;
     }
     
@@ -423,9 +353,11 @@ async function saveProduct() {
             document.getElementById('productPrintTime').value = '';
             document.getElementById('productPostTime').value = '';
             document.getElementById('productPrinter').value = '';
+            document.getElementById('productMaterial').value = '';
             document.getElementById('productAdditional').value = '';
             document.getElementById('productImageUrl').value = '';
             document.getElementById('productVideoUrl').value = '';
+            colorPicker.set([]);
             productImages = [];
             document.getElementById('imagesList').innerHTML = '';
             document.getElementById('imagesRow').style.display = 'none';
@@ -472,21 +404,16 @@ function renderProductDiscounts() {
     
     productDiscounts.forEach((discount, index) => {
         const div = document.createElement('div');
-        div.className = 'input-group mb-2';
+        div.className = 'd-flex align-items-center gap-2 mb-2 flex-wrap';
         div.innerHTML = `
-            <input type="number" class="form-control" placeholder="Cantidad" value="${discount.threshold}" 
-                   onchange="updateProductDiscount(${index}, 'threshold', this.value)" min="1">
-            <input type="number" class="form-control" placeholder="%" value="${discount.discount}" 
-                   onchange="updateProductDiscount(${index}, 'discount', this.value)" min="0" max="100">
-            <div class="input-group-text">
-                <input type="checkbox" ${discount.enabled ? 'checked' : ''} 
-                       onchange="updateProductDiscount(${index}, 'enabled', this.checked)">
-            </div>
-            <div class="input-group-append">
-                <button type="button" class="btn btn-danger" onclick="removeProductDiscount(${index})">
-                    <i class="fas fa-trash"></i>
-                </button>
-            </div>
+            <span class="small text-muted" style="width:46px">Desde</span>
+            <div class="input-group" style="width:160px"><input type="number" class="form-control" value="${discount.threshold}" min="2"
+                   onchange="updateProductDiscount(${index}, 'threshold', this.value)" aria-label="Cantidad mínima"><span class="input-group-text">unid.</span></div>
+            <span class="small text-muted">→</span>
+            <div class="input-group" style="width:140px"><input type="number" class="form-control" value="${discount.discount}" min="0" max="90"
+                   onchange="updateProductDiscount(${index}, 'discount', this.value)" aria-label="Descuento"><span class="input-group-text">% off</span></div>
+            <div class="form-check form-switch ms-2 mb-0"><input class="form-check-input" type="checkbox" ${discount.enabled !== false ? 'checked' : ''} onchange="updateProductDiscount(${index}, 'enabled', this.checked)"></div>
+            <button type="button" class="btn btn-sm btn-danger" onclick="removeProductDiscount(${index})" title="Quitar"><i class="fas fa-trash"></i></button>
         `;
         container.appendChild(div);
     });
@@ -517,37 +444,46 @@ function loadProducts() {
         .then(r => r.json())
         .then(products => {
             const tbody = document.getElementById('productsBody');
-            tbody.innerHTML = '';
-            products.forEach(product => {
+            const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+            if (!products.length) {
+                tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state"><div class="ic"><i class="fas fa-cube"></i></div><strong>{{ _('Todavía no cargaste productos') }}</strong>{{ _('Usá "Agregar nuevo producto" o la carga rápida desde el celular.') }}</div></td></tr>`;
+                return;
+            }
+            document.getElementById('productCount').textContent = `${products.length} {{ _('productos') }} · ${products.filter(p => p.visible).length} {{ _('en catálogo') }}`;
+            tbody.innerHTML = products.map(product => {
                 const imageUrl = convertToDirectImageUrl(product.image_url);
-                const imageHtml = imageUrl ?
-                    `<img src="${imageUrl}" style="height:40px; width:40px; object-fit:cover; border-radius:4px;" alt="${product.name}">${isLocalProductImage(product.image_url) ? ' <span class="badge badge-warning" title="Guardada en el servidor - todavía no reemplazada por un link">📱</span>' : ''}` :
-                    '<span class="text-muted">Sin imagen</span>';
-                
-                const row = `
+                const local = isLocalProductImage(product.image_url);
+                const thumb = imageUrl
+                    ? `<img src="${esc(product.thumb_url || imageUrl)}" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:10px;flex:none;background:#eef0f4">`
+                    : `<span style="width:44px;height:44px;border-radius:10px;flex:none;display:grid;place-items:center;background:#f4f5f8;color:#a5a9b8"><i class="fas fa-image"></i></span>`;
+                const price = (product.retail_price && product.retail_price > 0) ? product.retail_price : product.suggested_price;
+                const cost = product.production_cost || 0;
+                const margin = price > 0 ? ((price - cost) / price) * 100 : 0;
+                const marginCls = margin >= 50 ? 'bg-success' : (margin >= 25 ? 'bg-warning' : 'bg-danger');
+                return `
                     <tr>
-                        <td>${product.name}</td>
-                        <td>${imageHtml}</td>
-                        <td>${product.slicer_weight}g</td>
-                        <td>${product.print_time.toFixed(2)}h</td>
-                        <td>${product.material || '--'}</td>
-                        <td>$${product.production_cost.toFixed(2)}</td>
-                        <td><strong>$${(product.retail_price && product.retail_price > 0 ? product.retail_price : product.suggested_price).toFixed(2)}</strong></td>
                         <td>
-                            <button class="btn btn-sm btn-info" onclick="showCostBreakdown(${product.id}, '${product.name}')">
-                                <i class="fas fa-chart-pie"></i> Desglose
-                            </button>
-                            <button class="btn btn-sm btn-warning" onclick="editProduct(${product.id})">
-                                <i class="fas fa-edit"></i> Editar
-                            </button>
-                            <button class="btn btn-sm btn-danger" onclick="deleteProduct(${product.id})">
-                                <i class="fas fa-trash"></i>
-                            </button>
+                            <div style="display:flex;align-items:center;gap:12px;min-width:220px">
+                                ${thumb}
+                                <div style="min-width:0">
+                                    <div style="font-weight:600;color:var(--ink)">${esc(product.name)}</div>
+                                    <div class="small text-muted">${esc(product.category || 'General')}${local ? ' · <span title="{{ _('Imagen guardada en el servidor (todavía sin link externo)') }}"><i class="fas fa-mobile-screen"></i> {{ _('foto en servidor') }}</span>' : ''}</div>
+                                </div>
+                            </div>
                         </td>
-                    </tr>
-                `;
-                tbody.innerHTML += row;
-            });
+                        <td>${product.visible ? '<span class="badge bg-success">{{ _('En catálogo') }}</span>' : '<span class="badge bg-secondary">{{ _('Oculto') }}</span>'}</td>
+                        <td class="text-end">${(product.print_time || 0).toFixed(1)} h</td>
+                        <td class="text-end">${fmtMoney(cost)}</td>
+                        <td class="text-end"><strong>${fmtMoney(price)}</strong>${!(product.retail_price > 0) ? '<div class="small text-muted">{{ _('sugerido') }}</div>' : ''}</td>
+                        <td class="text-end"><span class="badge ${marginCls}">${margin.toFixed(0)}%</span></td>
+                        <td class="text-end" style="white-space:nowrap">
+                            <button class="btn btn-sm btn-light js-cost" data-id="${product.id}" data-name="${esc(product.name)}" title="{{ _('Desglose de costos') }}"><i class="fas fa-chart-pie"></i></button>
+                            <button class="btn btn-sm btn-secondary" onclick="editProduct(${product.id})" title="{{ _('Editar') }}"><i class="fas fa-pen"></i></button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteProduct(${product.id})" title="{{ _('Eliminar') }}"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>`;
+            }).join('');
+            tbody.querySelectorAll('.js-cost').forEach(b => b.addEventListener('click', () => showCostBreakdown(+b.dataset.id, b.dataset.name)));
         });
 }
 
@@ -573,11 +509,13 @@ function editProduct(productId) {
             document.getElementById('productPowerConsumption').value = product.power_consumption || 0;
             document.getElementById('productPostTime').value = product.postproc_time || 0;
             document.getElementById('productPrinter').value = product.printer_id || '';
+            document.getElementById('productMaterial').value = product.material_id || '';
             document.getElementById('productAdditional').value = product.additional_costs || 0;
             document.getElementById('productImageUrl').value = product.image_url || '';
             document.getElementById('productVideoUrl').value = product.video_url || '';
             document.getElementById('productEnableDiscounts').value = product.enable_quantity_discounts ? 'true' : 'false';
             document.getElementById('productVisible').value = product.visible !== false ? 'true' : 'false';
+            colorPicker.set(product.colors || []);
             
             // Load product images
             productImages = product.images || [];
@@ -601,7 +539,9 @@ function editProduct(productId) {
             renderProductDiscounts();
             
             // Show form
+            document.getElementById('productFormTitle').textContent = `{{ _("Editar") }}: ${product.name}`;
             document.getElementById('newProductForm').style.display = 'block';
+            document.getElementById('newProductForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
             
             // Set product ID for update mode
             document.getElementById('saveProductBtn').setAttribute('data-product-id', productId);
@@ -621,17 +561,20 @@ async function updateProduct(productId) {
         power_consumption: parseFloat(document.getElementById('productPowerConsumption').value) || 0,
         post_process_hours: parseFloat(document.getElementById('productPostTime').value),
         printer_id: document.getElementById('productPrinter').value || null,
+        material_id: document.getElementById('productMaterial').value || null,
         additional_costs: parseFloat(document.getElementById('productAdditional').value) || 0,
         image_url: productImages.length > 0 ? productImages[0] : document.getElementById('productImageUrl').value || null,
         video_url: document.getElementById('productVideoUrl').value.trim() || null,
         images: productImages,
         enable_quantity_discounts: document.getElementById('productEnableDiscounts').value === 'true',
         visible: document.getElementById('productVisible').value === 'true',
-        quantity_discounts_json: productDiscounts.length > 0 ? JSON.stringify(productDiscounts) : null
+        quantity_discounts_json: productDiscounts.length > 0 ? JSON.stringify(productDiscounts) : null,
+        colors: colorPicker.get()
     };
     
-    if (!productData.name || !productData.slicer_weight || !productData.print_time_hours) {
-        alert('Por favor complete los campos requeridos');
+    if (!productData.name) {
+        adminToast('{{ _("Poné al menos el nombre del producto") }}', 'error');
+        document.getElementById('productName').focus();
         return;
     }
     
@@ -654,9 +597,11 @@ async function updateProduct(productId) {
             document.getElementById('productPowerConsumption').value = '';
             document.getElementById('productPostTime').value = '';
             document.getElementById('productPrinter').value = '';
+            document.getElementById('productMaterial').value = '';
             document.getElementById('productAdditional').value = '';
             document.getElementById('productImageUrl').value = '';
             document.getElementById('productVideoUrl').value = '';
+            colorPicker.set([]);
             productImages = [];
             document.getElementById('imagesList').innerHTML = '';
             document.getElementById('imagesRow').style.display = 'none';
@@ -705,7 +650,7 @@ async function showCostBreakdown(productId, productName) {
             tableHtml += `
                 <tr>
                     <td>${label}</td>
-                    <td>$${data.data[i].toFixed(2)}</td>
+                    <td>${fmtMoney(data.data[i])}</td>
                     <td>${data.percentages[i].toFixed(1)}%</td>
                 </tr>
             `;
@@ -714,7 +659,7 @@ async function showCostBreakdown(productId, productName) {
         tableHtml += `
             <tr class="table-light fw-bold">
                 <td>Costo Total de Producción</td>
-                <td>$${data.total.toFixed(2)}</td>
+                <td>${fmtMoney(data.total)}</td>
                 <td>100%</td>
             </tr>
         `;

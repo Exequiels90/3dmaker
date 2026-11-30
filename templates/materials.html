@@ -1,0 +1,234 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ _('Filamentos') }}{% endblock %}
+{% block page_title %}{{ _('Filamentos') }}{% endblock %}
+{% block topbar_actions %}<button type="button" class="tb-btn" onclick="openMaterial()"><i class="fas fa-plus"></i><span class="lbl">{{ _('Rollo') }}</span></button>{% endblock %}
+
+{% set COLOR_MAP = {'negro': '#1d1d1f', 'blanco': '#f5f5f2', 'gris': '#8e9097', 'plateado': '#c7cad1', 'plata': '#c7cad1', 'rojo': '#d7263d', 'naranja': '#f47c20', 'amarillo': '#f7c531', 'verde': '#2e9d5b', 'azul': '#2f5fd0', 'celeste': '#7cc3ec', 'violeta': '#7b4fd6', 'lila': '#b39ddb', 'rosa': '#f08bb8', 'terracota': '#c5603d', 'marron': '#7a4b2a', 'marrón': '#7a4b2a', 'madera': '#b98b5e', 'dorado': '#c9a227', 'oro': '#c9a227', 'cobre': '#b87333', 'transparente': '#e6eef5', 'natural': '#efe8d8', 'beige': '#e8d9bd', 'turquesa': '#3cc6b8'} %}
+
+{% block extra_css %}
+<style>
+    .spools { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; }
+    .spool { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 18px; display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow-xs); position: relative; }
+    .spool.critical { border-color: #f6c6cf; }
+    .spool .top { display: flex; align-items: center; gap: 14px; }
+    .reel { width: 52px; height: 52px; border-radius: 50%; flex: none; position: relative; background: var(--c); box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
+    .reel::after { content: ''; position: absolute; inset: 34%; border-radius: 50%; background: var(--surface); box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
+    .reel::before { content: ''; position: absolute; inset: 5px; border-radius: 50%; background: repeating-radial-gradient(circle, rgba(255,255,255,.18) 0 1px, transparent 1px 3px); }
+    .spool .name { font-weight: 700; color: var(--ink); font-size: 15px; line-height: 1.25; }
+    .spool .sub { font-size: 12.5px; color: var(--faint); }
+    .spool .weights { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: var(--muted); }
+    .spool .weights strong { font-family: var(--display); font-size: 22px; color: var(--ink); letter-spacing: -0.02em; }
+    .spool .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .spool .facts div { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 12px; color: var(--faint); }
+    .spool .facts strong { display: block; font-size: 13.5px; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .spool .actions { display: flex; gap: 6px; margin-top: auto; }
+    .spool .actions .btn { flex: 1; }
+    .add-spool { border: 1.5px dashed var(--line-2); background: transparent; box-shadow: none; align-items: center; justify-content: center; color: var(--muted); font-weight: 600; min-height: 230px; cursor: pointer; }
+    .add-spool:hover { border-color: var(--ink); color: var(--ink); }
+    .add-spool i { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--bg); font-size: 17px; }
+    .color-row { display: flex; gap: 8px; align-items: center; }
+    .color-row input[type=color] { width: 44px; height: 40px; padding: 3px; border-radius: 10px; border: 1px solid var(--line-2); background: #fff; flex: none; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-1">
+    <div class="col-xl-3 col-md-6"><div class="kpi hero"><div class="kpi-top"><span class="kpi-label">{{ _('Filamento en stock') }}</span><span class="kpi-ic"><i class="fas fa-layer-group"></i></span></div><div class="kpi-value">{{ '%.1f'|format(total_kg) }} <small>kg</small></div><div class="kpi-foot">{{ materials|length }} {{ _('rollos') if materials|length != 1 else _('rollo') }}</div></div></div>
+    <div class="col-xl-3 col-md-6"><div class="kpi"><div class="kpi-top"><span class="kpi-label">{{ _('Valor del stock') }}</span><span class="kpi-ic green"><i class="fas fa-sack-dollar"></i></span></div><div class="kpi-value">{{ stock_value|money }}</div><div class="kpi-foot">{{ _('Según lo que pagaste cada rollo') }}</div></div></div>
+    <div class="col-xl-3 col-md-6"><div class="kpi"><div class="kpi-top"><span class="kpi-label">{{ _('Por reponer') }}</span><span class="kpi-ic amber"><i class="fas fa-triangle-exclamation"></i></span></div><div class="kpi-value">{{ materials|selectattr('stock_status', 'equalto', 'critical')|list|length }}</div><div class="kpi-foot">{{ _('Rollos con menos del 15%') }}</div></div></div>
+    <div class="col-xl-3 col-md-6"><div class="kpi"><div class="kpi-top"><span class="kpi-label">{{ _('Desperdicio del año') }}</span><span class="kpi-ic red"><i class="fas fa-trash-can"></i></span></div><div class="kpi-value">{{ '%.0f'|format(waste_year_g) }} <small>g</small></div><div class="kpi-foot">{{ waste_year_cost|money }} {{ _('en material perdido') }}</div></div></div>
+</div>
+
+<div class="spools mb-4">
+    {% for m in materials %}
+    {% set hexc = m.color_hex or COLOR_MAP.get(m.color|lower|trim, '#c8cbd6') %}
+    {% set pct = m.remaining_percent %}
+    <div class="spool {{ m.stock_status }}">
+        <div class="top">
+            <span class="reel" style="--c: {{ hexc }}"></span>
+            <div style="min-width:0">
+                <div class="name">{{ m.color }}</div>
+                <div class="sub">{{ m.brand }} · {{ m.type }}{% if m.supplier and m.supplier.name|lower != m.brand|lower %} · {{ m.supplier.name }}{% endif %}</div>
+            </div>
+            {% if m.stock_status == 'critical' %}<span class="badge bg-danger ms-auto">{{ _('Reponer') }}</span>{% elif m.stock_status == 'low' %}<span class="badge bg-warning ms-auto">{{ _('Bajo') }}</span>{% endif %}
+        </div>
+        <div>
+            <div class="weights"><span><strong>{{ '%.0f'|format(m.current_weight) }}</strong> g</span><span>{{ _('de') }} {{ '%.0f'|format(m.total_weight) }} g · {{ '%.0f'|format(pct) }}%</span></div>
+            <div class="progress mt-2"><div class="progress-bar {{ 'bg-danger' if pct < 15 else ('bg-warning' if pct < 50 else 'bg-success') }}" style="width: {{ pct }}%"></div></div>
+        </div>
+        <div class="facts">
+            <div>{{ _('Costo por kg') }}<strong>{{ (m.cost_per_gram * 1000)|money }}</strong></div>
+            <div>{{ _('Pagaste') }}<strong>{{ m.purchase_cost|money }}</strong></div>
+        </div>
+        <div class="actions">
+            <button class="btn btn-sm btn-secondary" onclick='openAdjust({{ m.id }}, {{ m.current_weight }}, {{ (m.color ~ " " ~ m.type)|tojson }})' title="{{ _('Pesé el rollo / ajustar') }}"><i class="fas fa-weight-scale"></i> {{ _('Ajustar') }}</button>
+            <button class="btn btn-sm btn-warning" onclick='openWaste({{ m.id }}, {{ (m.color ~ " " ~ m.type)|tojson }})' title="{{ _('Impresión fallida') }}"><i class="fas fa-heart-crack"></i> {{ _('Falla') }}</button>
+            <button class="btn btn-sm btn-light" onclick="editMaterial({{ m.id }})" title="{{ _('Editar') }}"><i class="fas fa-pen"></i></button>
+            <button class="btn btn-sm btn-danger" onclick='deleteMaterial({{ m.id }}, {{ (m.color ~ " " ~ m.brand)|tojson }})' title="{{ _('Eliminar') }}"><i class="fas fa-trash"></i></button>
+        </div>
+    </div>
+    {% endfor %}
+    <button type="button" class="spool add-spool" onclick="openMaterial()"><i class="fas fa-plus"></i>{{ _('Agregar rollo') }}</button>
+</div>
+
+<div class="card">
+    <div class="card-header"><h3 class="card-title"><i class="fas fa-heart-crack"></i> {{ _('Últimas fallas registradas') }}</h3></div>
+    <div class="card-body p-0">
+        {% if waste %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead><tr><th>{{ _('Fecha') }}</th><th>{{ _('Material') }}</th><th>{{ _('Motivo') }}</th><th class="text-end">{{ _('Gramos') }}</th><th class="text-end">{{ _('Costo') }}</th></tr></thead>
+                <tbody>
+                    {% for w in waste %}
+                    <tr><td class="text-muted">{{ w.date.strftime('%d/%m/%Y') }}</td><td style="font-weight:600;color:var(--ink)">{{ w.material.color if w.material else '—' }} <span class="text-muted fw-normal">{{ w.material.type if w.material else '' }}</span></td><td>{{ w.reason }}</td><td class="text-end">{{ '%.0f'|format(w.weight_wasted) }} g</td><td class="text-end">{{ w.cost_impact|money }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state"><div class="ic"><i class="fas fa-face-smile"></i></div><strong>{{ _('Sin fallas registradas') }}</strong>{{ _('Cuando una impresión falle, registrala con el botón "Falla" del rollo: se descuenta del stock y suma al costo real.') }}</div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Rollo nuevo / editar -->
+<div class="modal fade" id="materialModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title" id="materialTitle">{{ _('Agregar rollo') }}</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <input type="hidden" id="mId">
+                <div class="row g-3">
+                    <div class="col-sm-6"><label for="mType">{{ _('Tipo') }}</label>
+                        <input id="mType" class="form-control" list="typeList" placeholder="PLA">
+                        <datalist id="typeList"><option>PLA</option><option>PLA Silk</option><option>PLA+</option><option>PETG</option><option>TPU</option><option>ABS</option><option>ASA</option><option>Nylon</option><option>Resina</option></datalist></div>
+                    <div class="col-sm-6"><label for="mBrand">{{ _('Marca') }}</label><input id="mBrand" class="form-control" list="brandList" placeholder="Grilon3">
+                        <datalist id="brandList"><option>Grilon3</option><option>Printalot</option><option>Hellbot</option><option>GST3D</option><option>Bambu Lab</option><option>eSun</option><option>Elegoo</option><option>Sunlu</option></datalist></div>
+                    <div class="col-12"><label for="mColor">{{ _('Color') }}</label>
+                        <div class="color-row"><input type="color" id="mHex" value="#1d1d1f" title="{{ _('Tono para mostrar en el panel') }}"><input id="mColor" class="form-control" placeholder="{{ _('Ej: Negro') }}"></div></div>
+                    <div class="col-sm-6"><label for="mTotal">{{ _('Peso del rollo') }}</label><div class="input-group"><input type="number" id="mTotal" class="form-control" value="1000" min="1"><span class="input-group-text">g</span></div></div>
+                    <div class="col-sm-6"><label for="mCurrent">{{ _('Queda') }}</label><div class="input-group"><input type="number" id="mCurrent" class="form-control" min="0" placeholder="{{ _('= peso del rollo') }}"><span class="input-group-text">g</span></div></div>
+                    <div class="col-sm-6"><label for="mCost">{{ _('Lo pagaste') }}</label><div class="input-group"><span class="input-group-text">$</span><input type="number" id="mCost" class="form-control" min="0" step="0.01"></div></div>
+                    <div class="col-sm-6"><label for="mSupplier">{{ _('Proveedor') }} <span class="text-muted fw-normal">({{ _('opcional') }})</span></label>
+                        <select id="mSupplier" class="form-select"><option value="">—</option>{% for s in suppliers %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select></div>
+                    <div class="col-12" id="mExpenseRow"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="mExpense" checked><label class="form-check-label fw-normal" for="mExpense">{{ _('Anotar también la compra en Gastos') }}</label></div></div>
+                </div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ _('Cancelar') }}</button><button type="button" class="btn btn-primary" onclick="saveMaterial()">{{ _('Guardar') }}</button></div>
+        </div>
+    </div>
+</div>
+
+<!-- Ajustar peso -->
+<div class="modal fade" id="adjustModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">{{ _('Ajustar') }} <span id="adjName"></span></h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <input type="hidden" id="adjId">
+                <label for="adjWeight">{{ _('¿Cuánto filamento queda?') }}</label>
+                <div class="input-group"><input type="number" id="adjWeight" class="form-control" min="0"><span class="input-group-text">g</span></div>
+                <small class="form-text">{{ _('Pesá el rollo y restale el peso del carrete vacío (≈ 200 g).') }}</small>
+                <button type="button" class="btn btn-light btn-block mt-3" onclick="refill()"><i class="fas fa-rotate"></i> {{ _('Puse un rollo nuevo igual') }}</button>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-primary" onclick="saveAdjust()">{{ _('Guardar') }}</button></div>
+        </div>
+    </div>
+</div>
+
+<!-- Registrar falla -->
+<div class="modal fade" id="wasteModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">{{ _('Impresión fallida') }}</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <input type="hidden" id="wId">
+                <p class="small text-muted mb-3" id="wName"></p>
+                <label for="wGrams">{{ _('Gramos perdidos') }}</label>
+                <div class="input-group mb-3"><input type="number" id="wGrams" class="form-control" min="1"><span class="input-group-text">g</span></div>
+                <label for="wReason">{{ _('Motivo') }}</label>
+                <input id="wReason" class="form-control" list="reasonList" placeholder="{{ _('Ej: se despegó de la cama') }}">
+                <datalist id="reasonList"><option>{{ _('Se despegó de la cama') }}</option><option>{{ _('Corte de luz') }}</option><option>{{ _('Nozzle tapado') }}</option><option>{{ _('Se terminó el filamento') }}</option><option>{{ _('Error de laminado') }}</option><option>{{ _('Prueba / calibración') }}</option></datalist>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-warning" onclick="saveWaste()"><i class="fas fa-check"></i> {{ _('Registrar') }}</button></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const M = id => bootstrap.Modal.getOrCreateInstance(document.getElementById(id));
+const $v = id => document.getElementById(id);
+async function api(url, opts) {
+    const r = await fetch(url, opts); const d = await r.json().catch(() => ({}));
+    if (!r.ok || d.success === false) throw new Error(d.error || '{{ _("Algo salió mal") }}');
+    return d;
+}
+const json = (method, body) => ({ method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+const done = msg => { adminToast(msg); setTimeout(() => location.reload(), 500); };
+const fail = err => adminToast(err.message, 'error');
+
+function openMaterial() {
+    ['mId', 'mType', 'mBrand', 'mColor', 'mCurrent', 'mCost'].forEach(id => $v(id).value = '');
+    $v('mTotal').value = 1000; $v('mHex').value = '#1d1d1f'; $v('mSupplier').value = '';
+    $v('mExpenseRow').style.display = ''; $v('mExpense').checked = true;
+    $v('materialTitle').textContent = '{{ _("Agregar rollo") }}';
+    M('materialModal').show(); setTimeout(() => $v('mType').focus(), 300);
+}
+function editMaterial(id) {
+    fetch(`/api/materials/${id}`).then(r => r.json()).then(m => {
+        $v('mId').value = m.id; $v('mType').value = m.type; $v('mBrand').value = m.brand; $v('mColor').value = m.color;
+        $v('mTotal').value = m.total_weight; $v('mCurrent').value = Math.round(m.current_weight); $v('mCost').value = m.purchase_cost;
+        $v('mSupplier').value = m.supplier_id || ''; $v('mExpenseRow').style.display = 'none';
+        $v('mHex').value = m.color_hex || COLORS[(m.color || '').toLowerCase()] || '#c8cbd6';
+        $v('materialTitle').textContent = '{{ _("Editar rollo") }}';
+        M('materialModal').show();
+    });
+}
+// sugerir el tono a partir del nombre del color
+const COLORS = {{ COLOR_MAP|tojson }};
+$v('mColor').addEventListener('input', () => { const k = $v('mColor').value.trim().toLowerCase(); if (COLORS[k]) $v('mHex').value = COLORS[k]; });
+function saveMaterial() {
+    const id = $v('mId').value;
+    const data = {
+        type: $v('mType').value.trim(), brand: $v('mBrand').value.trim(), color: $v('mColor').value.trim(), color_hex: $v('mHex').value,
+        total_weight: parseFloat($v('mTotal').value) || 1000, purchase_cost: parseFloat($v('mCost').value) || 0,
+        supplier_id: $v('mSupplier').value || null
+    };
+    const cur = $v('mCurrent').value;
+    data.current_weight = cur === '' ? data.total_weight : parseFloat(cur);
+    if (!data.type || !data.brand || !data.color) return adminToast('{{ _("Completá tipo, marca y color") }}', 'error');
+    if (!id) data.register_expense = $v('mExpense').checked;
+    api(id ? `/api/materials/${id}` : '/api/materials/create', json(id ? 'PUT' : 'POST', data)).then(() => done('{{ _("Rollo guardado") }}')).catch(fail);
+}
+let adjTotal = {};
+function openAdjust(id, current, name) {
+    $v('adjId').value = id; $v('adjWeight').value = Math.round(current); $v('adjName').textContent = name;
+    M('adjustModal').show(); setTimeout(() => $v('adjWeight').select(), 300);
+}
+function refill() {
+    fetch(`/api/materials/${$v('adjId').value}`).then(r => r.json()).then(m => { $v('adjWeight').value = m.total_weight; });
+}
+function saveAdjust() {
+    const w = parseFloat($v('adjWeight').value);
+    if (isNaN(w) || w < 0) return adminToast('{{ _("Poné cuántos gramos quedan") }}', 'error');
+    api(`/api/materials/${$v('adjId').value}`, json('PUT', { current_weight: w })).then(() => done('{{ _("Stock actualizado") }}')).catch(fail);
+}
+function openWaste(id, name) {
+    $v('wId').value = id; $v('wGrams').value = ''; $v('wReason').value = ''; $v('wName').textContent = name;
+    M('wasteModal').show(); setTimeout(() => $v('wGrams').focus(), 300);
+}
+function saveWaste() {
+    const g = parseFloat($v('wGrams').value);
+    if (!(g > 0)) return adminToast('{{ _("Poné cuántos gramos se perdieron") }}', 'error');
+    api('/api/waste/log', json('POST', { material_id: +$v('wId').value, weight_wasted: g, reason: $v('wReason').value.trim() || '{{ _("Sin especificar") }}' }))
+        .then(d => done(`{{ _("Falla registrada") }} · ${fmtMoney(d.cost_impact)} {{ _("de material") }}`)).catch(fail);
+}
+function deleteMaterial(id, name) {
+    if (!confirm(`{{ _("¿Eliminar el rollo") }} ${name}?`)) return;
+    api(`/api/materials/${id}`, { method: 'DELETE' }).then(() => done('{{ _("Rollo eliminado") }}')).catch(fail);
+}
+</script>
+{% endblock %}

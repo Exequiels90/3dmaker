@@ -1,390 +1,301 @@
+{%- set brand = config.company_name if config and config.company_name else _('Taller 3D') -%}
+{%- set logo = config.company_logo_url if config and config.company_logo_url else url_for('static', filename='img/logo_icon.png') -%}
+{%- set p = request.path -%}
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}{{ _('Taller de Impresión 3D') }}{% endblock %}</title>
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="theme-color" content="#0b0d18">
+<link rel="manifest" href="{{ url_for('main.web_manifest') }}?app=panel">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='img/apple-touch-icon.png') }}">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+    <title>{% block title %}{{ _('Panel') }}{% endblock %} · {{ brand }}</title>
+    <link rel="icon" href="{{ logo }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-    <!-- AdminLTE CSS -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2.0/dist/css/adminlte.min.css">
-    <!-- Bootstrap CSS -->
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css">
-    <!-- FontAwesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <!-- DataTables CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/dataTables.bootstrap5.min.css">
-
-    <style>
-        :root {
-            --brand-ink: #17181c;
-            --brand-ink-soft: #2a2c33;
-            --brand-accent: #ff5a1f;
-            --brand-accent-dark: #e14e15;
-            --brand-accent-soft: #fff1ea;
-            --brand-paper: #f7f6f3;
-            --brand-border: #e9e7e2;
-            --brand-radius: 14px;
-        }
-
-        body, .content-wrapper, .card, .btn, .form-control, .form-select, .table {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-        }
-        h1, h2, h3, h4, h5, .brand-text, .card-title {
-            font-family: 'Poppins', 'Inter', sans-serif;
-        }
-        body {
-            background-color: var(--brand-paper);
-        }
-        .content-wrapper {
-            background-color: var(--brand-paper);
-        }
-
-        /* ---------- Top navbar ---------- */
-        .main-header.navbar {
-            background: #fff !important;
-            border-bottom: 1px solid var(--brand-border);
-            box-shadow: 0 1px 0 rgba(0,0,0,0.02);
-        }
-        .main-header .nav-link {
-            color: var(--brand-ink) !important;
-        }
-        .main-header .navbar-text small,
-        .main-header .navbar-text {
-            color: #7a7d85;
-        }
-
-        /* ---------- Sidebar ---------- */
-        .main-sidebar {
-            background: var(--brand-ink) !important;
-            box-shadow: none;
-            width: 250px;
-        }
-        .main-sidebar .sidebar {
-            width: 100%;
-        }
-        .sidebar-dark-primary .nav-sidebar > .nav-item > .nav-link.active,
-        .sidebar-dark-primary .nav-sidebar > .nav-item > .nav-treeview > .nav-item > .nav-link.active {
-            background: var(--brand-accent);
-            color: #fff;
-            border-radius: 10px;
-        }
-        .sidebar-dark-primary .nav-sidebar > .nav-item > .nav-link:hover {
-            background: rgba(255, 90, 31, 0.14);
-            border-radius: 10px;
-        }
-        .sidebar-dark-primary .nav-sidebar > .nav-item > .nav-link {
-            border-radius: 10px;
-            margin-bottom: 2px;
-            color: rgba(255,255,255,0.82);
-        }
-        .sidebar-dark-primary .nav-treeview > .nav-item > .nav-link {
-            color: rgba(255,255,255,0.65);
-        }
-        .sidebar-dark-primary .nav-treeview > .nav-item > .nav-link.active {
-            color: #fff;
-            font-weight: 600;
-        }
-        /* AdminLTE recorta el texto del menú a una sola línea (white-space: nowrap
-           + overflow: hidden) y con etiquetas largas ("Gestión de Usuarios",
-           "Ventas y Órdenes") se corta antes de llegar al borde. Lo dejamos
-           envolver en dos líneas en vez de cortarse. */
-        .nav-sidebar .nav-link p {
-            white-space: normal;
-            overflow: visible;
-            line-height: 1.25;
-        }
-        .brand-link {
-            border-bottom: 1px solid rgba(255,255,255,0.08) !important;
-        }
-        .brand-image {
-            background: transparent;
-            object-fit: contain;
-        }
-        .brand-text {
-            font-weight: 700 !important;
-            letter-spacing: -0.01em;
-        }
-        .os-theme-light > .os-scrollbar > .os-scrollbar-track > .os-scrollbar-handle {
-            background: rgba(255,255,255,0.2);
-        }
-
-        /* ---------- Cards & content ---------- */
-        .card {
-            border: 1px solid var(--brand-border);
-            border-radius: var(--brand-radius);
-            box-shadow: 0 6px 20px -12px rgba(23,24,28,0.12);
-        }
-        .card-header {
-            background: #fff;
-            border-bottom: 1px solid var(--brand-border);
-            border-radius: var(--brand-radius) var(--brand-radius) 0 0 !important;
-        }
-        .card.card-primary:not(.card-outline) > .card-header,
-        .card.card-warning:not(.card-outline) > .card-header,
-        .card.card-info:not(.card-outline) > .card-header,
-        .card.card-success:not(.card-outline) > .card-header,
-        .card.card-danger:not(.card-outline) > .card-header {
-            background: var(--brand-ink);
-            color: #fff;
-        }
-
-        .btn-primary {
-            background: var(--brand-ink);
-            border-color: var(--brand-ink);
-        }
-        .btn-primary:hover, .btn-primary:focus {
-            background: var(--brand-accent);
-            border-color: var(--brand-accent);
-        }
-        .btn-success { background: #1c9d6c; border-color: #1c9d6c; }
-        .btn-success:hover { background: #167e57; border-color: #167e57; }
-        .btn-warning { background: var(--brand-accent); border-color: var(--brand-accent); color: #fff; }
-        .btn-warning:hover { background: var(--brand-accent-dark); border-color: var(--brand-accent-dark); color: #fff; }
-
-        .small-box, .info-box {
-            border-radius: var(--brand-radius);
-            box-shadow: 0 6px 20px -12px rgba(23,24,28,0.14);
-        }
-
-        .content-header h1 {
-            font-weight: 700;
-            font-size: 1.5rem;
-            color: var(--brand-ink);
-        }
-
-        .table thead th {
-            border-top: none;
-            color: #7a7d85;
-            text-transform: uppercase;
-            font-size: 0.72rem;
-            letter-spacing: 0.03em;
-            font-weight: 700;
-        }
-
-        .main-footer {
-            background: #fff;
-            border-top: 1px solid var(--brand-border);
-            color: #9a9da4;
-        }
-
-        .btn, .form-control, .form-select, .badge {
-            border-radius: 8px;
-        }
-    </style>
-
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
     {% block extra_css %}{% endblock %}
 </head>
-<body class="hold-transition sidebar-mini">
-    <div class="wrapper">
-        <!-- Navbar -->
-        <nav class="main-header navbar navbar-expand navbar-white navbar-light">
-            <ul class="navbar-nav">
-                <li class="nav-item">
-                    <a class="nav-link" data-widget="pushmenu" href="#" role="button">
-                        <i class="fas fa-bars"></i>
-                    </a>
-                </li>
-                <li class="nav-item d-none d-sm-inline-block">
-                    <a href="{{ url_for('main.dashboard') }}" class="nav-link">{{ _('Inicio') }}</a>
-                </li>
-            </ul>
-            
-            <ul class="navbar-nav ml-auto">
-                <li class="nav-item">
-                    <div class="navbar-text">
-                        <small>{{ _('Sistema de Gestión de Taller 3D') }}</small>
-                    </div>
-                </li>
-                {% if current_user.is_authenticated %}
-                <li class="nav-item">
-                    <span class="navbar-text ms-3">
-                        <i class="fas fa-user"></i> {{ current_user.username }}
-                    </span>
-                </li>
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                        <i class="fas fa-globe"></i>
-                    </a>
+<body class="admin">
+    <aside class="app-sidebar" id="sidebar" aria-label="{{ _('Menú principal') }}">
+        <a href="{{ url_for('main.dashboard') }}" class="sb-brand"><img src="{{ logo }}" alt=""><span>{{ brand }}</span></a>
+        <nav class="sb-scroll">
+            <div class="sb-section">{{ _('General') }}</div>
+            <a href="{{ url_for('main.dashboard') }}" class="sb-link {% if p.startswith('/dashboard') %}active{% endif %}"><i class="fas fa-chart-pie"></i>{{ _('Panel principal') }}</a>
+            <a href="{{ url_for('main.reports') }}" class="sb-link {% if p.startswith('/reports') %}active{% endif %}"><i class="fas fa-chart-line"></i>{{ _('Reportes') }}</a>
+
+            <div class="sb-section">{{ _('Ventas') }}</div>
+            <a href="{{ url_for('main.customer_orders') }}" class="sb-link {% if p.startswith('/customer-orders') %}active{% endif %}"><i class="fas fa-bag-shopping"></i>{{ _('Pedidos web') }}{% if nav_counts and nav_counts.orders %}<span class="sb-badge">{{ nav_counts.orders }}</span>{% endif %}</a>
+            <a href="{{ url_for('main.quote_requests_page') }}" class="sb-link {% if p.startswith('/cotizaciones') %}active{% endif %}"><i class="fas fa-ruler-combined"></i>{{ _('Cotizaciones') }}{% if nav_counts and nav_counts.quotes %}<span class="sb-badge">{{ nav_counts.quotes }}</span>{% endif %}</a>
+            <a href="{{ url_for('main.sales') }}" class="sb-link {% if p.startswith('/sales') %}active{% endif %}"><i class="fas fa-cash-register"></i>{{ _('Ventas') }}</a>
+
+            <div class="sb-section">{{ _('Catálogo y stock') }}</div>
+            <a href="{{ url_for('main.inventory') }}" class="sb-link {% if p.startswith('/inventory') %}active{% endif %}"><i class="fas fa-cubes"></i>{{ _('Productos') }}</a>
+            <a href="{{ url_for('main.materials_page') }}" class="sb-link {% if p.startswith('/materiales') %}active{% endif %}"><i class="fas fa-layer-group"></i>{{ _('Filamentos') }}</a>
+            <a href="{{ url_for('main.quick_add_product') }}" class="sb-link {% if p.startswith('/cargar-producto') %}active{% endif %}"><i class="fas fa-mobile-screen"></i>{{ _('Carga rápida') }}</a>
+            <a href="{{ url_for('main.categories_page') }}" class="sb-link {% if p.startswith('/categories') %}active{% endif %}"><i class="fas fa-tags"></i>{{ _('Categorías') }}</a>
+            <a href="{{ url_for('main.expenses') }}" class="sb-link {% if p.startswith('/expenses') %}active{% endif %}"><i class="fas fa-receipt"></i>{{ _('Gastos') }}</a>
+
+            {% if current_user.is_authenticated and current_user.role == 'admin' %}
+            <div class="sb-section">{{ _('Sistema') }}</div>
+            <a href="{{ url_for('main.user_management') }}" class="sb-link {% if p.startswith('/users') %}active{% endif %}"><i class="fas fa-user-group"></i>{{ _('Usuarios') }}</a>
+            <a href="{{ url_for('main.config_page') }}" class="sb-link {% if p.startswith('/config') %}active{% endif %}"><i class="fas fa-sliders"></i>{{ _('Configuración') }}</a>
+            {% endif %}
+        </nav>
+        <div class="sb-foot">
+            <a href="{{ url_for('main.public_catalog') }}" target="_blank" rel="noopener" class="sb-store"><i class="fas fa-store"></i> {{ _('Ver catálogo público') }} <i class="fas fa-arrow-up-right-from-square" style="font-size:11px;opacity:.6"></i></a>
+            {% if current_user.is_authenticated %}
+            <div class="sb-user">
+                <span class="avatar">{{ current_user.username[:1] }}</span>
+                <div class="who"><strong>{{ current_user.username }}</strong><span>{{ current_user.role }}</span></div>
+                <a href="{{ url_for('main.logout') }}" title="{{ _('Cerrar sesión') }}" aria-label="{{ _('Cerrar sesión') }}"><i class="fas fa-arrow-right-from-bracket"></i></a>
+            </div>
+            {% endif %}
+        </div>
+    </aside>
+    <div class="sb-backdrop" id="sbBackdrop"></div>
+
+    <div class="app-main">
+        <header class="app-topbar" id="topbar">
+            <button type="button" class="tb-burger" id="sbToggle" aria-label="{{ _('Abrir menú') }}"><i class="fas fa-bars"></i></button>
+            <div class="tb-title">
+                <div class="crumb">{{ brand }}</div>
+                <h1>{% block page_title %}{% endblock %}</h1>
+            </div>
+            <div class="tb-actions">
+                {% block topbar_actions %}{% endblock %}
+                <button type="button" class="tb-btn" data-bs-toggle="modal" data-bs-target="#shareModal" title="{{ _('Compartir catálogo') }}"><i class="fas fa-qrcode"></i><span class="lbl">{{ _('Compartir') }}</span></button>
+                <a href="{{ url_for('main.quick_add_product') }}" class="tb-btn primary" title="{{ _('Cargar producto') }}"><i class="fas fa-plus"></i><span class="lbl">{{ _('Producto') }}</span></a>
+                <div class="dropdown">
+                    <button class="tb-btn icon" type="button" data-bs-toggle="dropdown" aria-label="{{ _('Idioma') }}"><i class="fas fa-globe"></i></button>
                     <ul class="dropdown-menu dropdown-menu-end">
                         <li><a class="dropdown-item" href="{{ url_for('main.set_language', lang='es') }}">Español</a></li>
                         <li><a class="dropdown-item" href="{{ url_for('main.set_language', lang='en') }}">English</a></li>
                     </ul>
-                </li>
-                <li class="nav-item">
-                    <a href="{{ url_for('main.logout') }}" class="nav-link" title="Cerrar Sesión">
-                        <i class="fas fa-sign-out-alt"></i>
-                    </a>
-                </li>
-                {% endif %}
-            </ul>
-        </nav>
-        
-        <!-- Sidebar -->
-        <aside class="main-sidebar sidebar-dark-primary elevation-4">
-            <a href="{{ url_for('main.dashboard') }}" class="brand-link">
-                {% if config and config.company_logo_url %}
-                <img src="{{ config.company_logo_url }}" alt="Logo" class="brand-image img-circle elevation-3" style="max-height: 50px; max-width: 50px;">
-                {% else %}
-                <img src="{{ url_for('static', filename='img/logo_icon.png') }}" alt="Logo" class="brand-image elevation-3" style="max-height: 50px; max-width: 50px; object-fit: contain;">
-                {% endif %}
-                <span class="brand-text font-weight-light">{{ config.company_name if config else _('Sistema 3D') }}</span>
-            </a>
-            
-            <div class="sidebar">
-                <nav class="mt-2">
-                    <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu">
-                        
-                        <li class="nav-item">
-                            <a href="{{ url_for('main.dashboard') }}" class="nav-link {% if 'dashboard' in request.path %}active{% endif %}">
-                                <i class="nav-icon fas fa-tachometer-alt"></i>
-                                <p>{{ _('Dashboard') }}</p>
-                            </a>
-                        </li>
-                        
-                        <li class="nav-item has-treeview">
-                            <a href="#" class="nav-link {% if 'sales' in request.path or 'customer-orders' in request.path or 'cotizaciones' in request.path %}active{% endif %}">
-                                <i class="nav-icon fas fa-shopping-cart"></i>
-                                <p>
-                                    {{ _('Ventas y Órdenes') }}
-                                    <i class="fas fa-angle-left right"></i>
-                                </p>
-                            </a>
-                            <ul class="nav nav-treeview">
-                                <li class="nav-item">
-                                    <a href="{{ url_for('main.sales') }}" class="nav-link {% if 'sales' in request.path and 'customer-orders' not in request.path %}active{% endif %}">
-                                        <i class="far fa-circle nav-icon"></i>
-                                        <p>{{ _('Ventas y Órdenes') }}</p>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="{{ url_for('main.customer_orders') }}" class="nav-link {% if 'customer-orders' in request.path %}active{% endif %}">
-                                        <i class="far fa-circle nav-icon"></i>
-                                        <p>{{ _('Customer Orders') }}</p>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="{{ url_for('main.quote_requests_page') }}" class="nav-link {% if 'cotizaciones' in request.path %}active{% endif %}">
-                                        <i class="far fa-circle nav-icon"></i>
-                                        <p>{{ _('Cotizaciones a Medida') }}</p>
-                                    </a>
-                                </li>
-                            </ul>
-                        </li>
-                        
-                        <li class="nav-item has-treeview">
-                            <a href="#" class="nav-link {% if 'inventory' in request.path or 'expenses' in request.path or 'categories' in request.path %}active{% endif %}">
-                                <i class="nav-icon fas fa-boxes"></i>
-                                <p>
-                                    {{ _('Inventario') }}
-                                    <i class="fas fa-angle-left right"></i>
-                                </p>
-                            </a>
-                            <ul class="nav nav-treeview">
-                                <li class="nav-item">
-                                    <a href="{{ url_for('main.inventory') }}" class="nav-link {% if 'inventory' in request.path and 'expenses' not in request.path and 'categories' not in request.path %}active{% endif %}">
-                                        <i class="far fa-circle nav-icon"></i>
-                                        <p>{{ _('Inventario') }}</p>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="{{ url_for('main.quick_add_product') }}" class="nav-link {% if 'cargar-producto' in request.path %}active{% endif %}">
-                                        <i class="fas fa-mobile-alt nav-icon"></i>
-                                        <p>{{ _('Carga rápida (celular)') }}</p>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="{{ url_for('main.expenses') }}" class="nav-link {% if 'expenses' in request.path %}active{% endif %}">
-                                        <i class="far fa-circle nav-icon"></i>
-                                        <p>{{ _('Expenses') }}</p>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="{{ url_for('main.categories_page') }}" class="nav-link {% if 'categories' in request.path %}active{% endif %}">
-                                        <i class="far fa-circle nav-icon"></i>
-                                        <p>{{ _('Categorías') }}</p>
-                                    </a>
-                                </li>
-                            </ul>
-                        </li>
-                        
-                        <li class="nav-item">
-                            <a href="{{ url_for('main.user_management') }}" class="nav-link {% if 'users' in request.path %}active{% endif %}">
-                                <i class="nav-icon fas fa-users"></i>
-                                <p>{{ _('User Management') }}</p>
-                            </a>
-                        </li>
-                        
-                        <li class="nav-item">
-                            <a href="{{ url_for('main.reports') }}" class="nav-link {% if 'reports' in request.path %}active{% endif %}">
-                                <i class="nav-icon fas fa-chart-line"></i>
-                                <p>{{ _('Reportes') }}</p>
-                            </a>
-                        </li>
-                        
-                        <li class="nav-item">
-                            <a href="{{ url_for('main.config_page') }}" class="nav-link {% if 'config' in request.path %}active{% endif %}">
-                                <i class="nav-icon fas fa-cogs"></i>
-                                <p>{{ _('Configuración') }}</p>
-                            </a>
-                        </li>
-                        
-                    </ul>
-                </nav>
+                </div>
             </div>
-        </aside>
-        
-        <!-- Content Wrapper -->
-        <div class="content-wrapper">
-            <div class="content-header">
-                <div class="container-fluid">
-                    <div class="row mb-2">
-                        <div class="col-sm-6">
-                            <h1 class="m-0">{% block page_title %}{% endblock %}</h1>
-                        </div>
+        </header>
+
+        <main class="app-content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                <div class="alert alert-{{ 'danger' if category in ('danger', 'error') else (category if category in ('success', 'warning', 'info') else 'info') }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ _('Cerrar') }}"></button>
+                </div>
+                {% endfor %}
+            {% endwith %}
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="app-footer">
+            <span>&copy; {{ current_year }} {{ brand }} · {{ _('Panel de gestión') }}</span>
+            <a href="{{ url_for('main.public_catalog') }}" target="_blank" rel="noopener" style="color:inherit">{{ _('Catálogo público') }} <i class="fas fa-arrow-up-right-from-square" style="font-size:10px"></i></a>
+        </footer>
+    </div>
+    <div class="admin-toast-stack" id="adminToasts"></div>
+
+    <!-- Compartir catálogo: link + WhatsApp + QR para imprimir -->
+    {% set catalog_url = url_for('main.public_catalog', _external=True) %}
+    <div class="modal fade" id="shareModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title">{{ _('Compartir tu catálogo') }}</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <label for="shareUrl">{{ _('Link del catálogo') }}</label>
+                    <div class="input-group mb-3">
+                        <input id="shareUrl" class="form-control" value="{{ catalog_url }}" readonly>
+                        <button class="btn btn-secondary" type="button" id="shareCopy"><i class="far fa-copy"></i> {{ _('Copiar') }}</button>
+                    </div>
+                    <div class="d-flex gap-2 flex-wrap mb-4">
+                        <a class="btn btn-success" target="_blank" rel="noopener" href="https://wa.me/?text={{ (_('¡Mirá nuestro catálogo de impresión 3D!') ~ ' ' ~ catalog_url)|urlencode }}"><i class="fab fa-whatsapp"></i> {{ _('Mandar por WhatsApp') }}</a>
+                        <a class="btn btn-secondary" target="_blank" href="{{ catalog_url }}"><i class="fas fa-arrow-up-right-from-square"></i> {{ _('Abrir') }}</a>
+                    </div>
+                    <div class="text-center" style="background:var(--surface-2);border:1px solid var(--line);border-radius:16px;padding:22px">
+                        <div id="shareQr" style="display:inline-block;padding:14px;background:#fff;border-radius:14px;box-shadow:var(--shadow-sm)"></div>
+                        <div class="small text-muted mt-3">{{ _('Imprimilo para tu stand, local o packaging: lo escanean con la cámara y abren el catálogo.') }}</div>
+                        <button class="btn btn-primary mt-3" type="button" id="shareQrDl"><i class="fas fa-download"></i> {{ _('Descargar QR') }}</button>
                     </div>
                 </div>
             </div>
-            
-            <!-- Main Content -->
-            <section class="content">
-                <div class="container-fluid">
-                    {% with messages = get_flashed_messages(with_categories=true) %}
-                        {% if messages %}
-                            {% for category, message in messages %}
-                                <div class="alert alert-{% if category == 'danger' %}danger{% elif category == 'success' %}success{% elif category == 'warning' %}warning{% else %}info{% endif %} alert-dismissible fade show" role="alert">
-                                    {{ message }}
-                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                                </div>
-                            {% endfor %}
-                        {% endif %}
-                    {% endwith %}
-                    
-                    {% block content %}{% endblock %}
-                </div>
-            </section>
         </div>
-        
-        <!-- Footer -->
-        <footer class="main-footer">
-            <strong>{{ _('Taller de Impresión 3D') }}</strong> v1.0 | {% trans %}Todos los derechos reservados{% endtrans %}.
-            <div class="float-right d-none d-sm-inline-block">
-                <b>Version</b> 1.0
-            </div>
-        </footer>
     </div>
-    
-    <!-- Scripts -->
+
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="{{ url_for('static', filename='js/csrf.js') }}"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/admin-lte@3.2.0/dist/js/adminlte.min.js"></script>
     <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap5.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
-    
+    <script>
+    (function () {
+        // ---- Menú lateral en celular / tablet
+        const body = document.body;
+        const toggle = () => body.classList.toggle('sb-open');
+        document.getElementById('sbToggle').addEventListener('click', toggle);
+        document.getElementById('sbBackdrop').addEventListener('click', toggle);
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') body.classList.remove('sb-open'); });
+
+        // ---- Borde de la barra superior al scrollear
+        const tb = document.getElementById('topbar');
+        const onScroll = () => tb.classList.toggle('scrolled', window.scrollY > 4);
+        window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+        // ---- Colapsar tarjetas (data-card-widget="collapse", heredado de AdminLTE)
+        document.addEventListener('click', e => {
+            const btn = e.target.closest('[data-card-widget="collapse"]');
+            if (!btn) return;
+            const card = btn.closest('.card'); card.classList.toggle('collapsed-card');
+            const ic = btn.querySelector('i'); if (ic) ic.className = card.classList.contains('collapsed-card') ? 'fas fa-plus' : 'fas fa-minus';
+        });
+
+        // ---- Aviso flotante reutilizable: adminToast('Guardado') / adminToast('Error', 'error')
+        window.adminToast = function (msg, type) {
+            const el = document.createElement('div');
+            el.className = 'admin-toast' + (type === 'error' ? ' error' : '');
+            el.innerHTML = `<i class="fas ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}"></i><span></span>`;
+            el.querySelector('span').textContent = msg;
+            document.getElementById('adminToasts').appendChild(el);
+            setTimeout(() => { el.style.transition = 'opacity .3s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2800);
+        };
+
+        // ---- Los alert() viejos se muestran como aviso flotante (no bloquean la pantalla).
+        //      Si la página se recarga enseguida, el aviso se muestra en la página siguiente.
+        const looksLikeError = m => /error|no se pudo|no pudimos|falt|complet|inválid|invalid|insuficiente|no encontrad|seleccion|debe|requerid/i.test(m);
+        window.alert = function (msg) {
+            msg = String(msg ?? '');
+            const type = looksLikeError(msg) ? 'error' : 'ok';
+            adminToast(msg, type);
+            try {
+                sessionStorage.setItem('pendingToast', JSON.stringify({ msg, type, t: Date.now() }));
+                setTimeout(() => sessionStorage.removeItem('pendingToast'), 1500);
+            } catch (e) {}
+        };
+        try {
+            const pending = JSON.parse(sessionStorage.getItem('pendingToast') || 'null');
+            sessionStorage.removeItem('pendingToast');
+            if (pending && Date.now() - pending.t < 5000) setTimeout(() => adminToast(pending.msg, pending.type), 200);
+        } catch (e) {}
+
+        // ---- Compartir catálogo (el QR se genera recién al abrir, para no cargar nada de más)
+        const shareModal = document.getElementById('shareModal');
+        if (shareModal) {
+            shareModal.addEventListener('shown.bs.modal', () => {
+                const box = document.getElementById('shareQr');
+                if (box.dataset.done) return;
+                const draw = () => { new QRCode(box, { text: document.getElementById('shareUrl').value, width: 220, height: 220, colorDark: '#0b0d18', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); box.dataset.done = '1'; };
+                if (window.QRCode) return draw();
+                const sc = document.createElement('script');
+                sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+                sc.onload = draw; sc.onerror = () => { box.textContent = 'No se pudo generar el QR (sin conexión).'; };
+                document.head.appendChild(sc);
+            });
+            document.getElementById('shareCopy').addEventListener('click', () => {
+                const inp = document.getElementById('shareUrl'); inp.select();
+                (navigator.clipboard && window.isSecureContext ? navigator.clipboard.writeText(inp.value) : Promise.resolve(document.execCommand('copy')))
+                    .then(() => adminToast('Link copiado'));
+            });
+            document.getElementById('shareQrDl').addEventListener('click', () => {
+                const src = document.querySelector('#shareQr canvas');
+                if (!src) return;
+                // QR con margen blanco y nombre del negocio debajo, listo para imprimir
+                const pad = 40, size = src.width, out = document.createElement('canvas');
+                out.width = size + pad * 2; out.height = size + pad * 2 + 50;
+                const ctx = out.getContext('2d');
+                ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, out.width, out.height);
+                ctx.drawImage(src, pad, pad);
+                ctx.fillStyle = '#0b0d18'; ctx.font = '600 22px Inter, Arial, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText({{ brand|tojson }}, out.width / 2, size + pad + 36);
+                const a = document.createElement('a'); a.href = out.toDataURL('image/png'); a.download = 'qr-catalogo.png'; a.click();
+            });
+        }
+
+        // ---- Formato de dinero estilo argentino para usar en las páginas
+        const nf0 = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0 });
+        const nf2 = new Intl.NumberFormat('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        window.fmtMoney = v => { const n = Math.round((+v || 0) * 100) / 100; return '$ ' + (Number.isInteger(n) ? nf0 : nf2).format(n); };
+
+        // ---- DataTables en español por defecto
+        if (window.jQuery && jQuery.fn.dataTable) {
+            jQuery.extend(true, jQuery.fn.dataTable.defaults, {
+                language: {
+                    search: '', searchPlaceholder: 'Buscar…', lengthMenu: 'Mostrar _MENU_',
+                    info: '_START_–_END_ de _TOTAL_', infoEmpty: 'Sin resultados', infoFiltered: '(de _MAX_)',
+                    zeroRecords: 'No hay coincidencias', emptyTable: 'Todavía no hay datos',
+                    paginate: { previous: '‹', next: '›', first: '«', last: '»' }
+                },
+                pageLength: 25
+            });
+        }
+
+        // ---- Gráficos: tipografía y paleta de la marca para TODOS los Chart.js del panel
+        if (window.Chart) {
+            Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
+            Chart.defaults.font.size = 12;
+            Chart.defaults.color = '#8d91a3';
+            Chart.defaults.borderColor = '#eef0f4';
+            Chart.defaults.plugins.legend.labels.usePointStyle = true;
+            Chart.defaults.plugins.legend.labels.boxWidth = 8;
+            Chart.defaults.plugins.legend.labels.boxHeight = 8;
+            Chart.defaults.plugins.legend.labels.padding = 16;
+            Chart.defaults.plugins.legend.labels.color = '#5e6378';
+            Object.assign(Chart.defaults.plugins.tooltip, {
+                backgroundColor: '#0b0d18', titleColor: '#fff', bodyColor: 'rgba(255,255,255,.82)',
+                padding: 12, cornerRadius: 10, boxPadding: 6, usePointStyle: true,
+                titleFont: { weight: '600' }
+            });
+            Chart.defaults.elements.bar.borderRadius = 6;
+            Chart.defaults.elements.bar.borderSkipped = false;
+            Chart.defaults.elements.line.tension = 0.35;
+            Chart.defaults.elements.line.borderWidth = 2.5;
+            Chart.defaults.elements.point.radius = 0;
+            Chart.defaults.elements.point.hoverRadius = 5;
+            Chart.defaults.elements.arc.borderWidth = 2;
+            Chart.defaults.elements.arc.borderColor = '#fff';
+            Chart.defaults.scale.grid.drawBorder = false;
+
+            // Traduce los colores "genéricos" que tenían las páginas viejas a la paleta de la marca
+            const MAP = {
+                '40,167,69': '19,162,107', '0,166,90': '19,162,107', '30,126,52': '19,162,107',
+                '220,53,69': '224,68,90', '221,75,57': '224,68,90', '167,29,42': '224,68,90',
+                '54,162,235': '77,94,240', '0,123,255': '77,94,240', '23,162,184': '34,195,211',
+                '75,192,192': '34,195,211', '255,99,132': '185,90,230', '153,102,255': '185,90,230',
+                '255,206,86': '240,160,32', '243,156,18': '240,160,32', '255,193,7': '240,160,32',
+                '255,159,64': '239,127,214', '201,203,207': '200,203,214', '108,117,125': '141,145,163'
+            };
+            const hexToRgb = h => { h = h.replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); const n = parseInt(h, 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+            const remap = c => {
+                if (typeof c !== 'string') return c;
+                let m = c.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+))?\s*\)$/);
+                let rgb, a = 1;
+                if (m) { rgb = `${m[1]},${m[2]},${m[3]}`; a = m[4] !== undefined ? m[4] : 1; }
+                else if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c)) rgb = hexToRgb(c).join(',');
+                else return c;
+                return MAP[rgb] ? `rgba(${MAP[rgb]},${a})` : c;
+            };
+            const fix = v => Array.isArray(v) ? v.map(remap) : remap(v);
+            Chart.register({
+                id: 'brandPalette',
+                beforeUpdate(chart) {
+                    (chart.data.datasets || []).forEach(ds => {
+                        ['backgroundColor', 'borderColor', 'pointBackgroundColor', 'pointBorderColor', 'hoverBackgroundColor'].forEach(k => { if (ds[k]) ds[k] = fix(ds[k]); });
+                    });
+                }
+            });
+        }
+    })();
+    </script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>

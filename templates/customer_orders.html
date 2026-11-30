@@ -1,109 +1,133 @@
 {% extends "layout.html" %}
 
-{% block title %}{{ _('Órdenes de Clientes - Sistema 3D') }}{% endblock %}
+{% block title %}{{ _('Pedidos web') }}{% endblock %}
+{% block page_title %}{{ _('Pedidos web') }}{% endblock %}
 
-{% block page_title %}{{ _('Órdenes de Clientes') }}{% endblock %}
+{% set badge_cls = {'Pendiente': 'bg-warning', 'Confirmada': 'bg-success', 'Cancelada': 'bg-secondary'} %}
+
+{% block extra_css %}
+<style>
+    .client-cell { display: flex; align-items: center; gap: 12px; min-width: 200px; }
+    .client-cell .avatar { width: 36px; height: 36px; font-size: 13px; }
+    .client-cell .name { font-weight: 600; color: var(--ink); }
+    .client-cell .contact { font-size: 12.5px; color: var(--faint); display: flex; gap: 10px; flex-wrap: wrap; }
+    .client-cell .contact a { color: var(--success-ink); font-weight: 600; }
+    .note-pill { display: inline-flex; align-items: center; gap: 5px; margin-top: 3px; font-size: 11.5px; font-weight: 600; color: var(--accent-ink); background: var(--accent-soft); padding: 2px 8px; border-radius: 999px; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
+    .mini { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+    .mini span { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+    .mini strong { display: block; font-family: var(--display); font-size: 22px; color: var(--ink); letter-spacing: -0.02em; }
+    .exp { font-size: 11.5px; color: var(--faint); }
+    .exp.soon { color: var(--danger-ink); font-weight: 600; }
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; margin-bottom: 18px; }
+    .detail-grid div span { display: block; font-size: 12px; font-weight: 600; color: var(--faint); text-transform: uppercase; letter-spacing: .05em; }
+    .detail-grid div strong { color: var(--ink); font-weight: 600; }
+    @media (max-width: 768px) { .stats-row { grid-template-columns: 1fr 1fr; } .detail-grid { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="row">
-    <div class="col-lg-12">
-        <div class="card card-info">
-            <div class="card-header">
-                <h3 class="card-title">
-                    <i class="fas fa-users mr-2"></i> {{ _('Órdenes de Clientes') }}
-                </h3>
-            </div>
-            <div class="card-body">
-                <div class="table-responsive">
-                    <table class="table table-striped table-hover" id="customerOrdersTable">
-                        <thead>
-                            <tr>
-                                <th>{{ _('ID') }}</th>
-                                <th>{{ _('Cliente') }}</th>
-                                <th>{{ _('Email') }}</th>
-                                <th>{{ _('Teléfono') }}</th>
-                                <th>{{ _('Total') }}</th>
-                                <th>{{ _('Estado') }}</th>
-                                <th>{{ _('Seguimiento') }}</th>
-                                <th>{{ _('Fecha') }}</th>
-                                <th>{{ _('Acciones') }}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for order in orders %}
-                            <tr>
-                                <td>{{ order.id }}</td>
-                                <td>{{ order.customer_name }}</td>
-                                <td>{{ order.customer_email }}</td>
-                                <td>{{ order.customer_phone }}</td>
-                                <td>${{ order.total_amount }}</td>
-                                <td>
-                                    <span class="badge badge-{% if order.status == 'Pendiente' %}warning{% elif order.status == 'Confirmada' %}success{% elif order.status == 'Cancelada' %}danger{% else %}secondary{% endif %}">
-                                        {{ order.status }}
-                                    </span>
-                                </td>
-                                <td>
-                                    {% if order.status == 'Cancelada' %}
-                                        <span class="badge badge-danger">{{ _('Cancelado') }}</span>
-                                    {% else %}
-                                    <select class="form-control form-control-sm tracking-select" data-order-id="{{ order.id }}" onchange="updateTrackingStatus({{ order.id }}, this.value)" style="max-width: 170px;">
-                                        {% for step in ['Recibido', 'En cola', 'Imprimiendo', 'Listo para retirar', 'Entregado'] %}
-                                        <option value="{{ step }}" {% if order.tracking_status == step %}selected{% endif %}>{{ step }}</option>
-                                        {% endfor %}
-                                    </select>
-                                    {% if order.tracking_code %}
-                                    <a href="{{ url_for('main.track_order', code=order.tracking_code) }}" target="_blank" class="d-block small mt-1" title="{{ _('Ver como lo ve el cliente') }}">
-                                        <i class="fas fa-arrow-up-right-from-square"></i> {{ _('Link de seguimiento') }}
-                                    </a>
-                                    {% endif %}
-                                    {% endif %}
-                                </td>
-                                <td>{{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
-                                <td>
-                                    <button class="btn btn-sm btn-info" onclick="viewOrderDetails({{ order.id }})">
-                                        <i class="fas fa-eye"></i>
-                                    </button>
-                                    {% if order.status == 'Pendiente' %}
-                                    <button class="btn btn-sm btn-success" onclick="confirmOrder({{ order.id }})">
-                                        <i class="fas fa-check"></i>
-                                    </button>
-                                    <button class="btn btn-sm btn-warning" onclick="cancelOrder({{ order.id }})">
-                                        <i class="fas fa-times"></i>
-                                    </button>
-                                    {% endif %}
-                                    <button class="btn btn-sm btn-danger" onclick="deleteOrder({{ order.id }})">
-                                        <i class="fas fa-trash"></i>
-                                    </button>
-                                </td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+{% set pending = orders|selectattr('status', 'equalto', 'Pendiente')|list %}
+{% set confirmed = orders|selectattr('status', 'equalto', 'Confirmada')|list %}
+<div class="stats-row">
+    <div class="mini"><span>{{ _('Pendientes') }}</span><strong>{{ pending|length }}</strong></div>
+    <div class="mini"><span>{{ _('Confirmados') }}</span><strong>{{ confirmed|length }}</strong></div>
+    <div class="mini"><span>{{ _('Monto pendiente') }}</span><strong>{{ pending|sum(attribute='total_amount')|money }}</strong></div>
+    <div class="mini"><span>{{ _('Total de pedidos') }}</span><strong>{{ orders|length }}</strong></div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title"><i class="fas fa-bag-shopping"></i> {{ _('Pedidos recibidos desde el catálogo') }}</h3>
+        <div class="card-tools"><a href="{{ url_for('main.public_catalog') }}" target="_blank" class="btn btn-sm btn-light"><i class="fas fa-store"></i> {{ _('Ver catálogo') }}</a></div>
+    </div>
+    <div class="card-body">
+        {% if orders %}
+        <div class="table-responsive">
+            <table class="table table-hover" id="customerOrdersTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>{{ _('Cliente') }}</th>
+                        <th class="text-end">{{ _('Total') }}</th>
+                        <th>{{ _('Estado') }}</th>
+                        <th>{{ _('Seguimiento') }}</th>
+                        <th>{{ _('Fecha') }}</th>
+                        <th class="text-end">{{ _('Acciones') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    {% set phone_digits = order.customer_phone|replace(' ', '')|replace('-', '')|replace('+', '')|replace('(', '')|replace(')', '') %}
+                    <tr>
+                        <td class="text-muted">#{{ order.id }}</td>
+                        <td>
+                            <div class="client-cell">
+                                <span class="avatar">{{ order.customer_name[:1] }}</span>
+                                <div style="min-width:0">
+                                    <div class="name">{{ order.customer_name }}</div>
+                                    <div class="contact">
+                                        <a href="https://wa.me/{{ phone_digits }}?text={{ ('¡Hola ' ~ order.customer_name.split(' ')[0] ~ '! Te escribo por tu pedido #' ~ order.id ~ ' del catálogo.')|urlencode }}" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> {{ order.customer_phone }}</a>
+                                        {% if order.customer_email %}<span>{{ order.customer_email }}</span>{% endif %}
+                                    </div>
+                                    {% if order.notes %}<div class="note-pill" title="{{ order.notes }}"><i class="far fa-comment"></i> {{ order.notes }}</div>{% endif %}
+                                </div>
+                            </div>
+                        </td>
+                        <td class="text-end" data-order="{{ order.total_amount }}"><strong>{{ order.total_amount|money }}</strong><div class="small text-muted">{{ order.items|length }} {{ _('ítems') if order.items|length != 1 else _('ítem') }}</div></td>
+                        <td>
+                            <span class="badge {{ badge_cls.get(order.status, 'bg-secondary') }}">{{ order.status }}</span>
+                            {% if order.status == 'Pendiente' and order.expires_at %}
+                            {% set hours_left = ((order.expires_at - now_utc).total_seconds() / 3600)|round(0, 'floor')|int %}
+                            <div class="exp {{ 'soon' if hours_left < 12 else '' }}">{{ _('vence en') }} {{ [hours_left, 0]|max }} h</div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if order.status == 'Cancelada' %}
+                                <span class="text-muted small">—</span>
+                            {% else %}
+                            <select class="form-select form-select-sm tracking-select" onchange="updateTrackingStatus({{ order.id }}, this.value)" style="max-width: 170px;">
+                                {% for step in ['Recibido', 'En cola', 'Imprimiendo', 'Listo para retirar', 'Entregado'] %}
+                                <option value="{{ step }}" {% if order.tracking_status == step %}selected{% endif %}>{{ step }}</option>
+                                {% endfor %}
+                            </select>
+                            {% if order.tracking_code %}
+                            <a href="{{ url_for('main.track_order', code=order.tracking_code) }}" target="_blank" class="d-inline-block small mt-1" title="{{ _('Ver como lo ve el cliente') }}"><i class="fas fa-arrow-up-right-from-square"></i> {{ order.tracking_code }}</a>
+                            {% endif %}
+                            {% endif %}
+                        </td>
+                        <td data-order="{{ order.created_at.isoformat() }}" style="white-space:nowrap">{{ order.created_at.strftime('%d/%m/%Y') }}<div class="small text-muted">{{ order.created_at.strftime('%H:%M') }}</div></td>
+                        <td class="text-end" style="white-space:nowrap">
+                            <button class="btn btn-sm btn-light" onclick="viewOrderDetails({{ order.id }})" title="{{ _('Ver detalle') }}"><i class="fas fa-eye"></i></button>
+                            {% if order.status == 'Pendiente' %}
+                            <button class="btn btn-sm btn-success" onclick="confirmOrder({{ order.id }})" title="{{ _('Confirmar y pasar a ventas') }}"><i class="fas fa-check"></i></button>
+                            <button class="btn btn-sm btn-warning" onclick="cancelOrder({{ order.id }})" title="{{ _('Cancelar') }}"><i class="fas fa-xmark"></i></button>
+                            {% endif %}
+                            <button class="btn btn-sm btn-danger" onclick="deleteOrder({{ order.id }})" title="{{ _('Eliminar') }}"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
         </div>
+        {% else %}
+        <div class="empty-state"><div class="ic"><i class="fas fa-inbox"></i></div><strong>{{ _('Todavía no recibiste pedidos web') }}</strong>{{ _('Compartí el link de tu catálogo y los pedidos van a aparecer acá.') }}</div>
+        {% endif %}
     </div>
 </div>
 
-<!-- Order Details Modal -->
 <div class="modal fade" id="orderDetailsModal" tabindex="-1">
-    <div class="modal-dialog modal-lg">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Detalles de la Orden</h5>
+                <h5 class="modal-title" id="orderModalTitle">{{ _('Detalle del pedido') }}</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
-            <div class="modal-body">
-                <div id="orderDetailsContent"></div>
-            </div>
+            <div class="modal-body"><div id="orderDetailsContent"></div></div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-                <button type="button" class="btn btn-success" id="confirmOrderBtn" onclick="confirmOrderFromModal()">
-                    <i class="fas fa-check"></i> Confirmar Orden
-                </button>
-                <button type="button" class="btn btn-warning" id="cancelOrderBtn" onclick="cancelOrderFromModal()">
-                    <i class="fas fa-times"></i> Cancelar Orden
-                </button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ _('Cerrar') }}</button>
+                <button type="button" class="btn btn-warning" id="cancelOrderBtn" onclick="cancelOrderFromModal()"><i class="fas fa-xmark"></i> {{ _('Cancelar pedido') }}</button>
+                <button type="button" class="btn btn-success" id="confirmOrderBtn" onclick="confirmOrderFromModal()"><i class="fas fa-check"></i> {{ _('Confirmar y pasar a ventas') }}</button>
             </div>
         </div>
     </div>
@@ -113,134 +137,76 @@
 {% block extra_js %}
 <script>
 let currentOrderId = null;
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-$(document).ready(function() {
-    $('#customerOrdersTable').DataTable({
-        "order": [[7, "desc"]],
-        "columnDefs": [{ "orderable": false, "targets": [6, 8] }]
-    });
+$(function () {
+    if (document.getElementById('customerOrdersTable')) {
+        $('#customerOrdersTable').DataTable({ order: [[5, 'desc']], columnDefs: [{ orderable: false, targets: [4, 6] }] });
+    }
 });
 
+async function api(url, opts) {
+    const r = await fetch(url, opts);
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok || data.success === false) throw new Error(data.error || '{{ _("Algo salió mal") }}');
+    return data;
+}
+
 function updateTrackingStatus(orderId, newStatus) {
-    fetch(`/api/customer-orders/${orderId}/tracking-status`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tracking_status: newStatus })
-    })
-        .then(r => r.json())
-        .then(data => {
-            if (!data.success) {
-                alert('Error: ' + data.error);
-            }
-        })
-        .catch(err => alert('Error: ' + err.message));
+    api(`/api/customer-orders/${orderId}/tracking-status`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tracking_status: newStatus }) })
+        .then(d => adminToast(`{{ _("Pedido") }} #${orderId}: ${newStatus}${d.emailed ? ' · {{ _("le avisamos por email") }}' : ''}`))
+        .catch(err => adminToast(err.message, 'error'));
 }
 
 function viewOrderDetails(orderId) {
     currentOrderId = orderId;
-    fetch(`/api/customer-orders`)
-        .then(r => r.json())
-        .then(orders => {
-            const order = orders.find(o => o.id === orderId);
-            if (order) {
-                let itemsHtml = '<div class="table-responsive"><table class="table table-sm"><thead><tr><th>Producto</th><th>Cantidad</th><th>Precio Unitario</th><th>Subtotal</th></tr></thead><tbody>';
-                order.items.forEach(item => {
-                    itemsHtml += `<tr><td>${item.name}</td><td>${item.quantity}</td><td>$${item.unit_price}</td><td>$${item.quantity * item.unit_price}</td></tr>`;
-                });
-                itemsHtml += '</tbody></table></div>';
-                
-                // Mostrar/ocultar botones según el estado
-                const confirmBtn = document.getElementById('confirmOrderBtn');
-                const cancelBtn = document.getElementById('cancelOrderBtn');
-                
-                if (order.status === 'Pendiente') {
-                    confirmBtn.style.display = 'inline-block';
-                    cancelBtn.style.display = 'inline-block';
-                } else {
-                    confirmBtn.style.display = 'none';
-                    cancelBtn.style.display = 'none';
-                }
-                
-                const html = `
-                    <div class="row">
-                        <div class="col-md-6">
-                            <p><strong>Cliente:</strong> ${order.customer_name}</p>
-                            <p><strong>Email:</strong> ${order.customer_email}</p>
-                            <p><strong>Teléfono:</strong> ${order.customer_phone}</p>
-                            <p><strong>Estado:</strong> ${order.status}</p>
-                        </div>
-                        <div class="col-md-6">
-                            <p><strong>Fecha:</strong> ${order.created_at}</p>
-                            <p><strong>Total:</strong> $${order.total_amount}</p>
-                        </div>
-                    </div>
-                    <hr>
-                    <h6>Items:</h6>
-                    ${itemsHtml}
-                `;
-                document.getElementById('orderDetailsContent').innerHTML = html;
-                new bootstrap.Modal(document.getElementById('orderDetailsModal')).show();
-            }
-        });
+    api('/api/customer-orders').then(orders => {
+        const order = orders.find(o => o.id === orderId);
+        if (!order) return;
+        const pending = order.status === 'Pendiente';
+        document.getElementById('confirmOrderBtn').style.display = pending ? '' : 'none';
+        document.getElementById('cancelOrderBtn').style.display = pending ? '' : 'none';
+        document.getElementById('orderModalTitle').textContent = `{{ _("Pedido") }} #${order.id}`;
+        const rows = order.items.map(i => `<tr><td>${esc(i.name)}${i.color ? ` <span class="badge bg-light" style="margin-left:4px"><i class="fas fa-palette" style="margin-right:4px"></i>${esc(i.color)}</span>` : ''}</td><td class="text-end">${i.quantity}</td><td class="text-end">${fmtMoney(i.unit_price)}</td><td class="text-end"><strong>${fmtMoney(i.quantity * i.unit_price)}</strong></td></tr>`).join('');
+        const d = new Date(order.created_at + 'Z');
+        document.getElementById('orderDetailsContent').innerHTML = `
+            <div class="detail-grid">
+                <div><span>{{ _("Cliente") }}</span><strong>${esc(order.customer_name)}</strong></div>
+                <div><span>{{ _("Teléfono") }}</span><strong>${esc(order.customer_phone)}</strong></div>
+                <div><span>{{ _("Email") }}</span><strong>${esc(order.customer_email || '—')}</strong></div>
+                <div><span>{{ _("Fecha") }}</span><strong>${d.toLocaleString('es-AR', { dateStyle: 'medium', timeStyle: 'short' })}</strong></div>
+                <div><span>{{ _("Estado") }}</span><strong>${esc(order.status)} · ${esc(order.tracking_status || '')}</strong></div>
+                <div><span>{{ _("Código") }}</span><strong>${esc(order.tracking_code || '—')}</strong></div>
+            </div>
+            ${order.notes ? `<div class="alert alert-info"><i class="far fa-comment me-1"></i> <strong>{{ _("Comentarios del cliente") }}:</strong> ${esc(order.notes)}</div>` : ''}
+            <div class="table-responsive" style="border:1px solid var(--line);border-radius:12px">
+                <table class="table mb-0"><thead><tr><th>{{ _("Producto") }}</th><th class="text-end">{{ _("Cant.") }}</th><th class="text-end">{{ _("Unitario") }}</th><th class="text-end">{{ _("Subtotal") }}</th></tr></thead>
+                <tbody>${rows}<tr><td colspan="3" class="text-end"><strong>{{ _("Total") }}</strong></td><td class="text-end"><strong style="font-size:16px">${fmtMoney(order.total_amount)}</strong></td></tr></tbody></table>
+            </div>`;
+        new bootstrap.Modal(document.getElementById('orderDetailsModal')).show();
+    }).catch(err => adminToast(err.message, 'error'));
 }
 
-function confirmOrderFromModal() {
-    if (currentOrderId) {
-        confirmOrder(currentOrderId);
-        bootstrap.Modal.getInstance(document.getElementById('orderDetailsModal')).hide();
-    }
-}
-
-function cancelOrderFromModal() {
-    if (currentOrderId) {
-        cancelOrder(currentOrderId);
-        bootstrap.Modal.getInstance(document.getElementById('orderDetailsModal')).hide();
-    }
-}
+function confirmOrderFromModal() { if (currentOrderId) confirmOrder(currentOrderId); }
+function cancelOrderFromModal() { if (currentOrderId) cancelOrder(currentOrderId); }
 
 function confirmOrder(orderId) {
-    if (confirm('¿Confirmar esta orden?')) {
-        fetch(`/api/customer-orders/${orderId}/confirm`, { method: 'POST' })
-            .then(r => r.json())
-            .then(data => {
-                if (data.success) {
-                    alert('Orden confirmada exitosamente');
-                    location.reload();
-                } else {
-                    alert('Error: ' + data.error);
-                }
-            });
-    }
+    if (!confirm('{{ _("¿Confirmar este pedido? Se crea la venta y se descuenta el stock de material.") }}')) return;
+    api(`/api/customer-orders/${orderId}/confirm`, { method: 'POST' })
+        .then(() => { adminToast('{{ _("Pedido confirmado y pasado a ventas") }}'); setTimeout(() => location.reload(), 700); })
+        .catch(err => adminToast(err.message, 'error'));
 }
-
 function cancelOrder(orderId) {
-    if (confirm('¿Cancelar esta orden?')) {
-        fetch(`/api/customer-orders/${orderId}/cancel`, { method: 'POST' })
-            .then(r => r.json())
-            .then(data => {
-                if (data.success) {
-                    alert('Orden cancelada exitosamente');
-                    location.reload();
-                } else {
-                    alert('Error: ' + data.error);
-                }
-            });
-    }
+    if (!confirm('{{ _("¿Cancelar este pedido?") }}')) return;
+    api(`/api/customer-orders/${orderId}/cancel`, { method: 'POST' })
+        .then(() => { adminToast('{{ _("Pedido cancelado") }}'); setTimeout(() => location.reload(), 700); })
+        .catch(err => adminToast(err.message, 'error'));
 }
-
 function deleteOrder(orderId) {
-    if (confirm('¿Eliminar esta orden? Esta acción no se puede deshacer.')) {
-        fetch(`/api/customer-orders/${orderId}`, { method: 'DELETE' })
-            .then(r => r.json())
-            .then(data => {
-                if (data.success) {
-                    alert('Orden eliminada exitosamente');
-                    location.reload();
-                } else {
-                    alert('Error: ' + data.error);
-                }
-            });
-    }
+    if (!confirm('{{ _("¿Eliminar este pedido? Esta acción no se puede deshacer.") }}')) return;
+    api(`/api/customer-orders/${orderId}`, { method: 'DELETE' })
+        .then(() => { adminToast('{{ _("Pedido eliminado") }}'); setTimeout(() => location.reload(), 600); })
+        .catch(err => adminToast(err.message, 'error'));
 }
 </script>
 {% endblock %}

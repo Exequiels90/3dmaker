@@ -3,20 +3,28 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <script src="{{ url_for('static', filename='js/csrf.js') }}"></script>
 <title>{{ _('Carga rápida de productos') }}</title>
+<link rel="manifest" href="{{ url_for('main.web_manifest') }}?app=panel">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='img/apple-touch-icon.png') }}">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
 <style>
     :root {
-        --ink: #17181c;
-        --accent: #ff5a1f;
-        --accent-dark: #e14e15;
-        --accent-soft: #fff1ea;
-        --paper: #f7f6f3;
-        --border: #e9e7e2;
-        --success: #1c9d6c;
+        --ink: #0b0d18;
+        --accent: #4d5ef0;
+        --accent-dark: #3542c9;
+        --accent-soft: #eef0ff;
+        --paper: #f5f5f8;
+        --border: #e2e4ec;
+        --success: #13a26b;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body { margin: 0; padding: 0; }
@@ -27,7 +35,7 @@
         min-height: 100vh;
         padding-bottom: 60px;
     }
-    h1, h2, .brand-font { font-family: 'Poppins', sans-serif; }
+    h1, h2, .brand-font { font-family: 'Bricolage Grotesque', 'Inter', sans-serif; }
 
     .topbar {
         background: var(--ink);
@@ -250,7 +258,7 @@
 <body>
     <div class="topbar">
         <div class="brand">
-            <span class="brand-mark"><i class="fas fa-cube"></i></span>
+            <img src="{{ config.company_logo_url if config and config.company_logo_url else url_for('static', filename='img/logo_icon.png') }}" alt="" style="width:34px;height:34px;object-fit:contain">
             {{ _('Carga rápida') }}
         </div>
         <a href="{{ url_for('main.inventory') }}" class="back"><i class="fas fa-arrow-left"></i> {{ _('Panel') }}</a>
@@ -314,6 +322,11 @@
                     <div class="hint">{{ _('Va a aparecer con un botón de "Ver video" en la tarjeta del producto.') }}</div>
                 </div>
 
+                <div class="field">
+                    <label>{{ _('Colores disponibles (opcional)') }}</label>
+                    <div id="qColors"></div>
+                </div>
+
                 <div class="switch-row">
                     <span>{{ _('Descuento por cantidad') }}</span>
                     <label class="switch">
@@ -348,7 +361,9 @@
         </div>
     </div>
 
+    <script src="{{ url_for('static', filename='js/color-picker.js') }}"></script>
     <script>
+        const colorPicker = ColorPicker(document.getElementById('qColors'));
         const form = document.getElementById('quickAddForm');
         const errorBanner = document.getElementById('errorBanner');
         const submitBtn = document.getElementById('submitBtn');
@@ -457,7 +472,8 @@
                 image_url: images.length > 0 ? images[0] : null,
                 video_url: videoUrl || null,
                 enable_quantity_discounts: document.getElementById('qDiscounts').checked,
-                visible: document.getElementById('qVisible').checked
+                visible: document.getElementById('qVisible').checked,
+                colors: colorPicker.get()
             };
 
             submitBtn.disabled = true;
@@ -490,6 +506,7 @@
             form.reset();
             document.getElementById('qDiscounts').checked = true;
             document.getElementById('qVisible').checked = true;
+            colorPicker.set([]);
             quickPhotos = [];
             qPhotoThumbs.innerHTML = '';
             document.getElementById('successScreen').classList.remove('show');

@@ -1,641 +1,3109 @@
 # English translations
 msgid ""
 msgstr ""
-"Content-Type: text/plain; charset=UTF-8\n"
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-11-30 00:54-0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
-
-msgid "Taller de Impresión 3D"
-msgstr "3D Printing Workshop"
-
-msgid "Dashboard"
-msgstr "Dashboard"
-
-msgid "Sales"
-msgstr "Sales"
-
-msgid "Inventory"
-msgstr "Inventory"
-
-msgid "Configuration"
-msgstr "Configuration"
-
-msgid "User Management"
-msgstr "User Management"
-
-msgid "Customer Orders"
-msgstr "Customer Orders"
-
-msgid "Expenses"
-msgstr "Expenses"
-
-msgid "Login"
-msgstr "Login"
-
-msgid "Logout"
-msgstr "Logout"
-
-msgid "Username"
-msgstr "Username"
-
-msgid "Password"
-msgstr "Password"
-
-msgid "Please login to access"
-msgstr "Please login to access"
-
-msgid "Language"
-msgstr "Language"
-
-msgid "Spanish"
-msgstr "Spanish"
-
-msgid "English"
-msgstr "English"
-
-msgid "Ventas y Órdenes"
-msgstr "Sales and Orders"
-
-msgid "Inventario"
-msgstr "Inventory"
-
-msgid "Configuración"
-msgstr "Configuration"
-
-msgid "Sistema 3D"
-msgstr "3D System"
-
-msgid "Sistema de Gestión de Taller 3D"
-msgstr "3D Workshop Management System"
-
-msgid "Inicio"
-msgstr "Home"
-
-msgid "Cerrar Sesión"
-msgstr "Logout"
-
-msgid "Todos los derechos reservados"
-msgstr "All rights reserved"
-
-msgid "Login - Sistema de Gestión 3D"
-msgstr "Login - 3D Management System"
-
-msgid "Sistema de Gestión 3D"
-msgstr "3D Management System"
-
-msgid "Inicia sesión para continuar"
-msgstr "Sign in to continue"
-
-msgid "Usuario"
-msgstr "Username"
-
-msgid "Contraseña"
-msgstr "Password"
-
-msgid "Iniciar Sesión"
-msgstr "Login"
-
-msgid "Panel Principal - Taller de Impresión 3D"
-msgstr "Dashboard - 3D Printing Workshop"
-
-msgid "Panel Principal"
-msgstr "Dashboard"
-
-msgid "Ingresos Mensuales"
-msgstr "Monthly Revenue"
-
-msgid "Egresos del Mes"
-msgstr "Monthly Expenses"
-
-msgid "Ganancia Real (Ingresos - Gastos)"
-msgstr "Net Profit (Revenue - Expenses)"
-
-msgid "More info"
-msgstr "More info"
-
-msgid "Total Filamento en Stock"
-msgstr "Total Filament in Stock"
-
-msgid "Alertas Activas"
-msgstr "Active Alerts"
-
-msgid "stock bajo"
-msgstr "low stock"
-
-msgid "mantenimiento necesario"
-msgstr "maintenance needed"
-
-msgid "Configuración - Gestión de Taller 3D"
-msgstr "Configuration - 3D Workshop Management"
-
-msgid "Configuración del Sistema"
-msgstr "System Configuration"
-
-msgid "Configuración Global del Sistema"
-msgstr "Global System Configuration"
-
-msgid "Costo de Electricidad ($ por kWh)"
-msgstr "Electricity Cost ($ per kWh)"
-
-msgid "Ingrese su tarifa eléctrica local"
-msgstr "Enter your local electricity rate"
-
-msgid "Costo de Hora de Trabajo ($ por hora)"
-msgstr "Labor Hour Cost ($ per hour)"
-
-msgid "Margen de Ganancia Base (%)"
-msgstr "Base Profit Margin (%)"
-
-msgid "Multiplicador de Riesgo de Falla"
-msgstr "Failure Risk Multiplier"
-
-msgid "Descuentos por Cantidad (Mayorista)"
-msgstr "Quantity Discounts (Wholesale)"
-
-msgid "Descuento para +5 unidades (%)"
-msgstr "Discount for +5 units (%)"
-
-msgid "Descuento para +10 unidades (%)"
-msgstr "Discount for +10 units (%)"
-
-msgid "Descuento para +25 unidades (%)"
-msgstr "Discount for +25 units (%)"
-
-msgid "Métodos de Pago"
-msgstr "Payment Methods"
-
-msgid "Métodos de Pago Disponibles"
-msgstr "Available Payment Methods"
-
-msgid "Agregar Método de Pago"
-msgstr "Add Payment Method"
-
-msgid "Agregue los métodos de pago disponibles en su país/region"
-msgstr "Add the payment methods available in your country/region"
-
-msgid "Guardar Configuración"
-msgstr "Save Configuration"
-
-msgid "Usuario"
-msgstr "Username"
-
-msgid "Gestión de Usuarios"
-msgstr "User Management"
-
-msgid "Lista de Usuarios"
-msgstr "User List"
-
-msgid "Nuevo Usuario"
-msgstr "New User"
-
-msgid "ID"
-msgstr "ID"
-
-msgid "Rol"
-msgstr "Role"
-
-msgid "Primer Login"
-msgstr "First Login"
-
-msgid "Creado"
-msgstr "Created"
-
-msgid "Acciones"
-msgstr "Actions"
-
-msgid "Ventas - Gestión de Taller 3D"
-msgstr "Sales - 3D Workshop Management"
-
-msgid "Gestión de Ventas y Órdenes"
-msgstr "Sales and Orders Management"
-
-msgid "Crear Nueva Orden"
-msgstr "Create New Order"
-
-msgid "Seleccionar Cliente o Crear Nuevo"
-msgstr "Select Customer or Create New"
-
-msgid "-- Nuevo Cliente --"
-msgstr "-- New Customer --"
-
-msgid "Nombre del Cliente"
-msgstr "Customer Name"
-
-msgid "Opcional - se autocompleta si selecciona"
-msgstr "Optional - auto-completes if selected"
-
-msgid "Canal de Venta"
-msgstr "Sales Channel"
-
-msgid "Local"
-msgstr "Local"
-
-msgid "Instagram"
-msgstr "Instagram"
-
-msgid "Web"
-msgstr "Web"
-
-msgid "WhatsApp"
-msgstr "WhatsApp"
-
-msgid "Método de Pago"
-msgstr "Payment Method"
-
-msgid "Cash"
-msgstr "Cash"
-
-msgid "Transfer"
-msgstr "Transfer"
-
-msgid "Mercado Pago"
-msgstr "Mercado Pago"
-
-msgid "Tarjeta"
-msgstr "Credit Card"
-
-msgid "Comisión de Plataforma (%)"
-msgstr "Platform Fee (%)"
-
-msgid "Monto Total Facturado"
-msgstr "Total Amount Billed"
-
-msgid "Ítems de la Orden"
-msgstr "Order Items"
-
-msgid "Producto"
-msgstr "Product"
-
-msgid "Cantidad"
-msgstr "Quantity"
-
-msgid "Costo de Producción"
-msgstr "Production Cost"
-
-msgid "Precio Sugerido"
-msgstr "Suggested Price"
-
-msgid "Precio Final (Unitario)"
-msgstr "Final Price (Unit)"
-
-msgid "Total Línea"
-msgstr "Line Total"
-
-msgid "Agregar Ítem"
-msgstr "Add Item"
-
-msgid "-- Seleccionar --"
-msgstr "-- Select --"
-
-msgid "Órdenes de Clientes - Sistema 3D"
-msgstr "Customer Orders - 3D System"
-
-msgid "Órdenes de Clientes"
-msgstr "Customer Orders"
-
-msgid "Cliente"
-msgstr "Customer"
-
-msgid "Email"
-msgstr "Email"
-
-msgid "Teléfono"
-msgstr "Phone"
-
-msgid "Total"
-msgstr "Total"
-
-msgid "Estado"
-msgstr "Status"
-
-msgid "Fecha"
-msgstr "Date"
-
-msgid "Inventario - Gestión de Taller 3D"
-msgstr "Inventory - 3D Workshop Management"
-
-msgid "Gestión de Inventario y Catálogo"
-msgstr "Inventory and Catalog Management"
-
-msgid "Catálogo de Productos"
-msgstr "Product Catalog"
-
-msgid "Agregar Nuevo Producto"
-msgstr "Add New Product"
-
-msgid "Exportar Catálogo"
-msgstr "Export Catalog"
-
-msgid "Nombre del Producto *"
-msgstr "Product Name *"
-
-msgid "Categoría"
-msgstr "Category"
-
-msgid "General"
-msgstr "General"
-
-msgid "Figuras"
-msgstr "Figures"
-
-msgid "Utilitarios"
-msgstr "Utilities"
-
-msgid "Decoración"
-msgstr "Decoration"
-
-msgid "Juguetes"
-msgstr "Toys"
-
-msgid "Herramientas"
-msgstr "Tools"
-
-msgid "Accesorios"
-msgstr "Accessories"
-
-msgid "Otros"
-msgstr "Others"
-
-msgid "Descripción (para catálogo)"
-msgstr "Description (for catalog)"
-
-msgid "Precio Minorista ($)"
-msgstr "Retail Price ($)"
-
-msgid "Descripción breve del producto"
-msgstr "Brief product description"
-
-msgid "0 = precio sugerido"
-msgstr "0 = suggested price"
-
-msgid "Peso Laminado (gramos) *"
-msgstr "Laminated Weight (grams) *"
-
-msgid "Tiempo de Impresión (horas) *"
-msgstr "Print Time (hours) *"
-
-msgid "Tiempo de Post-Procesado (horas)"
-msgstr "Post-Processing Time (hours)"
-
-msgid "Material (Opcional - ver abajo para multi-material)"
-msgstr "Material (Optional - see below for multi-material)"
-
-msgid "Impresora"
-msgstr "Printer"
-
-msgid "Costos Adicionales ($)"
-msgstr "Additional Costs ($)"
-
-msgid "URL de Imagen"
-msgstr "Image URL"
-
-msgid "Agregar"
-msgstr "Add"
-
-msgid "Habilitar Descuentos por Cantidad"
-msgstr "Enable Quantity Discounts"
-
-msgid "Sí"
-msgstr "Yes"
-
-msgid "No"
-msgstr "No"
-
-msgid "Umbral Descuento 10%"
-msgstr "Discount Threshold 10%"
-
-msgid "Umbral Descuento 15%"
-msgstr "Discount Threshold 15%"
-
-msgid "Umbral Descuento 20%"
-msgstr "Discount Threshold 20%"
-
-msgid "Imágenes del Producto"
-msgstr "Product Images"
-
-msgid "Gastos - Sistema 3D"
-msgstr "Expenses - 3D System"
-
-msgid "Gastos"
-msgstr "Expenses"
-
-msgid "Agregar Gasto"
-msgstr "Add Expense"
-
-msgid "Categoría"
-msgstr "Category"
-
-msgid "Descripción"
-msgstr "Description"
-
-msgid "Monto"
-msgstr "Amount"
-
-msgid "Material"
-msgstr "Material"
-
-msgid "Notas"
-msgstr "Notes"
-
-msgid "Peso"
-msgstr "Weight"
-
-msgid "Tiempo impresión"
-msgstr "Print Time"
-
-msgid "Tiempo post-proceso"
-msgstr "Post-Processing Time"
-
-msgid "Luz"
-msgstr "Light"
-
-msgid "Amortización"
-msgstr "Amortization"
-
-msgid "Mano de obra"
-msgstr "Labor"
-
-msgid "Insumos"
-msgstr "Supplies"
-
-msgid "Adicionales"
-msgstr "Additional"
-
-msgid "Total"
-msgstr "Total"
-
-msgid "Precio sugerido"
-msgstr "Suggested Price"
-
-msgid "Catálogo de Productos 3D"
-msgstr "3D Product Catalog"
-
-msgid "Impresiones de alta calidad a medida"
-msgstr "Custom High-Quality Prints"
-
-msgid "Buscar productos..."
-msgstr "Search products..."
-
-msgid "Todas las categorías"
-msgstr "All Categories"
-
-msgid "Ordenar por: Relevancia"
-msgstr "Sort by: Relevance"
-
-msgid "Precio: Menor a Mayor"
-msgstr "Price: Low to High"
-
-msgid "Precio: Mayor a Menor"
-msgstr "Price: High to Low"
-
-msgid "Nombre: A-Z"
-msgstr "Name: A-Z"
-
-msgid "Nombre: Z-A"
-msgstr "Name: Z-A"
-
-msgid "Sin imagen"
-msgstr "No Image"
-
-msgid "1 unidad"
-msgstr "1 unit"
-
-msgid "Precios por cantidad:"
-msgstr "Quantity Prices:"
-
-msgid "Cantidad"
-msgstr "Quantity"
-
-msgid "Agregar"
-msgstr "Add"
-
-msgid "Tu Carrito"
-msgstr "Your Cart"
-
-msgid "Total"
-msgstr "Total"
-
-msgid "Seguir comprando"
-msgstr "Continue Shopping"
-
-msgid "Confirmar Orden"
-msgstr "Confirm Order"
-
-msgid "Tus Datos"
-msgstr "Your Details"
-
-msgid "Nombre *"
-msgstr "Name *"
-
-msgid "Teléfono *"
-msgstr "Phone *"
-
-msgid "Email (opcional)"
-msgstr "Email (optional)"
-
-msgid "Tu orden expirará en 48 horas si no es confirmada"
-msgstr "Your order will expire in 48 hours if not confirmed"
-
+"Language-Team: en <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: app.py:227
+msgid "No encontramos esta página"
+msgstr "We couldn't find this page"
+
+#: app.py:228
+msgid "Puede que el link esté mal escrito o que el producto ya no esté disponible."
+msgstr "The link may be mistyped or the product may no longer be available."
+
+#: app.py:237
+msgid "Algo salió mal de nuestro lado"
+msgstr "Something went wrong on our side"
+
+#: app.py:238
+msgid "Ya quedó registrado. Probá de nuevo en un rato o escribinos si sigue pasando."
+msgstr "It's been logged. Try again in a while or write to us if it keeps happening."
+
+#: templates/categories.html:3 templates/categories.html:4
+#: templates/config.html:118 templates/layout.html:47
+#: templates/public_catalog.html:871
+msgid "Categorías"
+msgstr "Categories"
+
+#: templates/categories.html:28
+msgid "Tus categorías"
+msgstr "Your categories"
+
+#: templates/categories.html:29
+msgid "Se muestran en este orden en el catálogo"
+msgstr "Shown in this order in the catalog"
+
+#: templates/categories.html:37
+msgid "Sin descripción"
+msgstr "No description"
+
+#: templates/categories.html:40 templates/categories.html:65
+#: templates/config.html:208 templates/inventory.html:41
+#: templates/quote_request.html:111
+msgid "Nombre"
+msgstr "Name"
+
+#: templates/categories.html:41
+msgid "Descripción (opcional)"
+msgstr "Description (optional)"
+
+#: templates/categories.html:43 templates/inventory.html:452
+#: templates/public_catalog.html:1082 templates/public_catalog.html:1209
+msgid "productos"
+msgstr "products"
+
+#: templates/categories.html:43 templates/public_catalog.html:1209
+msgid "producto"
+msgstr "product"
+
+#: templates/categories.html:45 templates/inventory.html:481
+#: templates/inventory.html:542 templates/materials.html:67
+#: templates/user_management.html:39
+msgid "Editar"
+msgstr "Edit"
+
+#: templates/categories.html:46 templates/customer_orders.html:106
+#: templates/expenses.html:55 templates/inventory.html:482
+#: templates/materials.html:68 templates/quote_requests.html:75
+#: templates/user_management.html:41
+msgid "Eliminar"
+msgstr "Delete"
+
+#: templates/categories.html:49 templates/customer_orders.html:104
+#: templates/expenses.html:108 templates/inventory.html:97
+#: templates/materials.html:118 templates/user_management.html:83
 msgid "Cancelar"
 msgstr "Cancel"
 
-msgid "Enviar Orden"
-msgstr "Submit Order"
+#: templates/categories.html:50 templates/materials.html:118
+#: templates/materials.html:135 templates/user_management.html:84
+msgid "Guardar"
+msgstr "Save"
 
-msgid "Configuración de la Empresa"
-msgstr "Company Configuration"
+#: templates/categories.html:54
+msgid "Todavía no hay categorías"
+msgstr "No categories yet"
 
-msgid "Nombre de la Empresa"
-msgstr "Company Name"
+#: templates/categories.html:54
+msgid "Creá la primera con el formulario."
+msgstr "Create the first one with the form."
 
-msgid "Este nombre aparecerá en el sistema y catálogo público"
-msgstr "This name will appear in the system and public catalog"
+#: templates/categories.html:61
+msgid "Nueva categoría"
+msgstr "New category"
 
-msgid "URL del Logo de la Empresa"
-msgstr "Company Logo URL"
+#: templates/categories.html:66
+msgid "Ej: Llaveros"
+msgstr "E.g. Keychains"
 
-msgid "URL de la imagen del logo (PNG, JPG, SVG)"
-msgstr "URL of the logo image (PNG, JPG, SVG)"
+#: templates/categories.html:69 templates/config.html:232
+#: templates/expenses.html:98 templates/quick_add.html:299
+msgid "Descripción"
+msgstr "Description"
 
-msgid "Reportes"
-msgstr "Reports"
+#: templates/categories.html:69 templates/expenses.html:101
+#: templates/expenses.html:103 templates/inventory.html:44
+#: templates/inventory.html:63 templates/inventory.html:76
+#: templates/inventory.html:77 templates/materials.html:113
+#: templates/public_catalog.html:1155 templates/public_catalog.html:1160
+#: templates/quote_request.html:120 templates/quote_request.html:137
+#: templates/quote_request.html:147
+msgid "opcional"
+msgstr "optional"
 
-msgid "Reportes de Ventas y Producción"
-msgstr "Sales and Production Reports"
+#: templates/categories.html:72
+msgid "Crear categoría"
+msgstr "Create category"
 
-msgid "Tipo de Reporte"
-msgstr "Report Type"
+#: templates/categories.html:78
+msgid "Productos con categorías sueltas"
+msgstr "Products with loose categories"
 
-msgid "Diario"
-msgstr "Daily"
+#: templates/categories.html:79
+msgid "Estos nombres se usan en productos pero no existen como categoría. Creala con el mismo nombre para ordenarla:"
+msgstr "These names are used in products but don't exist as categories. Create one with the same name to organize them:"
 
-msgid "Semanal"
-msgstr "Weekly"
+#: templates/categories.html:93 templates/customer_orders.html:151
+#: templates/materials.html:166 templates/user_management.html:96
+msgid "Algo salió mal"
+msgstr "Something went wrong"
 
-msgid "Mensual"
-msgstr "Monthly"
+#: templates/categories.html:100
+msgid "Categoría creada"
+msgstr "Category created"
 
-msgid "Período"
-msgstr "Period"
+#: templates/categories.html:110
+msgid "Guardado"
+msgstr "Saved"
 
-msgid "Actual"
-msgstr "Current"
+#: templates/categories.html:110
+msgid "productos actualizados"
+msgstr "products updated"
 
-msgid "Anterior"
-msgstr "Previous"
+#: templates/categories.html:118
+msgid "Esta categoría tiene"
+msgstr "This category has"
 
-msgid "2 anteriores"
-msgstr "2 previous"
+#: templates/categories.html:118
+msgid "productos. ¿A qué categoría los paso?"
+msgstr "products. Which category should I move them to?"
 
-msgid "3 anteriores"
-msgstr "3 previous"
+#: templates/categories.html:121
+msgid "¿Eliminar la categoría"
+msgstr "Delete the category"
 
-msgid "6 anteriores"
-msgstr "6 previous"
+#: templates/categories.html:123
+msgid "Eliminada"
+msgstr "Deleted"
 
-msgid "12 anteriores"
-msgstr "12 previous"
+#: templates/categories.html:123
+msgid "productos pasaron a"
+msgstr "products moved to"
 
-msgid "Fecha Específica"
-msgstr "Specific Date"
+#: templates/categories.html:123
+msgid "Categoría eliminada"
+msgstr "Category deleted"
 
-msgid "Exportar"
-msgstr "Export"
+#: templates/config.html:3 templates/config.html:4 templates/layout.html:53
+msgid "Configuración"
+msgstr "Configuration"
 
-msgid "Ingresos Totales"
-msgstr "Total Revenue"
+#: templates/config.html:35 templates/config.html:48
+msgid "Costos y precios"
+msgstr "Costs & pricing"
 
-msgid "Órdenes"
-msgstr "Orders"
+#: templates/config.html:36
+msgid "Descuentos"
+msgstr "Discounts"
 
-msgid "Productos Vendidos"
-msgstr "Products Sold"
+#: templates/config.html:37 templates/config.html:84
+msgid "Tu negocio"
+msgstr "Your business"
 
-msgid "Ganancia Estimada"
-msgstr "Estimated Profit"
+#: templates/config.html:38 templates/config.html:114
+msgid "Métodos de pago"
+msgstr "Payment methods"
 
-msgid "Ingresos por Día"
-msgstr "Revenue by Day"
+#: templates/config.html:39 templates/config.html:123
+msgid "Avisos"
+msgstr "Notifications"
 
-msgid "Productos Más Vendidos"
-msgstr "Top Selling Products"
+#: templates/config.html:40
+msgid "Backup"
+msgstr "Backup"
 
-msgid "Detalle de Órdenes"
-msgstr "Order Details"
+#: templates/config.html:41 templates/config.html:193
+msgid "Impresoras"
+msgstr "Printers"
 
-msgid "Cliente"
-msgstr "Customer"
+#: templates/config.html:42
+msgid "Mantenimiento"
+msgstr "Maintenance"
 
-msgid "Cantidad"
-msgstr "Quantity"
+#: templates/config.html:48
+msgid "Se usan para calcular el costo de cada pieza y el precio sugerido."
+msgstr "Used to calculate each piece's cost and the suggested price."
 
+#: templates/config.html:52
+msgid "Electricidad ($ por kWh)"
+msgstr "Electricity ($ per kWh)"
+
+#: templates/config.html:54
+msgid "Mirá tu factura de luz: el precio del kWh."
+msgstr "Check your electricity bill: the price per kWh."
+
+#: templates/config.html:57
+msgid "Hora de trabajo"
+msgstr "Labor hour"
+
+#: templates/config.html:59
+msgid "Cuánto vale tu tiempo de post-procesado."
+msgstr "How much your post-processing time is worth."
+
+#: templates/config.html:62
+msgid "Margen de ganancia base"
+msgstr "Base profit margin"
+
+#: templates/config.html:64
+msgid "Sobre el costo. Ej: 150% = el precio sugerido es 2,5 veces el costo."
+msgstr "Over cost. E.g. 150% = the suggested price is 2.5 times the cost."
+
+#: templates/config.html:67
+msgid "Recargo por fallas"
+msgstr "Failure surcharge"
+
+#: templates/config.html:69
+#, python-format
+msgid "Ej: 1,05 = 5% extra para cubrir impresiones fallidas."
+msgstr "E.g. 1.05 = 5% extra to cover failed prints."
+
+#: templates/config.html:76
+msgid "Descuentos por cantidad"
+msgstr "Quantity discounts"
+
+#: templates/config.html:76
+msgid "Se aplican solos en el catálogo y el carrito. Cada producto puede tener reglas propias."
+msgstr "They apply automatically in the catalog and cart. Each product can have its own rules."
+
+#: templates/config.html:79 templates/inventory.html:91
+msgid "Agregar regla"
+msgstr "Add rule"
+
+#: templates/config.html:84
+msgid "Lo que ven tus clientes en el catálogo."
+msgstr "What your customers see in the catalog."
+
+#: templates/config.html:88
+msgid "Nombre del negocio"
+msgstr "Business name"
+
+#: templates/config.html:92
+msgid "Logo (link a la imagen)"
+msgstr "Logo (image link)"
+
+#: templates/config.html:94
+msgid "Vacío = se usa el logo incluido en el sistema."
+msgstr "Empty = the logo included in the system is used."
+
+#: templates/config.html:103
+msgid "Formato wa.me con código de país, sin + ni espacios."
+msgstr "wa.me format with country code, no + or spaces."
+
+#: templates/config.html:108
+msgid "Ver cómo queda el catálogo"
+msgstr "See how the catalog looks"
+
+#: templates/config.html:114
+msgid "Se muestran en las preguntas frecuentes del catálogo y al registrar ventas."
+msgstr "Shown in the catalog FAQ and when recording sales."
+
+#: templates/config.html:117
+msgid "Agregar método"
+msgstr "Add method"
+
+#: templates/config.html:118
+msgid "Las categorías de productos se administran en"
+msgstr "Product categories are managed in"
+
+#: templates/config.html:123
+msgid "Enterate al instante de cada pedido y mantené informados a tus clientes."
+msgstr "Hear about every order instantly and keep your customers informed."
+
+#: templates/config.html:125
+msgid "Telegram: aviso de pedidos nuevos para vos"
+msgstr "Telegram: new order alerts for you"
+
+#: templates/config.html:127
+msgid "Avisarme por Telegram"
+msgstr "Notify me on Telegram"
+
+#: templates/config.html:127
+msgid "Un mensaje cada vez que llega un pedido o una cotización."
+msgstr "A message every time an order or quote comes in."
+
+#: templates/config.html:132
+msgid "Token del bot"
+msgstr "Bot token"
+
+#: templates/config.html:134
+msgid "Lo da"
+msgstr "Get it from"
+
+#: templates/config.html:134
+msgid "en Telegram (comando /newbot)."
+msgstr "on Telegram (command /newbot)."
+
+#: templates/config.html:137
+msgid "Chat ID"
+msgstr "Chat ID"
+
+#: templates/config.html:139
+msgid "Pedíselo a"
+msgstr "Ask"
+
+#: templates/config.html:142
+msgid "Enviar mensaje de prueba"
+msgstr "Send test message"
+
+#: templates/config.html:146
+msgid "Email: aviso al cliente cuando avanza su pedido"
+msgstr "Email: notify the customer when their order moves forward"
+
+#: templates/config.html:148
+msgid "Avisar al cliente por email"
+msgstr "Email the customer"
+
+#: templates/config.html:148
+msgid "Cuando cambiás el estado de seguimiento (ej: \"Imprimiendo\", \"Listo para retirar\"), le llega un email con el link. Solo a clientes que dejaron su email. Usa la cuenta de Gmail de la sección Backup."
+msgstr "When you change the tracking status (e.g. \"Printing\", \"Ready for pickup\"), they get an email with the link. Only for customers who left an email. Uses the Gmail account from the Backup section."
+
+#: templates/config.html:152
+msgid "Para que funcione, cargá la cuenta de Gmail y su contraseña de aplicación en la sección"
+msgstr "For it to work, add the Gmail account and its app password in the section"
+
+#: templates/config.html:158
+msgid "Backup por email"
+msgstr "Email backup"
+
+#: templates/config.html:158
+msgid "Te llega una copia de la base de datos, para no perder nada si algo falla."
+msgstr "You get a copy of the database, so you don't lose anything if something fails."
+
+#: templates/config.html:161
+msgid "Backup automático"
+msgstr "Automatic backup"
+
+#: templates/config.html:161
+msgid "Se envía cuando corre la tarea programada de PythonAnywhere (ver abajo)."
+msgstr "Sent when PythonAnywhere's scheduled task runs (see below)."
+
+#: templates/config.html:166
+msgid "Enviar el backup a"
+msgstr "Send the backup to"
+
+#: templates/config.html:170
+msgid "Gmail remitente"
+msgstr "Sender Gmail"
+
+#: templates/config.html:174
+msgid "Contraseña de aplicación"
+msgstr "App password"
+
+#: templates/config.html:178
+msgid "No es tu contraseña normal: se genera en"
+msgstr "It's not your regular password: you generate it at"
+
+#: templates/config.html:178
+msgid "(necesitás la verificación en 2 pasos). Si ya está guardada, dejá el campo vacío."
+msgstr "(you need 2-step verification turned on). If it's already saved, leave the field empty."
+
+#: templates/config.html:179
+msgid "Enviar backup de prueba"
+msgstr "Send test backup"
+
+#: templates/config.html:180
+msgid "Último backup enviado"
+msgstr "Last backup sent"
+
+#: templates/config.html:181
+msgid "Para que se envíe solo, programá una vez en la pestaña \"Tasks\" de PythonAnywhere:"
+msgstr "To send it automatically, schedule this once in PythonAnywhere's \"Tasks\" tab:"
+
+#: templates/config.html:181
+msgid "(una vez por semana). Además, el sistema guarda una copia local diaria en"
+msgstr "(once a week). The system also keeps a daily local copy in"
+
+#: templates/config.html:186
+msgid "Tenés cambios sin guardar"
+msgstr "You have unsaved changes"
+
+#: templates/config.html:187
+msgid "Guardar cambios"
+msgstr "Save changes"
+
+#: templates/config.html:193
+msgid "Su consumo y amortización entran en el costo de cada pieza."
+msgstr "Their power draw and depreciation are included in each piece's cost."
+
+#: templates/config.html:194 templates/inventory.html:55
+msgid "Agregar"
+msgstr "Add"
+
+#: templates/config.html:199
+msgid "Nombre (ej: Bambu P1S)"
+msgstr "Name (e.g. Bambu P1S)"
+
+#: templates/config.html:201
+msgid "Precio de compra $"
+msgstr "Purchase price $"
+
+#: templates/config.html:202
+msgid "Vida útil (horas)"
+msgstr "Lifespan (hours)"
+
+#: templates/config.html:204
+msgid "Guardar impresora"
+msgstr "Save printer"
+
+#: templates/config.html:208
+msgid "Potencia"
+msgstr "Power"
+
+#: templates/config.html:208
+msgid "Horas"
+msgstr "Hours"
+
+#: templates/config.html:208 templates/customer_orders.html:53
+#: templates/customer_orders.html:178 templates/dashboard.html:254
+#: templates/inventory.html:110 templates/quote_requests.html:59
+#: templates/reports.html:60 templates/sales.html:187
 msgid "Estado"
 msgstr "Status"
 
-msgid "URL de Instagram"
-msgstr "Instagram URL"
+#: templates/config.html:208 templates/dashboard.html:436
+msgid "Amortización"
+msgstr "Amortization"
 
-msgid "URL de tu perfil de Instagram"
-msgstr "Your Instagram profile URL"
+#: templates/config.html:217
+msgid "Historial de mantenimiento"
+msgstr "Maintenance history"
 
+#: templates/config.html:217
+msgid "Registrá cambios de nozzle, correas, limpieza..."
+msgstr "Log nozzle changes, belts, cleaning..."
+
+#: templates/config.html:218 templates/materials.html:154
+msgid "Registrar"
+msgstr "Record"
+
+#: templates/config.html:223 templates/config.html:232
+#: templates/inventory.html:74
+msgid "Impresora"
+msgstr "Printer"
+
+#: templates/config.html:224 templates/config.html:232
+#: templates/inventory.html:112 templates/materials.html:81
+#: templates/sales.html:185
+msgid "Costo"
+msgstr "Cost"
+
+#: templates/config.html:225
+msgid "Ej: cambio de nozzle, tensión de correas"
+msgstr "E.g. nozzle change, belt tension"
+
+#: templates/config.html:227
+msgid "Guardar registro"
+msgstr "Save record"
+
+#: templates/config.html:232 templates/customer_orders.html:55
+#: templates/customer_orders.html:177 templates/dashboard.html:254
+#: templates/expenses.html:44 templates/expenses.html:97
+#: templates/materials.html:81 templates/reports.html:60
+#: templates/sales.html:182
+msgid "Fecha"
+msgstr "Date"
+
+#: templates/config.html:241
+msgid "Sin registros de mantenimiento todavía."
+msgstr "No maintenance records yet."
+
+#: templates/customer_orders.html:3 templates/customer_orders.html:4
+#: templates/layout.html:39
+msgid "Pedidos web"
+msgstr "Web orders"
+
+#: templates/customer_orders.html:33
+msgid "Pendientes"
+msgstr "Pending"
+
+#: templates/customer_orders.html:34
+msgid "Confirmados"
+msgstr "Confirmed"
+
+#: templates/customer_orders.html:35
+msgid "Monto pendiente"
+msgstr "Pending amount"
+
+#: templates/customer_orders.html:36
+msgid "Total de pedidos"
+msgstr "Total orders"
+
+#: templates/customer_orders.html:41
+msgid "Pedidos recibidos desde el catálogo"
+msgstr "Orders received from the catalog"
+
+#: templates/customer_orders.html:42 templates/public_catalog.html:820
+#: templates/quick_add.html:358
+msgid "Ver catálogo"
+msgstr "View catalog"
+
+#: templates/customer_orders.html:51 templates/customer_orders.html:174
+#: templates/dashboard.html:254 templates/reports.html:60
+#: templates/sales.html:181
+msgid "Cliente"
+msgstr "Customer"
+
+#: templates/customer_orders.html:52 templates/customer_orders.html:184
+#: templates/dashboard.html:254 templates/reports.html:60
+#: templates/track_order.html:160
+msgid "Total"
+msgstr "Total"
+
+#: templates/customer_orders.html:54 templates/public_catalog.html:1222
+#: templates/track_order.html:97
+msgid "Seguimiento"
+msgstr "Tracking"
+
+#: templates/customer_orders.html:56 templates/inventory.html:115
+msgid "Acciones"
+msgstr "Actions"
+
+#: templates/customer_orders.html:77 templates/dashboard.html:135
+#: templates/track_order.html:156
+msgid "ítems"
+msgstr "items"
+
+#: templates/customer_orders.html:77 templates/dashboard.html:135
+#: templates/track_order.html:156
+msgid "ítem"
+msgstr "item"
+
+#: templates/customer_orders.html:82
+msgid "vence en"
+msgstr "expires in"
+
+#: templates/customer_orders.html:95
+msgid "Ver como lo ve el cliente"
+msgstr "See it as the customer sees it"
+
+#: templates/customer_orders.html:101
+msgid "Ver detalle"
+msgstr "View details"
+
+#: templates/customer_orders.html:103 templates/customer_orders.html:130
+msgid "Confirmar y pasar a ventas"
+msgstr "Confirm and move to sales"
+
+#: templates/customer_orders.html:114
+msgid "Todavía no recibiste pedidos web"
+msgstr "You haven't received web orders yet"
+
+#: templates/customer_orders.html:114
+msgid "Compartí el link de tu catálogo y los pedidos van a aparecer acá."
+msgstr "Share your catalog link and orders will show up here."
+
+#: templates/customer_orders.html:123
+msgid "Detalle del pedido"
+msgstr "Order details"
+
+#: templates/customer_orders.html:128 templates/inventory.html:35
+#: templates/layout.html:95 templates/public_catalog.html:1090
+#: templates/public_catalog.html:1137 templates/public_catalog.html:1194
+msgid "Cerrar"
+msgstr "Close"
+
+#: templates/customer_orders.html:129
+msgid "Cancelar pedido"
+msgstr "Cancel order"
+
+#: templates/customer_orders.html:157 templates/customer_orders.html:169
+#: templates/public_catalog.html:1224 templates/track_order.html:8
+#: templates/track_order.html:123
+msgid "Pedido"
+msgstr "Order"
+
+#: templates/customer_orders.html:157
+msgid "le avisamos por email"
+msgstr "we emailed them"
+
+#: templates/customer_orders.html:175
+msgid "Teléfono"
+msgstr "Phone"
+
+#: templates/customer_orders.html:176 templates/public_catalog.html:1155
+#: templates/quote_request.html:120 templates/quote_requests.html:74
+msgid "Email"
+msgstr "Email"
+
+#: templates/customer_orders.html:179 templates/track_order.html:106
+#: templates/track_order.html:126
+msgid "Código"
+msgstr "Code"
+
+#: templates/customer_orders.html:181
+msgid "Comentarios del cliente"
+msgstr "Customer comments"
+
+#: templates/customer_orders.html:183 templates/inventory.html:109
+#: templates/layout.html:79 templates/sales.html:87
+msgid "Producto"
+msgstr "Product"
+
+#: templates/customer_orders.html:183
+msgid "Cant."
+msgstr "Qty."
+
+#: templates/customer_orders.html:183
+msgid "Unitario"
+msgstr "Unit price"
+
+#: templates/customer_orders.html:183 templates/public_catalog.html:1114
+#: templates/public_catalog.html:1214
+msgid "Subtotal"
+msgstr "Subtotal"
+
+#: templates/customer_orders.html:194
+msgid "¿Confirmar este pedido? Se crea la venta y se descuenta el stock de material."
+msgstr "Confirm this order? A sale is created and material stock is deducted."
+
+#: templates/customer_orders.html:196
+msgid "Pedido confirmado y pasado a ventas"
+msgstr "Order confirmed and moved to sales"
+
+#: templates/customer_orders.html:200
+msgid "¿Cancelar este pedido?"
+msgstr "Cancel this order?"
+
+#: templates/customer_orders.html:202
+msgid "Pedido cancelado"
+msgstr "Order cancelled"
+
+#: templates/customer_orders.html:206
+msgid "¿Eliminar este pedido? Esta acción no se puede deshacer."
+msgstr "Delete this order? This action cannot be undone."
+
+#: templates/customer_orders.html:208
+msgid "Pedido eliminado"
+msgstr "Order deleted"
+
+#: templates/dashboard.html:3 templates/dashboard.html:4
+#: templates/layout.html:35
+msgid "Panel principal"
+msgstr "Main dashboard"
+
+#: templates/dashboard.html:6 templates/reports.html:71
+msgid "Pendiente"
+msgstr "Pending"
+
+#: templates/dashboard.html:6 templates/reports.html:71
+msgid "En producción"
+msgstr "In production"
+
+#: templates/dashboard.html:6 templates/public_catalog.html:1212
+#: templates/reports.html:71
+msgid "Listo"
+msgstr "Done"
+
+#: templates/dashboard.html:6 templates/reports.html:71
+msgid "Entregado"
+msgstr "Delivered"
+
+#: templates/dashboard.html:6 templates/reports.html:71
+msgid "Cancelado"
+msgstr "Cancelled"
+
+#: templates/dashboard.html:51 templates/track_order.html:124
+msgid "Hola"
+msgstr "Hi"
+
+#: templates/dashboard.html:52
+msgid "Así viene"
+msgstr "Here's how"
+
+#: templates/dashboard.html:52
+msgid "Datos actualizados al"
+msgstr "Data updated on"
+
+#: templates/dashboard.html:55
+msgid "Registrar venta"
+msgstr "Record sale"
+
+#: templates/dashboard.html:56 templates/layout.html:36
+#: templates/reports.html:3 templates/reports.html:4
+msgid "Reportes"
+msgstr "Reports"
+
+#: templates/dashboard.html:62
+msgid "pedidos web para confirmar"
+msgstr "web orders to confirm"
+
+#: templates/dashboard.html:63
+msgid "cotizaciones nuevas"
+msgstr "new quotes"
+
+#: templates/dashboard.html:64
+msgid "ventas pendientes o en producción"
+msgstr "sales pending or in production"
+
+#: templates/dashboard.html:65
+msgid "filamentos con stock bajo"
+msgstr "filaments low on stock"
+
+#: templates/dashboard.html:66
+msgid "impresoras necesitan mantenimiento"
+msgstr "printers need maintenance"
+
+#: templates/dashboard.html:74
+msgid "Ingresos del mes"
+msgstr "Revenue this month"
+
+#: templates/dashboard.html:78
+msgid "vs. mismo período del mes pasado"
+msgstr "vs. same period last month"
+
+#: templates/dashboard.html:84
+msgid "Ganancia neta"
+msgstr "Net profit"
+
+#: templates/dashboard.html:86
+msgid "margen sobre ingresos"
+msgstr "margin on revenue"
+
+#: templates/dashboard.html:86
+msgid "Ingresos − costos − gastos"
+msgstr "Revenue − costs − expenses"
+
+#: templates/dashboard.html:91
+msgid "Ventas del mes"
+msgstr "Sales this month"
+
+#: templates/dashboard.html:93 templates/reports.html:102
+msgid "Ticket promedio"
+msgstr "Average ticket"
+
+#: templates/dashboard.html:98
+msgid "Gastos del mes"
+msgstr "Expenses this month"
+
+#: templates/dashboard.html:100
+msgid "Costo de producción"
+msgstr "Production cost"
+
+#: templates/dashboard.html:111
+msgid "Ingresos vs. costos"
+msgstr "Revenue vs. costs"
+
+#: templates/dashboard.html:111
+msgid "Últimos 12 meses"
+msgstr "Last 12 months"
+
+#: templates/dashboard.html:112 templates/dashboard.html:328
+#: templates/reports.html:34 templates/reports.html:111
 msgid "Ingresos"
 msgstr "Revenue"
+
+#: templates/dashboard.html:112 templates/dashboard.html:329
+msgid "Costos"
+msgstr "Costs"
+
+#: templates/dashboard.html:123
+msgid "Pedidos web pendientes"
+msgstr "Pending web orders"
+
+#: templates/dashboard.html:124
+msgid "Ver todos"
+msgstr "View all"
+
+#: templates/dashboard.html:142
+msgid "Todo al día"
+msgstr "All caught up"
+
+#: templates/dashboard.html:142
+msgid "No hay pedidos web esperando confirmación."
+msgstr "No web orders waiting for confirmation."
+
+#: templates/dashboard.html:152 templates/reports.html:49
+msgid "Productos más vendidos"
+msgstr "Best-selling products"
+
+#: templates/dashboard.html:152
+msgid "Unidades · últimos 12 meses"
+msgstr "Units · last 12 months"
+
+#: templates/dashboard.html:158
+msgid "Ventas por categoría"
+msgstr "Sales by category"
+
+#: templates/dashboard.html:158
+msgid "Facturación · últimos 12 meses"
+msgstr "Revenue · last 12 months"
+
+#: templates/dashboard.html:161
+msgid "total"
+msgstr "total"
+
+#: templates/dashboard.html:172
+msgid "Tendencia semanal"
+msgstr "Weekly trend"
+
+#: templates/dashboard.html:172
+msgid "Facturación de las últimas 12 semanas"
+msgstr "Revenue over the last 12 weeks"
+
+#: templates/dashboard.html:180
+msgid "Stock de filamento"
+msgstr "Filament stock"
+
+#: templates/dashboard.html:180
+msgid "en total"
+msgstr "in total"
+
+#: templates/dashboard.html:181
+msgid "Gestionar"
+msgstr "Manage"
+
+#: templates/dashboard.html:194
+msgid "Sin materiales cargados"
+msgstr "No materials added"
+
+#: templates/dashboard.html:194
+msgid "Cargá tus rollos para controlar el stock."
+msgstr "Add your spools to keep track of stock."
+
+#: templates/dashboard.html:206
+msgid "Proyección de ventas"
+msgstr "Sales forecast"
+
+#: templates/dashboard.html:206
+msgid "Promedio de los últimos 6 meses"
+msgstr "Average of the last 6 months"
+
+#: templates/dashboard.html:207 templates/dashboard.html:380
+msgid "Real"
+msgstr "Actual"
+
+#: templates/dashboard.html:207 templates/dashboard.html:381
+msgid "Proyectado"
+msgstr "Forecast"
+
+#: templates/dashboard.html:217
+msgid "Este año vs. el anterior"
+msgstr "This year vs. last year"
+
+#: templates/dashboard.html:217
+msgid "Facturación mensual"
+msgstr "Monthly revenue"
+
+#: templates/dashboard.html:229
+msgid "Rentabilidad por producto"
+msgstr "Profitability by product"
+
+#: templates/dashboard.html:229
+msgid "Ganancia y margen · top 10"
+msgstr "Profit and margin · top 10"
+
+#: templates/dashboard.html:235
+msgid "Desperdicio de material"
+msgstr "Material waste"
+
+#: templates/dashboard.html:235
+msgid "Gramos perdidos por mes"
+msgstr "Grams wasted per month"
+
+#: templates/dashboard.html:246
+msgid "Últimas ventas"
+msgstr "Latest sales"
+
+#: templates/dashboard.html:247
+msgid "Ver todas"
+msgstr "View all"
+
+#: templates/dashboard.html:259
+msgid "Sin cliente"
+msgstr "No customer"
+
+#: templates/dashboard.html:269
+msgid "Todavía no hay ventas"
+msgstr "No sales yet"
+
+#: templates/dashboard.html:269
+msgid "Cuando registres o confirmes pedidos van a aparecer acá."
+msgstr "When you record or confirm orders they'll show up here."
+
+#: templates/dashboard.html:278 templates/inventory.html:480
+msgid "Desglose de costos"
+msgstr "Cost breakdown"
+
+#: templates/dashboard.html:280
+msgid "Elegí un producto"
+msgstr "Choose a product"
+
+#: templates/dashboard.html:285
+msgid "¿Cuánto cuesta hacer cada pieza?"
+msgstr "How much does each piece cost to make?"
+
+#: templates/dashboard.html:285
+msgid "Elegí un producto para ver material, luz, amortización y mano de obra."
+msgstr "Choose a product to see material, power, depreciation and labor."
+
+#: templates/dashboard.html:318
+msgid "Todavía no hay datos suficientes"
+msgstr "Not enough data yet"
+
+#: templates/dashboard.html:340 templates/reports.html:118
+msgid "Unidades"
+msgstr "Units"
+
+#: templates/dashboard.html:341 templates/dashboard.html:366
+#: templates/public_catalog.html:1218 templates/quote_requests.html:55
+msgid "unidades"
+msgstr "units"
+
+#: templates/dashboard.html:365
+msgid "Facturación"
+msgstr "Revenue"
+
+#: templates/dashboard.html:392
+msgid "en el año"
+msgstr "this year"
+
+#: templates/dashboard.html:410
+msgid "Margen %"
+msgstr "Margin %"
+
+#: templates/dashboard.html:411 templates/dashboard.html:413
+#: templates/sales.html:186
+msgid "Ganancia"
+msgstr "Profit"
+
+#: templates/dashboard.html:413 templates/inventory.html:114
+msgid "Margen"
+msgstr "Margin"
+
+#: templates/dashboard.html:422
+msgid "Sin desperdicio registrado. ¡Bien ahí!"
+msgstr "No waste recorded. Nice!"
+
+#: templates/dashboard.html:425 templates/materials.html:81
+msgid "Gramos"
+msgstr "Grams"
+
+#: templates/dashboard.html:436 templates/expenses.html:101
+#: templates/materials.html:81
+msgid "Material"
+msgstr "Material"
+
+#: templates/dashboard.html:436
+msgid "Electricidad"
+msgstr "Electricity"
+
+#: templates/dashboard.html:436
+msgid "Mano de obra"
+msgstr "Labor"
+
+#: templates/dashboard.html:436
+msgid "Adicionales"
+msgstr "Additional"
+
+#: templates/dashboard.html:449
+msgid "Total por unidad"
+msgstr "Total per unit"
+
+#: templates/error.html:1 templates/quote_request.html:1
+#: templates/track_order.html:1
+msgid "Impresión 3D"
+msgstr "3D printing"
+
+#: templates/error.html:37
+msgid "Ir al catálogo"
+msgstr "Go to catalog"
+
+#: templates/error.html:38
+msgid "Escribinos"
+msgstr "Contact us"
+
+#: templates/expenses.html:3 templates/expenses.html:4 templates/layout.html:48
+msgid "Gastos"
+msgstr "Expenses"
+
+#: templates/expenses.html:5
+msgid "Gasto"
+msgstr "Expense"
+
+#: templates/expenses.html:26
+msgid "Gastos de este mes"
+msgstr "This month's expenses"
+
+#: templates/expenses.html:27
+msgid "vs. mes pasado"
+msgstr "vs. last month"
+
+#: templates/expenses.html:28
+msgid "Mes pasado"
+msgstr "Last month"
+
+#: templates/expenses.html:29
+msgid "Promedio mensual"
+msgstr "Monthly average"
+
+#: templates/expenses.html:29 templates/expenses.html:69
+msgid "Este año"
+msgstr "This year"
+
+#: templates/expenses.html:30
+msgid "Total del año"
+msgstr "Year total"
+
+#: templates/expenses.html:30
+msgid "gastos registrados"
+msgstr "expenses recorded"
+
+#: templates/expenses.html:37
+msgid "Todos los gastos"
+msgstr "All expenses"
+
+#: templates/expenses.html:38 templates/expenses.html:90
+msgid "Agregar gasto"
+msgstr "Add expense"
+
+#: templates/expenses.html:44
+msgid "Detalle"
+msgstr "Details"
+
+#: templates/expenses.html:44 templates/expenses.html:99
+#: templates/inventory.html:42 templates/quick_add.html:289
+msgid "Categoría"
+msgstr "Category"
+
+#: templates/expenses.html:44 templates/expenses.html:96
+msgid "Monto"
+msgstr "Amount"
+
+#: templates/expenses.html:62
+msgid "Sin gastos cargados"
+msgstr "No expenses recorded"
+
+#: templates/expenses.html:62
+msgid "Registrá compras de filamento, repuestos o luz para ver tu ganancia real."
+msgstr "Record filament, spare parts or electricity purchases to see your real profit."
+
+#: templates/expenses.html:69
+msgid "En qué se va la plata"
+msgstr "Where the money goes"
+
+#: templates/expenses.html:79
+msgid "Sin gastos este año"
+msgstr "No expenses this year"
+
+#: templates/expenses.html:98
+msgid "Ej: 2 rollos de PLA negro"
+msgstr "E.g. 2 spools of black PLA"
+
+#: templates/expenses.html:103
+msgid "Notas"
+msgstr "Notes"
+
+#: templates/expenses.html:109
+msgid "Guardar gasto"
+msgstr "Save expense"
+
+#: templates/expenses.html:135
+msgid "Poné el monto del gasto"
+msgstr "Enter the expense amount"
+
+#: templates/expenses.html:136
+msgid "Poné una descripción"
+msgstr "Enter a description"
+
+#: templates/expenses.html:140
+msgid "Gasto guardado"
+msgstr "Expense saved"
+
+#: templates/expenses.html:144
+msgid "¿Eliminar este gasto? Esta acción no se puede deshacer."
+msgstr "Delete this expense? This action cannot be undone."
+
+#: templates/expenses.html:147
+msgid "Gasto eliminado"
+msgstr "Expense deleted"
+
+#: templates/inventory.html:3
+msgid "Inventario - Gestión de Taller 3D"
+msgstr "Inventory - 3D Workshop Management"
+
+#: templates/inventory.html:5
+msgid "Gestión de Inventario y Catálogo"
+msgstr "Inventory and Catalog Management"
+
+#: templates/inventory.html:26 templates/inventory.html:34
+#: templates/inventory.html:201 templates/quick_add.html:270
+msgid "Nuevo producto"
+msgstr "New product"
+
+#: templates/inventory.html:27
+msgid "Carga rápida (celular)"
+msgstr "Quick add (phone)"
+
+#: templates/inventory.html:28
+msgid "Exportar catálogo"
+msgstr "Export catalog"
+
+#: templates/inventory.html:29
+msgid "Buscar producto o categoría"
+msgstr "Search product or category"
+
+#: templates/inventory.html:39
+msgid "Información"
+msgstr "Information"
+
+#: templates/inventory.html:43
+msgid "Precio de venta"
+msgstr "Sale price"
+
+#: templates/inventory.html:43
+msgid "vacío = precio sugerido"
+msgstr "empty = suggested price"
+
+#: templates/inventory.html:44
+msgid "Descripción para el catálogo"
+msgstr "Catalog description"
+
+#: templates/inventory.html:44
+msgid "Medidas, material, para qué sirve..."
+msgstr "Size, material, what it's for..."
+
+#: templates/inventory.html:49
+msgid "Fotos y video"
+msgstr "Photos & video"
+
+#: templates/inventory.html:52
+msgid "Foto"
+msgstr "Photo"
+
+#: templates/inventory.html:54
+msgid "Pegá un link (Drive, OneDrive...)"
+msgstr "Paste a link (Drive, OneDrive...)"
+
+#: templates/inventory.html:58
+msgid "Subir foto"
+msgstr "Upload photo"
+
+#: templates/inventory.html:60
+msgid "Se optimiza sola al subirla. La primera es la principal."
+msgstr "It's optimized automatically on upload. The first one is the main photo."
+
+#: templates/inventory.html:63 templates/public_catalog.html:911
+#: templates/public_catalog.html:1225
+msgid "Video"
+msgstr "Video"
+
+#: templates/inventory.html:63
+msgid "Link de YouTube o Drive"
+msgstr "YouTube or Drive link"
+
+#: templates/inventory.html:69
+msgid "Costos de producción"
+msgstr "Production costs"
+
+#: templates/inventory.html:69
+msgid "para calcular costo y precio sugerido; podés completarlo después"
+msgstr "to calculate cost and suggested price; you can fill it in later"
+
+#: templates/inventory.html:71
+msgid "Peso"
+msgstr "Weight"
+
+#: templates/inventory.html:72 templates/inventory.html:111
+msgid "Impresión"
+msgstr "Printing"
+
+#: templates/inventory.html:73
+msgid "Post-procesado"
+msgstr "Post-processing"
+
+#: templates/inventory.html:74
+msgid "Cargá tu impresora"
+msgstr "Add your printer"
+
+#: templates/inventory.html:75
+msgid "Filamento"
+msgstr "Filament"
+
+#: templates/inventory.html:75
+msgid "Para calcular el costo por gramo y descontar stock al vender."
+msgstr "Used to calculate cost per gram and deduct stock on sale."
+
+#: templates/inventory.html:76
+msgid "Costo de material"
+msgstr "Material cost"
+
+#: templates/inventory.html:76
+msgid "vacío = se calcula por gramos"
+msgstr "empty = calculated from grams"
+
+#: templates/inventory.html:77
+msgid "Consumo"
+msgstr "Power draw"
+
+#: templates/inventory.html:77
+msgid "vacío = el de la impresora"
+msgstr "empty = the printer's"
+
+#: templates/inventory.html:78
+msgid "Costos adicionales"
+msgstr "Additional costs"
+
+#: templates/inventory.html:78
+msgid "Imanes, tornillos, packaging..."
+msgstr "Magnets, screws, packaging..."
+
+#: templates/inventory.html:83
+msgid "En el catálogo"
+msgstr "In the catalog"
+
+#: templates/inventory.html:85
+msgid "Visible"
+msgstr "Visible"
+
+#: templates/inventory.html:85
+msgid "Sí, mostrarlo"
+msgstr "Yes, show it"
+
+#: templates/inventory.html:85
+msgid "No, ocultarlo"
+msgstr "No, hide it"
+
+#: templates/inventory.html:86 templates/quick_add.html:331
+msgid "Descuento por cantidad"
+msgstr "Quantity discount"
+
+#: templates/inventory.html:86
+msgid "Sí"
+msgstr "Yes"
+
+#: templates/inventory.html:86
+msgid "No"
+msgstr "No"
+
+#: templates/inventory.html:87
+msgid "Colores disponibles"
+msgstr "Available colors"
+
+#: templates/inventory.html:89
+msgid "Reglas de descuento propias"
+msgstr "Own discount rules"
+
+#: templates/inventory.html:89
+msgid "vacío = usa las generales de Configuración"
+msgstr "empty = uses the general ones from Settings"
+
+#: templates/inventory.html:98 templates/quick_add.html:347
+#: templates/quick_add.html:391 templates/quick_add.html:501
+msgid "Guardar producto"
+msgstr "Save product"
+
+#: templates/inventory.html:103 templates/layout.html:44
+#: templates/reports.html:60
+msgid "Productos"
+msgstr "Products"
+
+#: templates/inventory.html:113
+msgid "Precio"
+msgstr "Price"
+
+#: templates/inventory.html:275
+msgid "Descargar a la PC"
+msgstr "Download to PC"
+
+#: templates/inventory.html:334 templates/inventory.html:576
+msgid "Poné al menos el nombre del producto"
+msgstr "Enter at least the product name"
+
+#: templates/inventory.html:449
+msgid "Todavía no cargaste productos"
+msgstr "You haven't added products yet"
+
+#: templates/inventory.html:449
+msgid "Usá \"Agregar nuevo producto\" o la carga rápida desde el celular."
+msgstr "Use \"Add new product\" or quick add from your phone."
+
+#: templates/inventory.html:452
+msgid "en catálogo"
+msgstr "in catalog"
+
+#: templates/inventory.html:470
+msgid "Imagen guardada en el servidor (todavía sin link externo)"
+msgstr "Image stored on the server (no external link yet)"
+
+#: templates/inventory.html:470
+msgid "foto en servidor"
+msgstr "photo on server"
+
+#: templates/inventory.html:474
+msgid "En catálogo"
+msgstr "In catalog"
+
+#: templates/inventory.html:474
+msgid "Oculto"
+msgstr "Hidden"
+
+#: templates/inventory.html:477
+msgid "sugerido"
+msgstr "suggested"
+
+#: templates/layout.html:1
+msgid "Taller 3D"
+msgstr "3D Workshop"
+
+#: templates/layout.html:18 templates/quick_add.html:264
+msgid "Panel"
+msgstr "Panel"
+
+#: templates/layout.html:31
+msgid "Menú principal"
+msgstr "Main menu"
+
+#: templates/layout.html:34
+msgid "General"
+msgstr "General"
+
+#: templates/layout.html:38 templates/layout.html:41 templates/reports.html:36
+msgid "Ventas"
+msgstr "Sales"
+
+#: templates/layout.html:40 templates/quote_requests.html:3
+msgid "Cotizaciones"
+msgstr "Quotes"
+
+#: templates/layout.html:43
+msgid "Catálogo y stock"
+msgstr "Catalog & stock"
+
+#: templates/layout.html:45 templates/materials.html:3
+#: templates/materials.html:4
+msgid "Filamentos"
+msgstr "Filaments"
+
+#: templates/layout.html:46 templates/quick_add.html:262
+msgid "Carga rápida"
+msgstr "Quick add"
+
+#: templates/layout.html:51
+msgid "Sistema"
+msgstr "System"
+
+#: templates/layout.html:52 templates/user_management.html:3
+#: templates/user_management.html:4
+msgid "Usuarios"
+msgstr "Users"
+
+#: templates/layout.html:57
+msgid "Ver catálogo público"
+msgstr "View public catalog"
+
+#: templates/layout.html:62
+msgid "Cerrar sesión"
+msgstr "Log out"
+
+#: templates/layout.html:71
+msgid "Abrir menú"
+msgstr "Open menu"
+
+#: templates/layout.html:78
+msgid "Compartir catálogo"
+msgstr "Share catalog"
+
+#: templates/layout.html:78 templates/public_catalog.html:1117
+msgid "Compartir"
+msgstr "Share"
+
+#: templates/layout.html:79
+msgid "Cargar producto"
+msgstr "Add product"
+
+#: templates/layout.html:81
+msgid "Idioma"
+msgstr "Language"
+
+#: templates/layout.html:103
+msgid "Panel de gestión"
+msgstr "Management panel"
+
+#: templates/layout.html:104
+msgid "Catálogo público"
+msgstr "Public catalog"
+
+#: templates/layout.html:114
+msgid "Compartir tu catálogo"
+msgstr "Share your catalog"
+
+#: templates/layout.html:116
+msgid "Link del catálogo"
+msgstr "Catalog link"
+
+#: templates/layout.html:119 templates/public_catalog.html:1179
+msgid "Copiar"
+msgstr "Copy"
+
+#: templates/layout.html:122
+msgid "¡Mirá nuestro catálogo de impresión 3D!"
+msgstr "Check out our 3D printing catalog!"
+
+#: templates/layout.html:122
+msgid "Mandar por WhatsApp"
+msgstr "Send via WhatsApp"
+
+#: templates/layout.html:123
+msgid "Abrir"
+msgstr "Open"
+
+#: templates/layout.html:127
+msgid "Imprimilo para tu stand, local o packaging: lo escanean con la cámara y abren el catálogo."
+msgstr "Print it for your stand, shop or packaging: people scan it with their camera and open the catalog."
+
+#: templates/layout.html:128
+msgid "Descargar QR"
+msgstr "Download QR"
+
+#: templates/login.html:1
+msgid "Sistema de Gestión 3D"
+msgstr "3D Management System"
+
+#: templates/login.html:8
+msgid "Iniciar sesión"
+msgstr "Sign in"
+
+#: templates/login.html:44
+msgid "Panel de gestión del taller"
+msgstr "Workshop management panel"
+
+#: templates/login.html:57 templates/setup.html:38
+#: templates/user_management.html:65
+msgid "Usuario"
+msgstr "Username"
+
+#: templates/login.html:61 templates/setup.html:39
+#: templates/user_management.html:69
+msgid "Contraseña"
+msgstr "Password"
+
+#: templates/login.html:63
+msgid "Mostrar contraseña"
+msgstr "Show password"
+
+#: templates/login.html:65
+msgid "Mantener la sesión iniciada"
+msgstr "Keep me signed in"
+
+#: templates/login.html:66
+msgid "Ingresar"
+msgstr "Log in"
+
+#: templates/login.html:69
+msgid "Ir al catálogo público"
+msgstr "Go to the public catalog"
+
+#: templates/materials.html:5
+msgid "Rollo"
+msgstr "Spool"
+
+#: templates/materials.html:37
+msgid "Filamento en stock"
+msgstr "Filament in stock"
+
+#: templates/materials.html:37
+msgid "rollos"
+msgstr "spools"
+
+#: templates/materials.html:37
+msgid "rollo"
+msgstr "spool"
+
+#: templates/materials.html:38
+msgid "Valor del stock"
+msgstr "Stock value"
+
+#: templates/materials.html:38
+msgid "Según lo que pagaste cada rollo"
+msgstr "Based on what you paid for each spool"
+
+#: templates/materials.html:39
+msgid "Por reponer"
+msgstr "To restock"
+
+#: templates/materials.html:39
+msgid "Rollos con menos del 15%"
+msgstr "Spools below 15%"
+
+#: templates/materials.html:40
+msgid "Desperdicio del año"
+msgstr "Waste this year"
+
+#: templates/materials.html:40
+msgid "en material perdido"
+msgstr "in lost material"
+
+#: templates/materials.html:54
+msgid "Reponer"
+msgstr "Restock"
+
+#: templates/materials.html:54
+msgid "Bajo"
+msgstr "Low"
+
+#: templates/materials.html:57 templates/public_catalog.html:1210
+#: templates/track_order.html:142
+msgid "de"
+msgstr "of"
+
+#: templates/materials.html:61
+msgid "Costo por kg"
+msgstr "Cost per kg"
+
+#: templates/materials.html:62
+msgid "Pagaste"
+msgstr "You paid"
+
+#: templates/materials.html:65
+msgid "Pesé el rollo / ajustar"
+msgstr "I weighed the spool / adjust"
+
+#: templates/materials.html:65 templates/materials.html:127
+msgid "Ajustar"
+msgstr "Adjust"
+
+#: templates/materials.html:66 templates/materials.html:144
+msgid "Impresión fallida"
+msgstr "Failed print"
+
+#: templates/materials.html:66
+msgid "Falla"
+msgstr "Fail"
+
+#: templates/materials.html:72 templates/materials.html:99
+#: templates/materials.html:177
+msgid "Agregar rollo"
+msgstr "Add spool"
+
+#: templates/materials.html:76
+msgid "Últimas fallas registradas"
+msgstr "Latest failures logged"
+
+#: templates/materials.html:81 templates/materials.html:150
+msgid "Motivo"
+msgstr "Reason"
+
+#: templates/materials.html:90
+msgid "Sin fallas registradas"
+msgstr "No failures logged"
+
+#: templates/materials.html:90
+msgid "Cuando una impresión falle, registrala con el botón \"Falla\" del rollo: se descuenta del stock y suma al costo real."
+msgstr "When a print fails, log it with the spool's \"Fail\" button: it's deducted from stock and added to the real cost."
+
+#: templates/materials.html:103
+msgid "Tipo"
+msgstr "Type"
+
+#: templates/materials.html:106
+msgid "Marca"
+msgstr "Brand"
+
+#: templates/materials.html:108 templates/public_catalog.html:1102
+#: templates/public_catalog.html:1103
+msgid "Color"
+msgstr "Color"
+
+#: templates/materials.html:109
+msgid "Tono para mostrar en el panel"
+msgstr "Shade shown in the panel"
+
+#: templates/materials.html:109
+msgid "Ej: Negro"
+msgstr "E.g.: Black"
+
+#: templates/materials.html:110
+msgid "Peso del rollo"
+msgstr "Spool weight"
+
+#: templates/materials.html:111
+msgid "Queda"
+msgstr "Remaining"
+
+#: templates/materials.html:111
+msgid "= peso del rollo"
+msgstr "= spool weight"
+
+#: templates/materials.html:112
+msgid "Lo pagaste"
+msgstr "You paid"
+
+#: templates/materials.html:113
+msgid "Proveedor"
+msgstr "Supplier"
+
+#: templates/materials.html:115
+msgid "Anotar también la compra en Gastos"
+msgstr "Also log the purchase in Expenses"
+
+#: templates/materials.html:130
+msgid "¿Cuánto filamento queda?"
+msgstr "How much filament is left?"
+
+#: templates/materials.html:132
+msgid "Pesá el rollo y restale el peso del carrete vacío (≈ 200 g)."
+msgstr "Weigh the spool and subtract the empty reel (≈ 200 g)."
+
+#: templates/materials.html:133
+msgid "Puse un rollo nuevo igual"
+msgstr "I loaded an identical new spool"
+
+#: templates/materials.html:148
+msgid "Gramos perdidos"
+msgstr "Grams lost"
+
+#: templates/materials.html:151
+msgid "Ej: se despegó de la cama"
+msgstr "E.g.: came off the bed"
+
+#: templates/materials.html:152
+msgid "Se despegó de la cama"
+msgstr "Came off the bed"
+
+#: templates/materials.html:152
+msgid "Corte de luz"
+msgstr "Power outage"
+
+#: templates/materials.html:152
+msgid "Nozzle tapado"
+msgstr "Clogged nozzle"
+
+#: templates/materials.html:152
+msgid "Se terminó el filamento"
+msgstr "Ran out of filament"
+
+#: templates/materials.html:152
+msgid "Error de laminado"
+msgstr "Slicing error"
+
+#: templates/materials.html:152
+msgid "Prueba / calibración"
+msgstr "Test / calibration"
+
+#: templates/materials.html:186
+msgid "Editar rollo"
+msgstr "Edit spool"
+
+#: templates/materials.html:202
+msgid "Completá tipo, marca y color"
+msgstr "Fill in type, brand and color"
+
+#: templates/materials.html:204
+msgid "Rollo guardado"
+msgstr "Spool saved"
+
+#: templates/materials.html:216
+msgid "Poné cuántos gramos quedan"
+msgstr "Enter how many grams are left"
+
+#: templates/materials.html:217
+msgid "Stock actualizado"
+msgstr "Stock updated"
+
+#: templates/materials.html:225
+msgid "Poné cuántos gramos se perdieron"
+msgstr "Enter how many grams were lost"
+
+#: templates/materials.html:226
+msgid "Sin especificar"
+msgstr "Unspecified"
+
+#: templates/materials.html:227
+msgid "Falla registrada"
+msgstr "Failure logged"
+
+#: templates/materials.html:227
+msgid "de material"
+msgstr "of material"
+
+#: templates/materials.html:230
+msgid "¿Eliminar el rollo"
+msgstr "Delete spool"
+
+#: templates/materials.html:231
+msgid "Rollo eliminado"
+msgstr "Spool deleted"
+
+#: templates/public_catalog.html:1
+msgid "Catálogo 3D"
+msgstr "3D Catalog"
+
+#: templates/public_catalog.html:3
+msgid "Impresión 3D a pedido"
+msgstr "3D printing to order"
+
+#: templates/public_catalog.html:4
+msgid "Objetos impresos en 3D a pedido: decoración, hogar, oficina y piezas a medida. Elegí, armá tu pedido online y coordinamos la entrega."
+msgstr "3D printed objects made to order: decor, home, office and custom parts. Choose, build your order online and we'll arrange delivery."
+
+#: templates/public_catalog.html:48 templates/public_catalog.html:792
+#: templates/public_catalog.html:863 templates/public_catalog.html:1048
+#: templates/track_order.html:90
+msgid "Catálogo"
+msgstr "Catalog"
+
+#: templates/public_catalog.html:781
+msgid "Comprando por cantidad pagás hasta"
+msgstr "Buying in quantity you pay up to"
+
+#: templates/public_catalog.html:781
+msgid "menos"
+msgstr "less"
+
+#: templates/public_catalog.html:781
+msgid "También hacemos piezas a medida"
+msgstr "We also make custom parts"
+
+#: templates/public_catalog.html:791
+msgid "Principal"
+msgstr "Main"
+
+#: templates/public_catalog.html:793 templates/public_catalog.html:955
+#: templates/public_catalog.html:1055
+msgid "Cómo comprar"
+msgstr "How to buy"
+
+#: templates/public_catalog.html:794
+msgid "A medida"
+msgstr "Custom"
+
+#: templates/public_catalog.html:795
+msgid "Preguntas"
+msgstr "FAQ"
+
+#: templates/public_catalog.html:804
+msgid "Abrir carrito"
+msgstr "Open cart"
+
+#: templates/public_catalog.html:805
+msgid "Carrito"
+msgstr "Cart"
+
+#: templates/public_catalog.html:816
+msgid "Hecho a pedido"
+msgstr "Made to order"
+
+#: templates/public_catalog.html:816
+msgid "Impresión 3D con terminación profesional"
+msgstr "3D printing with a professional finish"
+
+#: templates/public_catalog.html:817
+msgid "Objetos impresos en 3D,"
+msgstr "3D printed objects,"
+
+#: templates/public_catalog.html:817
+msgid "pensados para durar."
+msgstr "built to last."
+
+#: templates/public_catalog.html:818
+msgid "Diseños propios de decoración, hogar y oficina, impresos capa por capa en tu color preferido. Armá tu pedido online y te contactamos para coordinar pago y entrega."
+msgstr "Our own designs for decor, home and office, printed layer by layer in your favorite color. Build your order online and we'll contact you to arrange payment and delivery."
+
+#: templates/public_catalog.html:821
+msgid "Pedir pieza a medida"
+msgstr "Order a custom part"
+
+#: templates/public_catalog.html:825
+msgid "diseños en catálogo"
+msgstr "designs in the catalog"
+
+#: templates/public_catalog.html:826
+msgid "categorías"
+msgstr "categories"
+
+#: templates/public_catalog.html:826
+msgid "categoría"
+msgstr "category"
+
+#: templates/public_catalog.html:828
+msgid "Tu color"
+msgstr "Your color"
+
+#: templates/public_catalog.html:828
+msgid "elegís cómo lo querés"
+msgstr "choose how you want it"
+
+#: templates/public_catalog.html:829
+msgid "reservamos tu pedido"
+msgstr "we reserve your order"
+
+#: templates/public_catalog.html:831
+msgid "comprando por cantidad"
+msgstr "when buying in quantity"
+
+#: templates/public_catalog.html:831
+msgid "Sin pago"
+msgstr "No upfront"
+
+#: templates/public_catalog.html:831
+msgid "online: coordinamos con vos"
+msgstr "payment: we'll arrange it with you"
+
+#: templates/public_catalog.html:842
+msgid "Capa por capa"
+msgstr "Layer by layer"
+
+#: templates/public_catalog.html:842
+msgid "Impreso en el taller"
+msgstr "Printed in our workshop"
+
+#: templates/public_catalog.html:852
+msgid "Elegí el color"
+msgstr "Pick your color"
+
+#: templates/public_catalog.html:852
+msgid "Contanos cuál preferís"
+msgstr "Tell us which one you prefer"
+
+#: templates/public_catalog.html:853
+msgid "Calidad revisada"
+msgstr "Quality checked"
+
+#: templates/public_catalog.html:853
+msgid "Cada pieza se controla"
+msgstr "Every piece is checked"
+
+#: templates/public_catalog.html:854
+msgid "Entrega coordinada"
+msgstr "Coordinated delivery"
+
+#: templates/public_catalog.html:854
+msgid "Retiro o envío a convenir"
+msgstr "Pickup or delivery by arrangement"
+
+#: templates/public_catalog.html:855
+msgid "Atención directa"
+msgstr "Direct contact"
+
+#: templates/public_catalog.html:855
+msgid "Hablás con quien imprime"
+msgstr "You talk to the person who prints"
+
+#: templates/public_catalog.html:864
+msgid "Elegí tu próxima pieza"
+msgstr "Choose your next piece"
+
+#: templates/public_catalog.html:866
+msgid "Tocá cualquier producto para ver fotos, video y precios por cantidad."
+msgstr "Tap any product to see photos, video and quantity prices."
+
+#: templates/public_catalog.html:872
+msgid "Todo"
+msgstr "All"
+
+#: templates/public_catalog.html:878 templates/public_catalog.html:1066
+#: templates/track_order.html:108
+msgid "Buscar"
+msgstr "Search"
+
+#: templates/public_catalog.html:880
+msgid "Buscar productos"
+msgstr "Search products"
+
+#: templates/public_catalog.html:881
+msgid "Borrar búsqueda"
+msgstr "Clear search"
+
+#: templates/public_catalog.html:884
+msgid "Ordenar"
+msgstr "Sort"
+
+#: templates/public_catalog.html:886
+msgid "Destacados"
+msgstr "Featured"
+
+#: templates/public_catalog.html:887
+msgid "Menor precio"
+msgstr "Lowest price"
+
+#: templates/public_catalog.html:888
+msgid "Mayor precio"
+msgstr "Highest price"
+
+#: templates/public_catalog.html:889
+msgid "Nombre A-Z"
+msgstr "Name A-Z"
+
+#: templates/public_catalog.html:905
+msgid "Foto próximamente"
+msgstr "Photo coming soon"
+
+#: templates/public_catalog.html:908
+msgid "Nuevo"
+msgstr "New"
+
+#: templates/public_catalog.html:909
+msgid "Hasta"
+msgstr "Up to"
+
+#: templates/public_catalog.html:914 templates/public_catalog.html:1112
+msgid "Agregar al carrito"
+msgstr "Add to cart"
+
+#: templates/public_catalog.html:920
+msgid "a"
+msgstr "at"
+
+#: templates/public_catalog.html:923
+msgid "colores"
+msgstr "colors"
+
+#: templates/public_catalog.html:934
+msgid "No encontramos ese producto"
+msgstr "We couldn't find that product"
+
+#: templates/public_catalog.html:935
+msgid "Probá con otra palabra o pedinos una pieza a medida."
+msgstr "Try another word or ask us for a custom part."
+
+#: templates/public_catalog.html:937
+msgid "Ver todo"
+msgstr "View all"
+
+#: templates/public_catalog.html:938 templates/public_catalog.html:944
+msgid "Pedir a medida"
+msgstr "Order a custom part"
+
+#: templates/public_catalog.html:942
+msgid "Estamos preparando el catálogo"
+msgstr "We're preparing the catalog"
+
+#: templates/public_catalog.html:943
+msgid "Muy pronto vas a encontrar acá todos nuestros diseños. Mientras tanto, pedinos lo que necesites."
+msgstr "Very soon you'll find all our designs here. In the meantime, ask us for whatever you need."
+
+#: templates/public_catalog.html:956
+msgid "Tres pasos, sin vueltas"
+msgstr "Three steps, no hassle"
+
+#: templates/public_catalog.html:958
+msgid "No necesitás crear una cuenta ni pagar online: confirmamos todo con vos antes de imprimir."
+msgstr "No account or online payment needed: we confirm everything with you before printing."
+
+#: templates/public_catalog.html:961
+msgid "Armá tu pedido"
+msgstr "Build your order"
+
+#: templates/public_catalog.html:961
+msgid "Agregá productos al carrito. Si llevás varias unidades, el descuento por cantidad se aplica solo."
+msgstr "Add products to your cart. If you buy several units, the quantity discount is applied automatically."
+
+#: templates/public_catalog.html:962
+msgid "Envialo en segundos"
+msgstr "Send it in seconds"
+
+#: templates/public_catalog.html:962
+msgid "Dejanos tu nombre y teléfono. Tu pedido queda reservado 48 horas y recibís un link de seguimiento."
+msgstr "Leave your name and phone. Your order is held for 48 hours and you get a tracking link."
+
+#: templates/public_catalog.html:963
+msgid "Coordinamos y recibís"
+msgstr "We arrange it and you receive it"
+
+#: templates/public_catalog.html:963
+msgid "Te escribimos para acordar color, pago y entrega. Seguís cada etapa de la impresión desde tu link."
+msgstr "We'll message you to agree on color, payment and delivery. Follow every printing stage from your link."
+
+#: templates/public_catalog.html:972
+msgid "Proyectos a medida"
+msgstr "Custom projects"
+
+#: templates/public_catalog.html:973
+msgid "¿Tenés una idea o un repuesto que no se consigue?"
+msgstr "Have an idea or a spare part you can't find?"
+
+#: templates/public_catalog.html:974
+msgid "Mandanos un archivo STL, una foto o un boceto. Te pasamos presupuesto sin compromiso."
+msgstr "Send us an STL file, a photo or a sketch. We'll send you a no-obligation quote."
+
+#: templates/public_catalog.html:976 templates/quote_request.html:103
+msgid "Pedir presupuesto"
+msgstr "Get a quote"
+
+#: templates/public_catalog.html:977 templates/track_order.html:165
+msgid "Consultar por WhatsApp"
+msgstr "Ask on WhatsApp"
+
+#: templates/public_catalog.html:981
+msgid "Archivos STL, OBJ, 3MF o STEP"
+msgstr "STL, OBJ, 3MF or STEP files"
+
+#: templates/public_catalog.html:982
+msgid "Repuestos y piezas técnicas"
+msgstr "Spare parts and technical parts"
+
+#: templates/public_catalog.html:983
+msgid "Regalos personalizados y souvenirs"
+msgstr "Personalized gifts and souvenirs"
+
+#: templates/public_catalog.html:984
+msgid "Producción en cantidad"
+msgstr "Bulk production"
+
+#: templates/public_catalog.html:993 templates/public_catalog.html:1057
+msgid "Preguntas frecuentes"
+msgstr "Frequently asked questions"
+
+#: templates/public_catalog.html:994
+msgid "Lo que más nos consultan"
+msgstr "What people ask us most"
+
+#: templates/public_catalog.html:995
+msgid "¿Te quedó alguna duda?"
+msgstr "Still have questions?"
+
+#: templates/public_catalog.html:995 templates/public_catalog.html:1078
+msgid "Escribinos por WhatsApp"
+msgstr "Message us on WhatsApp"
+
+#: templates/public_catalog.html:995
+msgid "Escribinos y te respondemos."
+msgstr "Message us and we'll reply."
+
+#: templates/public_catalog.html:999
+msgid "¿Cómo pago mi pedido?"
+msgstr "How do I pay for my order?"
+
+#: templates/public_catalog.html:1001
+msgid "No se paga en la web. Cuando recibimos tu pedido te contactamos para confirmarlo y coordinar el pago."
+msgstr "You don't pay on the website. When we get your order we'll contact you to confirm it and arrange payment."
+
+#: templates/public_catalog.html:1008
+msgid "¿Cuánto tarda en estar listo?"
+msgstr "How long does it take?"
+
+#: templates/public_catalog.html:1009
+msgid "Cada pieza se imprime a pedido, así que el plazo depende del tamaño y la cantidad. Te confirmamos la fecha al contactarte, y podés seguir el avance desde tu link de seguimiento."
+msgstr "Every piece is printed to order, so the lead time depends on size and quantity. We'll confirm the date when we contact you, and you can follow progress from your tracking link."
+
+#: templates/public_catalog.html:1012
+msgid "¿Puedo elegir el color?"
+msgstr "Can I choose the color?"
+
+#: templates/public_catalog.html:1013
+msgid "Sí. Al enviar el pedido podés dejarnos el color que preferís en los comentarios, y lo confirmamos según el material disponible."
+msgstr "Yes. When you send your order you can leave your preferred color in the comments, and we'll confirm it based on available material."
+
+#: templates/public_catalog.html:1017
+msgid "¿Hay descuento por cantidad?"
+msgstr "Is there a quantity discount?"
+
+#: templates/public_catalog.html:1018
+msgid "Sí. En los productos con la etiqueta de descuento, el precio por unidad baja automáticamente al llevar más unidades. Lo ves en la ficha de cada producto y en el carrito."
+msgstr "Yes. On products with the discount tag, the unit price drops automatically when you buy more units. You'll see it on each product page and in the cart."
+
+#: templates/public_catalog.html:1022
+msgid "¿Cómo recibo mi pedido?"
+msgstr "How do I get my order?"
+
+#: templates/public_catalog.html:1023
+msgid "Coordinamos retiro o envío según tu ubicación. Lo acordamos por mensaje cuando confirmamos el pedido."
+msgstr "We arrange pickup or delivery depending on your location. We'll agree on it by message when we confirm the order."
+
+#: templates/public_catalog.html:1026
+msgid "¿Hacen diseños o piezas a medida?"
+msgstr "Do you make custom designs or parts?"
+
+#: templates/public_catalog.html:1027
+msgid "Sí. Completá el"
+msgstr "Yes. Fill in the"
+
+#: templates/public_catalog.html:1027
+msgid "formulario de presupuesto"
+msgstr "quote form"
+
+#: templates/public_catalog.html:1027
+msgid "con tu idea, archivo o foto y te respondemos con el precio."
+msgstr "with your idea, file or photo and we'll reply with the price."
+
+#: templates/public_catalog.html:1039
+msgid "Impresión 3D a pedido. Diseños propios y piezas a medida, hechos con dedicación."
+msgstr "3D printing to order. Our own designs and custom parts, made with care."
+
+#: templates/public_catalog.html:1046
+msgid "Tienda"
+msgstr "Shop"
+
+#: templates/public_catalog.html:1053
+msgid "Ayuda"
+msgstr "Help"
+
+#: templates/public_catalog.html:1056 templates/quote_request.html:90
+msgid "Pedidos a medida"
+msgstr "Custom orders"
+
+#: templates/public_catalog.html:1061 templates/track_order.html:98
+msgid "Seguí tu pedido"
+msgstr "Track your order"
+
+#: templates/public_catalog.html:1062
+msgid "Ingresá el código que recibiste al hacer tu pedido."
+msgstr "Enter the code you got when you placed your order."
+
+#: templates/public_catalog.html:1064 templates/public_catalog.html:1174
+#: templates/track_order.html:107
+msgid "Código de seguimiento"
+msgstr "Tracking code"
+
+#: templates/public_catalog.html:1065
+msgid "Ej: A1B2C3D4E5"
+msgstr "E.g. A1B2C3D4E5"
+
+#: templates/public_catalog.html:1071
+msgid "Todos los derechos reservados."
+msgstr "All rights reserved."
+
+#: templates/public_catalog.html:1072
+msgid "Precios en pesos argentinos."
+msgstr "Prices in Argentine pesos."
+
+#: templates/public_catalog.html:1078
+msgid "¡Hola! Vi el catálogo online y quería hacer una consulta."
+msgstr "Hi! I saw your online catalog and have a question."
+
+#: templates/public_catalog.html:1083 templates/public_catalog.html:1211
+msgid "Ver carrito"
+msgstr "View cart"
+
+#: templates/public_catalog.html:1099 templates/public_catalog.html:1217
+msgid "por unidad"
+msgstr "per unit"
+
+#: templates/public_catalog.html:1102 templates/public_catalog.html:1227
+msgid "Elegí uno"
+msgstr "Choose one"
+
+#: templates/public_catalog.html:1108 templates/quote_request.html:131
+msgid "Restar"
+msgstr "Decrease"
+
+#: templates/public_catalog.html:1109 templates/quote_request.html:129
+#: templates/sales.html:88
+msgid "Cantidad"
+msgstr "Quantity"
+
+#: templates/public_catalog.html:1110 templates/quote_request.html:133
+msgid "Sumar"
+msgstr "Increase"
+
+#: templates/public_catalog.html:1116
+msgid "Consultar"
+msgstr "Ask"
+
+#: templates/public_catalog.html:1120
+msgid "También te puede gustar"
+msgstr "You may also like"
+
+#: templates/public_catalog.html:1124
+msgid "Se imprime a pedido para vos"
+msgstr "Printed to order for you"
+
+#: templates/public_catalog.html:1125
+msgid "Te confirmamos color y plazo antes de imprimir"
+msgstr "We confirm color and lead time before printing"
+
+#: templates/public_catalog.html:1126
+msgid "Sin pago online: confirmás todo antes"
+msgstr "No online payment: you confirm everything first"
+
+#: templates/public_catalog.html:1135
+msgid "Volver"
+msgstr "Back"
+
+#: templates/public_catalog.html:1136 templates/public_catalog.html:1212
+msgid "Tu carrito"
+msgstr "Your cart"
+
+#: templates/public_catalog.html:1145
+msgid "Nombre y apellido"
+msgstr "Full name"
+
+#: templates/public_catalog.html:1147
+msgid "Contanos cómo te llamás"
+msgstr "Tell us your name"
+
+#: templates/public_catalog.html:1150 templates/quote_request.html:115
+msgid "Teléfono / WhatsApp"
+msgstr "Phone / WhatsApp"
+
+#: templates/public_catalog.html:1151 templates/quote_request.html:116
+msgid "Ej: 11 2345 6789"
+msgstr "E.g. 11 2345 6789"
+
+#: templates/public_catalog.html:1152
+msgid "Necesitamos un teléfono para contactarte"
+msgstr "We need a phone number to contact you"
+
+#: templates/public_catalog.html:1157
+msgid "Revisá el email"
+msgstr "Check the email"
+
+#: templates/public_catalog.html:1160
+msgid "Comentarios"
+msgstr "Comments"
+
+#: templates/public_catalog.html:1161
+msgid "Color preferido, medidas, zona de entrega..."
+msgstr "Preferred color, size, delivery area..."
+
+#: templates/public_catalog.html:1165
+msgid "Tu pedido queda reservado por 48 horas. No se cobra nada ahora: te contactamos para confirmar pago y entrega."
+msgstr "Your order is held for 48 hours. Nothing is charged now: we'll contact you to confirm payment and delivery."
+
+#: templates/public_catalog.html:1171
+msgid "¡Pedido enviado!"
+msgstr "Order sent!"
+
+#: templates/public_catalog.html:1172
+msgid "Te vamos a contactar pronto para coordinar pago y entrega."
+msgstr "We'll contact you soon to arrange payment and delivery."
+
+#: templates/public_catalog.html:1178
+msgid "Link de seguimiento"
+msgstr "Tracking link"
+
+#: templates/public_catalog.html:1183
+msgid "Avisar por WhatsApp que hice el pedido"
+msgstr "Tell you on WhatsApp that I placed the order"
+
+#: templates/public_catalog.html:1185
+msgid "Ver estado del pedido"
+msgstr "View order status"
+
+#: templates/public_catalog.html:1193
+msgid "Imagen ampliada"
+msgstr "Enlarged image"
+
+#: templates/public_catalog.html:1210
+msgid "Mostrando"
+msgstr "Showing"
+
+#: templates/public_catalog.html:1211
+msgid "Agregado al carrito"
+msgstr "Added to cart"
+
+#: templates/public_catalog.html:1212
+msgid "Tus datos"
+msgstr "Your details"
+
+#: templates/public_catalog.html:1213
+msgid "Tu carrito está vacío"
+msgstr "Your cart is empty"
+
+#: templates/public_catalog.html:1213
+msgid "Explorá el catálogo y agregá lo que te guste."
+msgstr "Browse the catalog and add what you like."
+
+#: templates/public_catalog.html:1214
+msgid "Ver productos"
+msgstr "View products"
+
+#: templates/public_catalog.html:1214
+msgid "Ahorro por cantidad"
+msgstr "Quantity savings"
+
+#: templates/public_catalog.html:1215
+msgid "Total estimado"
+msgstr "Estimated total"
+
+#: templates/public_catalog.html:1215
+msgid "Continuar"
+msgstr "Continue"
+
+#: templates/public_catalog.html:1215
+msgid "Enviar pedido"
+msgstr "Send order"
+
+#: templates/public_catalog.html:1216 templates/quote_request.html:187
+msgid "Enviando..."
+msgstr "Sending..."
+
+#: templates/public_catalog.html:1216
+msgid "Quitar"
+msgstr "Remove"
+
+#: templates/public_catalog.html:1216
+msgid "c/u"
+msgstr "each"
+
+#: templates/public_catalog.html:1217
+msgid "Sumá"
+msgstr "Add"
+
+#: templates/public_catalog.html:1217
+msgid "más y pagás"
+msgstr "more and you pay"
+
+#: templates/public_catalog.html:1218
+msgid "Precio por cantidad"
+msgstr "Price by quantity"
+
+#: templates/public_catalog.html:1218
+msgid "Desde"
+msgstr "From"
+
+#: templates/public_catalog.html:1219
+msgid "1 o más"
+msgstr "1 or more"
+
+#: templates/public_catalog.html:1219
+msgid "No pudimos enviar el pedido. Probá de nuevo."
+msgstr "We couldn't send the order. Please try again."
+
+#: templates/public_catalog.html:1220 templates/track_order.html:174
+msgid "Link copiado"
+msgstr "Link copied"
+
+#: templates/public_catalog.html:1220
+msgid "Link del producto copiado"
+msgstr "Product link copied"
+
+#: templates/public_catalog.html:1221
+msgid "Hola! Quería consultar por este producto:"
+msgstr "Hi! I'd like to ask about this product:"
+
+#: templates/public_catalog.html:1222
+msgid "¡Hola! Acabo de hacer el pedido"
+msgstr "Hi! I just placed order"
+
+#: templates/public_catalog.html:1223
+msgid "Sin cargo de envío incluido: lo coordinamos por mensaje."
+msgstr "Shipping not included: we arrange it by message."
+
+#: templates/public_catalog.html:1224
+msgid "te vamos a contactar pronto para coordinar pago y entrega."
+msgstr "we'll contact you soon to arrange payment and delivery."
+
+#: templates/public_catalog.html:1225
+msgid "Ingresá un código válido"
+msgstr "Enter a valid code"
+
+#: templates/public_catalog.html:1225
+msgid "Producto quitado"
+msgstr "Product removed"
+
+#: templates/public_catalog.html:1226
+msgid "Deshacer"
+msgstr "Undo"
+
+#: templates/public_catalog.html:1226
+msgid "Ahorrás"
+msgstr "You save"
+
+#: templates/public_catalog.html:1227
+msgid "Elegí un color para continuar"
+msgstr "Choose a color to continue"
+
+#: templates/public_catalog.html:1228
+msgid "Color a confirmar"
+msgstr "Color to be confirmed"
+
+#: templates/quick_add.html:8
+msgid "Carga rápida de productos"
+msgstr "Quick product upload"
+
+#: templates/quick_add.html:271
+msgid "Pensada para cargar desde el celular apenas termines una impresión. Los datos de costos avanzados los podés completar después desde la computadora si querés."
+msgstr "Designed for uploading from your phone as soon as a print finishes. You can fill in the advanced cost details later from your computer if you want."
+
+#: templates/quick_add.html:278
+msgid "Nombre del producto"
+msgstr "Product name"
+
+#: templates/quick_add.html:279
+msgid "Ej: Maceta geométrica chica"
+msgstr "E.g. Small geometric planter"
+
+#: templates/quick_add.html:283
+msgid "Precio ($)"
+msgstr "Price ($)"
+
+#: templates/quick_add.html:284
+msgid "Ej: 4500"
+msgstr "E.g. 4500"
+
+#: templates/quick_add.html:285
+msgid "Si lo dejás vacío, se puede completar después."
+msgstr "If you leave it empty, it can be filled in later."
+
+#: templates/quick_add.html:290
+msgid "Ej: Decoración"
+msgstr "E.g. Decor"
+
+#: templates/quick_add.html:300
+msgid "Una frase corta para el catálogo (opcional)"
+msgstr "A short sentence for the catalog (optional)"
+
+#: templates/quick_add.html:304
+msgid "Fotos"
+msgstr "Photos"
+
+#: templates/quick_add.html:306
+msgid "Sacar o elegir fotos"
+msgstr "Take or choose photos"
+
+#: templates/quick_add.html:311
+msgid "Subilas ahora, tal cual salen de la galería. El resto de los datos (y reemplazar por un link definitivo) lo podés completar después desde la computadora."
+msgstr "Upload them now, straight from your gallery. You can fill in the rest (and replace them with a permanent link) later from your computer."
+
+#: templates/quick_add.html:314
+msgid "¿Preferís pegar un link en vez de subir? (Drive, OneDrive...)"
+msgstr "Prefer to paste a link instead of uploading? (Drive, OneDrive...)"
+
+#: templates/quick_add.html:315
+msgid "Pegá acá uno o más links, uno por línea"
+msgstr "Paste one or more links here, one per line"
+
+#: templates/quick_add.html:320
+msgid "Video (opcional)"
+msgstr "Video (optional)"
+
+#: templates/quick_add.html:321
+msgid "Link de Drive o YouTube"
+msgstr "Drive or YouTube link"
+
+#: templates/quick_add.html:322
+msgid "Va a aparecer con un botón de \"Ver video\" en la tarjeta del producto."
+msgstr "It will show a \"Watch video\" button on the product card."
+
+#: templates/quick_add.html:326
+msgid "Colores disponibles (opcional)"
+msgstr "Available colors (optional)"
+
+#: templates/quick_add.html:339
+msgid "Visible en el catálogo ya"
+msgstr "Visible in the catalog right away"
+
+#: templates/quick_add.html:354
+msgid "¡Producto cargado!"
+msgstr "Product added!"
+
+#: templates/quick_add.html:357
+msgid "Cargar otro producto"
+msgstr "Add another product"
+
+#: templates/quick_add.html:359
+msgid "Ir al panel completo"
+msgstr "Go to the full panel"
+
+#: templates/quick_add.html:390
+msgid "Subiendo fotos..."
+msgstr "Uploading photos..."
+
+#: templates/quick_add.html:428
+msgid "No se pudo subir la foto."
+msgstr "Couldn't upload the photo."
+
+#: templates/quick_add.html:432
+msgid "Error al subir la foto: "
+msgstr "Error uploading photo: "
+
+#: templates/quick_add.html:452
+msgid "Poné al menos el nombre del producto."
+msgstr "Enter at least the product name."
+
+#: templates/quick_add.html:457
+msgid "Esperá a que terminen de subir las fotos."
+msgstr "Wait for the photos to finish uploading."
+
+#: templates/quick_add.html:480
+msgid "Guardando..."
+msgstr "Saving..."
+
+#: templates/quick_add.html:490
+msgid "ya está guardado."
+msgstr "is already saved."
+
+#: templates/quick_add.html:495
+msgid "No se pudo guardar el producto. Probá de nuevo."
+msgstr "Couldn't save the product. Please try again."
+
+#: templates/quick_add.html:498
+msgid "Error de conexión: "
+msgstr "Connection error: "
+
+#: templates/quote_request.html:8 templates/quote_request.html:13
+msgid "Presupuesto a medida"
+msgstr "Custom quote"
+
+#: templates/quote_request.html:9
+msgid "Pedí presupuesto para una pieza impresa en 3D a medida. Subí tu archivo STL, una foto o describí lo que necesitás."
+msgstr "Get a quote for a custom 3D printed part. Upload your STL file, a photo or describe what you need."
+
+#: templates/quote_request.html:14
+msgid "Subí tu archivo o contanos tu idea y te pasamos presupuesto sin compromiso."
+msgstr "Upload your file or tell us your idea and we'll send you a no-obligation quote."
+
+#: templates/quote_request.html:84
+msgid "Volver al catálogo"
+msgstr "Back to catalog"
+
+#: templates/quote_request.html:91
+msgid "Contanos tu idea,"
+msgstr "Tell us your idea,"
+
+#: templates/quote_request.html:91
+msgid "la imprimimos."
+msgstr "we'll print it."
+
+#: templates/quote_request.html:92
+msgid "Repuestos, regalos personalizados, prototipos o producción en cantidad. Mandanos el archivo o una descripción y te respondemos con el presupuesto."
+msgstr "Spare parts, personalized gifts, prototypes or bulk production. Send us the file or a description and we'll reply with a quote."
+
+#: templates/quote_request.html:94
+msgid "Completá el formulario"
+msgstr "Fill in the form"
+
+#: templates/quote_request.html:94
+msgid "Con archivo, foto, link o solo una descripción."
+msgstr "With a file, photo, link or just a description."
+
+#: templates/quote_request.html:95
+msgid "Revisamos tu pieza"
+msgstr "We review your part"
+
+#: templates/quote_request.html:95
+msgid "Calculamos material, tiempo de impresión y terminación."
+msgstr "We calculate material, print time and finishing."
+
+#: templates/quote_request.html:96
+msgid "Te pasamos el precio"
+msgstr "We send you the price"
+
+#: templates/quote_request.html:96
+msgid "Sin compromiso. Si te sirve, arrancamos a imprimir."
+msgstr "No obligation. If it works for you, we start printing."
+
+#: templates/quote_request.html:104
+msgid "Los campos con"
+msgstr "Fields marked with"
+
+#: templates/quote_request.html:104
+msgid "son obligatorios."
+msgstr "are required."
+
+#: templates/quote_request.html:112
+msgid "Ej: Martín"
+msgstr "E.g. Martin"
+
+#: templates/quote_request.html:124
+msgid "¿Qué pieza necesitás?"
+msgstr "What part do you need?"
+
+#: templates/quote_request.html:125
+msgid "Ej: Soporte para auriculares, unos 15 cm de alto, en negro mate..."
+msgstr "E.g. Headphone stand, about 15 cm tall, matte black..."
+
+#: templates/quote_request.html:126
+msgid "Medidas aproximadas, color, uso que le vas a dar: todo suma."
+msgstr "Approximate size, color, what you'll use it for: everything helps."
+
+#: templates/quote_request.html:137
+msgid "Archivo"
+msgstr "File"
+
+#: templates/quote_request.html:140 templates/quote_request.html:182
+msgid "Arrastrá tu archivo o tocá para elegirlo"
+msgstr "Drag your file here or tap to choose it"
+
+#: templates/quote_request.html:141 templates/quote_request.html:183
+msgid "STL, OBJ, 3MF, STEP, foto o PDF · hasta 20 MB"
+msgstr "STL, OBJ, 3MF, STEP, photo or PDF · up to 20 MB"
+
+#: templates/quote_request.html:142
+msgid "Quitar archivo"
+msgstr "Remove file"
+
+#: templates/quote_request.html:147 templates/quote_requests.html:71
+msgid "Link de referencia"
+msgstr "Reference link"
+
+#: templates/quote_request.html:148
+msgid "Drive, Thingiverse, Printables..."
+msgstr "Drive, Thingiverse, Printables..."
+
+#: templates/quote_request.html:149
+msgid "Útil si tu archivo pesa más de 20 MB o tenés varias fotos."
+msgstr "Useful if your file is over 20 MB or you have several photos."
+
+#: templates/quote_request.html:154
+msgid "Enviar pedido de presupuesto"
+msgstr "Send quote request"
+
+#: templates/quote_request.html:155
+msgid "Usamos tus datos solo para responderte."
+msgstr "We only use your details to reply to you."
+
+#: templates/quote_request.html:161
+msgid "¡Listo, lo recibimos!"
+msgstr "Done, we got it!"
+
+#: templates/quote_request.html:162
+msgid "Vamos a revisar tu pedido y te contactamos con el presupuesto lo antes posible."
+msgstr "We'll review your request and contact you with a quote as soon as possible."
+
+#: templates/quote_request.html:165
+msgid "¡Hola! Te acabo de mandar un pedido de presupuesto desde la web."
+msgstr "Hi! I just sent you a quote request from the website."
+
+#: templates/quote_request.html:165
+msgid "Seguir la charla por WhatsApp"
+msgstr "Continue the chat on WhatsApp"
+
+#: templates/quote_request.html:167
+msgid "Ver el catálogo"
+msgstr "View the catalog"
+
+#: templates/quote_request.html:184
+msgid "Completá tu nombre."
+msgstr "Enter your name."
+
+#: templates/quote_request.html:184
+msgid "Necesitamos un teléfono para contactarte."
+msgstr "We need a phone number to contact you."
+
+#: templates/quote_request.html:185
+msgid "Contanos brevemente qué pieza necesitás."
+msgstr "Briefly tell us what part you need."
+
+#: templates/quote_request.html:185
+msgid "El archivo supera los 20 MB. Podés compartirlo con un link."
+msgstr "The file is over 20 MB. You can share it with a link."
+
+#: templates/quote_request.html:186
+msgid "No se pudo enviar. Probá de nuevo."
+msgstr "Couldn't send. Please try again."
+
+#: templates/quote_request.html:186
+msgid "Error de conexión. Revisá tu internet y probá de nuevo."
+msgstr "Connection error. Check your internet and try again."
+
+#: templates/quote_requests.html:4
+msgid "Cotizaciones a medida"
+msgstr "Custom quotes"
+
+#: templates/quote_requests.html:37
+msgid "Todas"
+msgstr "All"
+
+#: templates/quote_requests.html:38
+msgid "Nuevas"
+msgstr "New"
+
+#: templates/quote_requests.html:39
+msgid "Cotizadas"
+msgstr "Quoted"
+
+#: templates/quote_requests.html:40
+msgid "Rechazadas"
+msgstr "Rejected"
+
+#: templates/quote_requests.html:44
+msgid "Todavía no llegaron pedidos de presupuesto"
+msgstr "No quote requests yet"
+
+#: templates/quote_requests.html:44
+msgid "Cuando alguien complete el formulario de \"Pedir a medida\" del catálogo, aparece acá."
+msgstr "When someone fills in the \"Custom order\" form in the catalog, it shows up here."
+
+#: templates/quote_requests.html:44
+msgid "Ver el formulario"
+msgstr "View the form"
+
+#: templates/quote_requests.html:55
+msgid "unidad"
+msgstr "unit"
+
+#: templates/quote_requests.html:69
+msgid "Archivo adjunto"
+msgstr "Attached file"
+
+#: templates/quote_requests.html:98
+msgid "Cotización"
+msgstr "Quote"
+
+#: templates/quote_requests.html:103
+msgid "¿Eliminar esta solicitud? También se borra el archivo adjunto."
+msgstr "Delete this request? The attached file will also be deleted."
+
+#: templates/quote_requests.html:106
+msgid "Solicitud eliminada"
+msgstr "Request deleted"
+
+#: templates/reports.html:20
+msgid "Período anterior"
+msgstr "Previous period"
+
+#: templates/reports.html:22
+msgid "Período siguiente"
+msgstr "Next period"
+
+#: templates/reports.html:25
+msgid "Día"
+msgstr "Day"
+
+#: templates/reports.html:26
+msgid "Semana"
+msgstr "Week"
+
+#: templates/reports.html:27
+msgid "Mes"
+msgstr "Month"
+
+#: templates/reports.html:29
+msgid "Fecha de referencia"
+msgstr "Reference date"
+
+#: templates/reports.html:30
+msgid "Exportar CSV"
+msgstr "Export CSV"
+
+#: templates/reports.html:35
+msgid "Ganancia estimada"
+msgstr "Estimated profit"
+
+#: templates/reports.html:35
+msgid "Precio de venta − costo de producción"
+msgstr "Sale price − production cost"
+
+#: templates/reports.html:37
+msgid "Unidades vendidas"
+msgstr "Units sold"
+
+#: templates/reports.html:37
+msgid "Piezas entregadas o en curso"
+msgstr "Pieces delivered or in progress"
+
+#: templates/reports.html:43
+msgid "Ingresos por día"
+msgstr "Revenue per day"
+
+#: templates/reports.html:56
+msgid "Detalle de ventas"
+msgstr "Sales details"
+
+#: templates/reports.html:60
+msgid "Unid."
+msgstr "Units"
+
+#: templates/reports.html:93
+msgid "No se pudo cargar el reporte"
+msgstr "Couldn't load the report"
+
+#: templates/reports.html:103
+msgid "de margen"
+msgstr "margin"
+
+#: templates/reports.html:103
+msgid "Sin ventas en el período"
+msgstr "No sales in this period"
+
+#: templates/reports.html:123
+msgid "ventas"
+msgstr "sales"
+
+#: templates/reports.html:127
+msgid "Sin ventas en este período"
+msgstr "No sales in this period"
+
+#: templates/reports.html:127
+msgid "Probá con otro rango de fechas."
+msgstr "Try another date range."
+
+#: templates/sales.html:3
+msgid "Ventas - Gestión de Taller 3D"
+msgstr "Sales - 3D Workshop Management"
+
+#: templates/sales.html:5
+msgid "Gestión de Ventas y Órdenes"
+msgstr "Sales and Orders Management"
+
+#: templates/sales.html:14
+msgid "Crear Nueva Orden"
+msgstr "Create New Order"
+
+#: templates/sales.html:24
+msgid "Seleccionar Cliente o Crear Nuevo"
+msgstr "Select Customer or Create New"
+
+#: templates/sales.html:26
+msgid "-- Nuevo Cliente --"
+msgstr "-- New Customer --"
+
+#: templates/sales.html:35
+msgid "Nombre del Cliente"
+msgstr "Customer Name"
+
+#: templates/sales.html:36
+msgid "Opcional - se autocompleta si selecciona"
+msgstr "Optional - auto-completes if selected"
+
+#: templates/sales.html:45
+msgid "Canal de Venta"
+msgstr "Sales Channel"
+
+#: templates/sales.html:47
+msgid "Local"
+msgstr "Local"
+
+#: templates/sales.html:48
+msgid "Instagram"
+msgstr "Instagram"
+
+#: templates/sales.html:49
+msgid "Web"
+msgstr "Web"
+
+#: templates/sales.html:50
+msgid "WhatsApp"
+msgstr "WhatsApp"
+
+#: templates/sales.html:56
+msgid "Método de Pago"
+msgstr "Payment Method"
+
+#: templates/sales.html:58
+msgid "Cash"
+msgstr "Cash"
+
+#: templates/sales.html:59
+msgid "Transfer"
+msgstr "Transfer"
+
+#: templates/sales.html:60
+msgid "Mercado Pago"
+msgstr "Mercado Pago"
+
+#: templates/sales.html:61
+msgid "Tarjeta"
+msgstr "Credit Card"
+
+#: templates/sales.html:67
+msgid "Comisión de Plataforma (%)"
+msgstr "Platform Fee (%)"
+
+#: templates/sales.html:73
+msgid "Monto Total Facturado"
+msgstr "Total Amount Billed"
+
+#: templates/sales.html:82
+msgid "Ítems de la Orden"
+msgstr "Order Items"
+
+#: templates/sales.html:89
+msgid "Costo de Producción"
+msgstr "Production Cost"
+
+#: templates/sales.html:90
+msgid "Precio Sugerido"
+msgstr "Suggested Price"
+
+#: templates/sales.html:91
+msgid "Precio Final (Unitario)"
+msgstr "Final Price (Unit)"
+
+#: templates/sales.html:92
+msgid "Total Línea"
+msgstr "Line Total"
+
+#: templates/sales.html:94
+msgid "Agregar Ítem"
+msgstr "Add Item"
+
+#: templates/sales.html:102
+msgid "-- Seleccionar --"
+msgstr "-- Select --"
+
+#: templates/sales.html:183
+msgid "Ítems"
+msgstr "Items"
+
+#: templates/sales.html:184
+msgid "Facturado"
+msgstr "Billed"
+
+#: templates/sales.html:188
+msgid "Cambiar estado"
+msgstr "Change status"
+
+#: templates/setup.html:6
+msgid "Configuración inicial"
+msgstr "Initial setup"
+
+#: templates/setup.html:31
+msgid "¡Bienvenido!"
+msgstr "Welcome!"
+
+#: templates/setup.html:32
+msgid "Creá tu usuario administrador para empezar a usar el panel."
+msgstr "Create your admin user to start using the panel."
+
+#: templates/setup.html:40
+msgid "Repetí la contraseña"
+msgstr "Repeat the password"
+
+#: templates/setup.html:41
+msgid "Crear y entrar"
+msgstr "Create and sign in"
+
+#: templates/track_order.html:8
+msgid "Seguimiento de pedido"
+msgstr "Order tracking"
+
+#: templates/track_order.html:103
+msgid "No encontramos ese código"
+msgstr "We couldn't find that code"
+
+#: templates/track_order.html:104
+msgid "Revisá el link o el código que recibiste al hacer tu pedido y probá de nuevo."
+msgstr "Check the link or code you got when you placed your order and try again."
+
+#: templates/track_order.html:116
+msgid "Registramos tu pedido. Te vamos a contactar para confirmarlo."
+msgstr "We've registered your order. We'll contact you to confirm it."
+
+#: templates/track_order.html:117
+msgid "Está anotado para imprimirse pronto."
+msgstr "It's queued to be printed soon."
+
+#: templates/track_order.html:118
+msgid "¡Tu pedido se está imprimiendo ahora mismo!"
+msgstr "Your order is being printed right now!"
+
+#: templates/track_order.html:119
+msgid "Ya está listo: coordinamos la entrega o el retiro."
+msgstr "It's ready: we'll arrange delivery or pickup."
+
+#: templates/track_order.html:120
+msgid "Pedido entregado. ¡Gracias por tu compra!"
+msgstr "Order delivered. Thanks for your purchase!"
+
+#: templates/track_order.html:125
+msgid "Acá podés ver en qué etapa está tu pedido."
+msgstr "Here you can see what stage your order is at."
+
+#: templates/track_order.html:126
+msgid "Copiar link"
+msgstr "Copy link"
+
+#: templates/track_order.html:131
+msgid "Este pedido fue cancelado"
+msgstr "This order was cancelled"
+
+#: templates/track_order.html:131
+msgid "Si creés que es un error, escribinos."
+msgstr "If you think this is a mistake, message us."
+
+#: templates/track_order.html:136
+msgid "Estado actual"
+msgstr "Current status"
+
+#: templates/track_order.html:138
+msgid "Pedido realizado el"
+msgstr "Order placed on"
+
+#: templates/track_order.html:142
+msgid "Paso"
+msgstr "Step"
+
+#: templates/track_order.html:156
+msgid "Tu pedido"
+msgstr "Your order"
+
+#: templates/track_order.html:165
+msgid "¡Hola! Quería consultar por mi pedido #"
+msgstr "Hi! I'd like to ask about my order #"
+
+#: templates/track_order.html:167
+msgid "Seguir viendo el catálogo"
+msgstr "Keep browsing the catalog"
+
+#: templates/user_management.html:33
+msgid "vos"
+msgstr "you"
+
+#: templates/user_management.html:34
+msgid "Desde el"
+msgstr "Since"
+
+#: templates/user_management.html:36
+msgid "Admin"
+msgstr "Admin"
+
+#: templates/user_management.html:36 templates/user_management.html:51
+#: templates/user_management.html:76
+msgid "Vendedor"
+msgstr "Seller"
+
+#: templates/user_management.html:46
+msgid "Agregar usuario"
+msgstr "Add user"
+
+#: templates/user_management.html:50 templates/user_management.html:77
+msgid "Administrador"
+msgstr "Administrator"
+
+#: templates/user_management.html:50
+msgid "Acceso completo, incluida la configuración del negocio y la gestión de usuarios."
+msgstr "Full access, including business settings and user management."
+
+#: templates/user_management.html:51
+msgid "Carga ventas, productos, gastos y gestiona pedidos. No ve Configuración ni Usuarios."
+msgstr "Records sales, products and expenses and manages orders. Can't see Settings or Users."
+
+#: templates/user_management.html:58 templates/user_management.html:102
+msgid "Nuevo usuario"
+msgstr "New user"
+
+#: templates/user_management.html:71 templates/user_management.html:103
+msgid "Mínimo 6 caracteres."
+msgstr "At least 6 characters."
+
+#: templates/user_management.html:74
+msgid "Rol"
+msgstr "Role"
+
+#: templates/user_management.html:113
+msgid "Editar usuario"
+msgstr "Edit user"
+
+#: templates/user_management.html:114
+msgid "Dejala vacía para no cambiarla."
+msgstr "Leave it empty to keep it unchanged."
+
+#: templates/user_management.html:121
+msgid "Poné un nombre de usuario"
+msgstr "Enter a username"
+
+#: templates/user_management.html:122
+msgid "La contraseña tiene que tener al menos 6 caracteres"
+msgstr "Password must be at least 6 characters"
+
+#: templates/user_management.html:124
+msgid "Usuario guardado"
+msgstr "User saved"
+
+#: templates/user_management.html:128
+msgid "¿Eliminar a"
+msgstr "Delete"
+
+#: templates/user_management.html:128
+msgid "Esta acción no se puede deshacer."
+msgstr "This action cannot be undone."
+
+#: templates/user_management.html:130
+msgid "Usuario eliminado"
+msgstr "User deleted"
+
+#~ msgid "Insumos"
+#~ msgstr "Supplies"
+
+#~ msgid "Luz"
+#~ msgstr "Light"
+
+#~ msgid "Podés indicar el color en los comentarios"
+#~ msgstr "You can mention the color in the comments"
+
+#~ msgid "Precio sugerido"
+#~ msgstr "Suggested Price"
+
+#~ msgid "Productos y materiales"
+#~ msgstr "Products & materials"
+
+#~ msgid "Tiempo impresión"
+#~ msgstr "Print Time"
+
+#~ msgid "Tiempo post-proceso"
+#~ msgstr "Post-Processing Time"
+

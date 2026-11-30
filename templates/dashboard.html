@@ -1,309 +1,291 @@
 {% extends "layout.html" %}
 
-{% block title %}{{ _('Panel Principal - Taller de Impresión 3D') }}{% endblock %}
-{% block page_title %}{{ _('Panel Principal') }}{% endblock %}
+{% block title %}{{ _('Panel principal') }}{% endblock %}
+{% block page_title %}{{ _('Panel principal') }}{% endblock %}
+
+{% set status_labels = {'Pending': _('Pendiente'), 'In Production': _('En producción'), 'Ready': _('Listo'), 'Delivered': _('Entregado'), 'Cancelled': _('Cancelado')} %}
+{% set status_badges = {'Pending': 'bg-warning', 'In Production': 'bg-primary', 'Ready': 'bg-info', 'Delivered': 'bg-success', 'Cancelled': 'bg-secondary'} %}
+{% set months_es = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'] if current_lang == 'es' else ['January','February','March','April','May','June','July','August','September','October','November','December'] %}
+
+{% block extra_css %}
+<style>
+    .greet { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+    .greet h2 { font-size: 26px; margin: 0; }
+    .greet p { color: var(--muted); margin: 4px 0 0; }
+    .greet .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .attention { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; }
+    .attention a { display: inline-flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); font-size: 13.5px; font-weight: 600; box-shadow: var(--shadow-xs); transition: border-color .15s, transform .15s; }
+    .attention a:hover { border-color: var(--line-2); transform: translateY(-1px); color: var(--ink); }
+    .attention .n { min-width: 26px; height: 26px; border-radius: 8px; display: inline-grid; place-items: center; font-size: 12.5px; font-weight: 700; }
+    .attention .n.violet { background: var(--accent-soft); color: var(--accent-ink); }
+    .attention .n.amber { background: var(--warning-soft); color: var(--warning-ink); }
+    .attention .n.red { background: var(--danger-soft); color: var(--danger-ink); }
+    .attention .n.cyan { background: var(--info-soft); color: var(--info-ink); }
+    .card-head-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; }
+    .card-sub { font-size: 12.5px; color: var(--faint); font-weight: 500; font-family: var(--body); letter-spacing: 0; }
+    .legend-inline { display: flex; gap: 14px; font-size: 12.5px; color: var(--muted); }
+    .legend-inline span { display: inline-flex; align-items: center; gap: 6px; }
+    .stock-row { padding: 12px 20px; border-top: 1px solid var(--line); }
+    .stock-row:first-child { border-top: 0; }
+    .stock-row .top { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; margin-bottom: 7px; }
+    .stock-row .top strong { color: var(--ink); font-weight: 600; }
+    .stock-row .top span { color: var(--faint); font-variant-numeric: tabular-nums; }
+    .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; vertical-align: 0; border: 1px solid rgba(0,0,0,.08); }
+    .donut-wrap { display: grid; grid-template-columns: 200px 1fr; gap: 20px; align-items: center; }
+    .donut-legend { display: grid; gap: 8px; }
+    .donut-legend div { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+    .donut-legend .name { flex: 1; color: var(--ink); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .donut-legend .val { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .donut-center { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; pointer-events: none; }
+    .donut-center strong { display: block; font-family: var(--display); font-size: 20px; color: var(--ink); }
+    .donut-center span { font-size: 11.5px; color: var(--faint); }
+    .cost-table td { padding: 9px 0 !important; border-bottom: 1px solid var(--line); }
+    .cost-table tr:last-child td { border-bottom: 0; font-weight: 700; color: var(--ink); }
+    @media (max-width: 640px) { .donut-wrap { grid-template-columns: 1fr; } .donut-wrap .chart-box { max-width: 220px; margin: 0 auto; } }
+</style>
+{% endblock %}
 
 {% block content %}
-<!-- KPIs Row -->
-<div class="row">
-    <!-- Monthly Revenue -->
-    <div class="col-lg-3 col-6">
-        <div class="small-box bg-info">
-            <div class="inner">
-                <h3>${{ '%.2f'|format(monthly_revenue) }}</h3>
-                <p>{{ _('Ingresos del Mes') }}</p>
-            </div>
-            <div class="icon">
-                <i class="fas fa-dollar-sign"></i>
-            </div>
-            <a href="{{ url_for('main.sales') }}" class="small-box-footer">
-                {{ _('More info') }} <i class="fas fa-arrow-circle-right"></i>
-            </a>
-        </div>
+<div class="greet">
+    <div>
+        <h2>{{ _('Hola') }}, {{ current_user.username }} 👋</h2>
+        <p>{{ _('Así viene') }} {{ months_es[now.month - 1] }} {{ now.year }}. {{ _('Datos actualizados al') }} {{ now.strftime('%d/%m') }}.</p>
     </div>
-    
-    <!-- Monthly Growth -->
-    <div class="col-lg-3 col-6">
-        <div class="small-box {% if monthly_growth >= 0 %}bg-success{% else %}bg-danger{% endif %}">
-            <div class="inner">
-                <h3>{% if monthly_growth >= 0 %}+{% endif %}{{ '%.1f'|format(monthly_growth) }}%</h3>
-                <p>{{ _('Crecimiento Mensual') }}</p>
-            </div>
-            <div class="icon">
-                <i class="fas fa-chart-line"></i>
-            </div>
-            <a href="{{ url_for('main.sales') }}" class="small-box-footer">
-                {{ _('More info') }} <i class="fas fa-arrow-circle-right"></i>
-            </a>
-        </div>
-    </div>
-    
-    <!-- Monthly Expenses -->
-    <div class="col-lg-3 col-6">
-        <div class="small-box bg-danger">
-            <div class="inner">
-                <h3>${{ '%.2f'|format(monthly_expenses) }}</h3>
-                <p>{{ _('Egresos del Mes') }}</p>
-            </div>
-            <div class="icon">
-                <i class="fas fa-money-bill-wave"></i>
-            </div>
-            <a href="{{ url_for('main.config_page') }}" class="small-box-footer">
-                {{ _('More info') }} <i class="fas fa-arrow-circle-right"></i>
-            </a>
-        </div>
-    </div>
-    
-    <!-- Net Profit -->
-    <div class="col-lg-3 col-6">
-        <div class="small-box bg-success">
-            <div class="inner">
-                <h3>${{ '%.2f'|format(monthly_profit) }}</h3>
-                <p>{{ _('Ganancia Real (Ingresos - Gastos)') }}</p>
-            </div>
-            <div class="icon">
-                <i class="fas fa-chart-pie"></i>
-            </div>
-            <a href="{{ url_for('main.sales') }}" class="small-box-footer">
-                {{ _('More info') }} <i class="fas fa-arrow-circle-right"></i>
-            </a>
-        </div>
+    <div class="actions">
+        <a href="{{ url_for('main.sales') }}" class="btn btn-secondary"><i class="fas fa-cash-register"></i> {{ _('Registrar venta') }}</a>
+        <a href="{{ url_for('main.reports') }}" class="btn btn-secondary"><i class="fas fa-file-arrow-down"></i> {{ _('Reportes') }}</a>
     </div>
 </div>
 
-<!-- Second KPIs Row -->
-<div class="row mt-3">
-    <!-- Filament Stock -->
-    <div class="col-lg-3 col-6">
-        <div class="small-box bg-warning">
-            <div class="inner">
-                <h3>{{ '%.1f'|format(total_filament_kg) }}<sup style="font-size:20px">kg</sup></h3>
-                <p>{{ _('Total Filamento en Stock') }}</p>
-            </div>
-            <div class="icon">
-                <i class="fas fa-boxes"></i>
-            </div>
-            <a href="{{ url_for('main.inventory') }}" class="small-box-footer">
-                {{ _('More info') }} <i class="fas fa-arrow-circle-right"></i>
-            </a>
-        </div>
-    </div>
-    
-    <!-- Active Alerts -->
-    <div class="col-lg-3 col-6">
-        <div class="small-box bg-danger">
-            <div class="inner">
-                <h3>{{ total_alerts }}</h3>
-                <p>{{ _('Alertas Activas') }}</p>
-            </div>
-            <div class="icon">
-                <i class="fas fa-exclamation-triangle"></i>
-            </div>
-            <a href="{{ url_for('main.inventory') }}" class="small-box-footer">
-                {% if low_stock_count > 0 %}{{ low_stock_count }} {{ _('stock bajo') }} {% endif %}
-                {% if maintenance_count > 0 %}{{ maintenance_count }} {{ _('mantenimiento necesario') }}{% endif %}
-                <i class="fas fa-arrow-circle-right"></i>
-            </a>
-        </div>
-    </div>
-    
-    <!-- Total Orders -->
-    <div class="col-lg-3 col-6">
-        <div class="small-box bg-info">
-            <div class="inner">
-                <h3>{{ total_orders }}</h3>
-                <p>{{ _('Órdenes del Mes') }}</p>
-            </div>
-            <div class="icon">
-                <i class="fas fa-shopping-cart"></i>
-            </div>
-            <a href="{{ url_for('main.sales') }}" class="small-box-footer">
-                {{ _('More info') }} <i class="fas fa-arrow-circle-right"></i>
-            </a>
-        </div>
-    </div>
-    
-    <!-- Average Order Value -->
-    <div class="col-lg-3 col-6">
-        <div class="small-box bg-success">
-            <div class="inner">
-                <h3>${{ '%.2f'|format(average_order_value) }}</h3>
-                <p>{{ _('Valor Promedio de Orden') }}</p>
-            </div>
-            <div class="icon">
-                <i class="fas fa-receipt"></i>
-            </div>
-            <a href="{{ url_for('main.sales') }}" class="small-box-footer">
-                {{ _('More info') }} <i class="fas fa-arrow-circle-right"></i>
-            </a>
-        </div>
-    </div>
-</div>
-
-<!-- Low Stock Alerts Row -->
-{% if low_stock_materials %}
-<div class="row">
-    <div class="col-lg-12">
-        <div class="card card-danger">
-            <div class="card-header">
-                <h3 class="card-title">
-                    <i class="fas fa-exclamation-triangle"></i> Alertas de Stock Bajo
-                </h3>
-            </div>
-            <div class="card-body">
-                <div class="row">
-                    {% for material in low_stock_materials %}
-                    <div class="col-md-4">
-                        <div class="alert alert-warning">
-                            <strong>{{ material.brand }} {{ material.color }}</strong><br>
-                            <small>Stock: {{ material.current_weight }}g ({{ '%.1f'|format(material.remaining_percent) }}%)</small>
-                            <br>
-                            <a href="{{ url_for('main.inventory') }}" class="btn btn-sm btn-warning mt-2">Reponer</a>
-                        </div>
-                    </div>
-                    {% endfor %}
-                </div>
-            </div>
-        </div>
-    </div>
+{% if pending_web_count or new_quotes_count or low_stock_count or maintenance_count or in_production_count %}
+<div class="attention">
+    {% if pending_web_count %}<a href="{{ url_for('main.customer_orders') }}"><span class="n violet">{{ pending_web_count }}</span>{{ _('pedidos web para confirmar') }} <i class="fas fa-arrow-right" style="font-size:11px;color:var(--faint)"></i></a>{% endif %}
+    {% if new_quotes_count %}<a href="{{ url_for('main.quote_requests_page') }}"><span class="n cyan">{{ new_quotes_count }}</span>{{ _('cotizaciones nuevas') }} <i class="fas fa-arrow-right" style="font-size:11px;color:var(--faint)"></i></a>{% endif %}
+    {% if in_production_count %}<a href="{{ url_for('main.sales') }}"><span class="n violet">{{ in_production_count }}</span>{{ _('ventas pendientes o en producción') }} <i class="fas fa-arrow-right" style="font-size:11px;color:var(--faint)"></i></a>{% endif %}
+    {% if low_stock_count %}<a href="{{ url_for('main.materials_page') }}"><span class="n amber">{{ low_stock_count }}</span>{{ _('filamentos con stock bajo') }} <i class="fas fa-arrow-right" style="font-size:11px;color:var(--faint)"></i></a>{% endif %}
+    {% if maintenance_count %}<a href="{{ url_for('main.config_page') }}"><span class="n red">{{ maintenance_count }}</span>{{ _('impresoras necesitan mantenimiento') }} <i class="fas fa-arrow-right" style="font-size:11px;color:var(--faint)"></i></a>{% endif %}
 </div>
 {% endif %}
 
-<!-- Charts Row -->
-<div class="row">
-    <!-- Revenue vs Costs Chart -->
-    <div class="col-lg-6">
-        <div class="card">
-            <div class="card-header border-0">
-                <h3 class="card-title">Ingresos vs Costos (Últimos 12 Meses)</h3>
+<!-- KPIs principales -->
+<div class="row g-3 mb-1">
+    <div class="col-xl-3 col-md-6">
+        <a href="{{ url_for('main.sales') }}" class="kpi hero">
+            <div class="kpi-top"><span class="kpi-label">{{ _('Ingresos del mes') }}</span><span class="kpi-ic"><i class="fas fa-sack-dollar"></i></span></div>
+            <div class="kpi-value">{{ monthly_revenue|money }}</div>
+            <div class="kpi-foot">
+                <span class="trend {{ 'up' if monthly_growth > 0 else ('down' if monthly_growth < 0 else 'flat') }}"><i class="fas fa-arrow-{{ 'up' if monthly_growth >= 0 else 'down' }}"></i>{{ '%.1f'|format(monthly_growth|abs) }}%</span>
+                {{ _('vs. mismo período del mes pasado') }}
             </div>
-            <div class="card-body">
-                <canvas id="revenueVsCostsChart" style="height: 300px;"></canvas>
-            </div>
+        </a>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="kpi">
+            <div class="kpi-top"><span class="kpi-label">{{ _('Ganancia neta') }}</span><span class="kpi-ic {{ 'green' if monthly_profit >= 0 else 'red' }}"><i class="fas fa-chart-pie"></i></span></div>
+            <div class="kpi-value" style="{{ 'color:var(--danger)' if monthly_profit < 0 else '' }}">{{ monthly_profit|money }}</div>
+            <div class="kpi-foot">{% if monthly_revenue > 0 %}<span class="trend {{ 'up' if monthly_profit >= 0 else 'down' }}">{{ '%.0f'|format(monthly_profit / monthly_revenue * 100) }}%</span> {{ _('margen sobre ingresos') }}{% else %}{{ _('Ingresos − costos − gastos') }}{% endif %}</div>
         </div>
     </div>
-    
-    <!-- Product Sales Chart -->
-    <div class="col-lg-6">
-        <div class="card">
-            <div class="card-header border-0">
-                <h3 class="card-title">Productos Más Vendidos (Últimos 12 Meses)</h3>
-            </div>
-            <div class="card-body">
-                <canvas id="productSalesChart" style="height: 300px;"></canvas>
-            </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="kpi">
+            <div class="kpi-top"><span class="kpi-label">{{ _('Ventas del mes') }}</span><span class="kpi-ic violet"><i class="fas fa-bag-shopping"></i></span></div>
+            <div class="kpi-value">{{ orders_count }}</div>
+            <div class="kpi-foot">{{ _('Ticket promedio') }} <strong style="color:var(--ink)">{{ average_order_value|money }}</strong></div>
         </div>
     </div>
-</div>
-
-<!-- Sales by Category Chart Row -->
-<div class="row">
-    <div class="col-lg-6">
-        <div class="card">
-            <div class="card-header border-0">
-                <h3 class="card-title">Ventas por Categoría (Últimos 12 Meses)</h3>
-            </div>
-            <div class="card-body">
-                <canvas id="salesByCategoryChart" style="height: 300px;"></canvas>
-            </div>
-        </div>
-    </div>
-    
-    <!-- Waste Trends Chart -->
-    <div class="col-lg-6">
-        <div class="card">
-            <div class="card-header">
-                <h3 class="card-title">
-                    <i class="fas fa-chart-line mr-2"></i> Tendencias de Desperdicio
-                </h3>
-            </div>
-            <div class="card-body">
-                <canvas id="chartWasteTrends" style="height: 300px;"></canvas>
-            </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="kpi">
+            <div class="kpi-top"><span class="kpi-label">{{ _('Gastos del mes') }}</span><span class="kpi-ic red"><i class="fas fa-receipt"></i></span></div>
+            <div class="kpi-value">{{ monthly_expenses|money }}</div>
+            <div class="kpi-foot">{{ _('Costo de producción') }} <strong style="color:var(--ink)">{{ monthly_costs|money }}</strong></div>
         </div>
     </div>
 </div>
 
-<!-- Weekly Sales Trends Chart Row -->
-<div class="row">
-    <div class="col-lg-12">
-        <div class="card">
+<div class="row g-3">
+    <!-- Ingresos vs costos -->
+    <div class="col-xl-8">
+        <div class="card h-100 mb-0">
             <div class="card-header border-0">
-                <h3 class="card-title">Tendencias de Ventas Semanales (Últimas 12 Semanas)</h3>
-            </div>
-            <div class="card-body">
-                <canvas id="weeklySalesTrendsChart" style="height: 300px;"></canvas>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Sales Projection Chart Row -->
-<div class="row">
-    <div class="col-lg-12">
-        <div class="card">
-            <div class="card-header border-0">
-                <h3 class="card-title">Proyección de Ventas (Basado en Últimos 6 Meses)</h3>
-            </div>
-            <div class="card-body">
-                <canvas id="salesProjectionChart" style="height: 300px;"></canvas>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Year Over Year Comparison Chart Row -->
-<div class="row">
-    <div class="col-lg-12">
-        <div class="card">
-            <div class="card-header border-0">
-                <h3 class="card-title">Comparación Año vs Año</h3>
-            </div>
-            <div class="card-body">
-                <canvas id="yearOverYearChart" style="height: 300px;"></canvas>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Product Profit Margin Chart Row -->
-<div class="row">
-    <div class="col-lg-12">
-        <div class="card">
-            <div class="card-header border-0">
-                <h3 class="card-title">Margen de Ganancia por Producto (Top 10 - Últimos 12 Meses)</h3>
-            </div>
-            <div class="card-body">
-                <canvas id="productProfitMarginChart" style="height: 300px;"></canvas>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Cost Breakdown Section -->
-<div class="row mt-4">
-    <div class="col-lg-12">
-        <div class="card">
-            <div class="card-header">
-                <h3 class="card-title">
-                    <i class="fas fa-chart-pie mr-2"></i> Desglose de Costos por Producto
-                </h3>
-            </div>
-            <div class="card-body">
-                <div class="row mb-3">
-                    <div class="col-md-4">
-                        <label for="productSelector" class="form-label">Seleccionar Producto:</label>
-                        <select id="productSelector" class="form-select">
-                            <option value="">-- Elegir un producto --</option>
-                        </select>
-                    </div>
+                <div class="card-head-row">
+                    <div><h3 class="card-title">{{ _('Ingresos vs. costos') }}</h3><div class="card-sub">{{ _('Últimos 12 meses') }}</div></div>
+                    <div class="legend-inline"><span><i class="dot" style="background:#4d5ef0"></i>{{ _('Ingresos') }}</span><span><i class="dot" style="background:#d4d7e3"></i>{{ _('Costos') }}</span></div>
                 </div>
-                
-                <div id="costBreakdownContainer" class="row">
-                    <div class="col-lg-6">
-                        <canvas id="chartCostBreakdown" style="max-height: 400px;"></canvas>
+            </div>
+            <div class="card-body pt-2"><div class="chart-box lg"><canvas id="revenueVsCostsChart"></canvas></div></div>
+        </div>
+    </div>
+    <!-- Pedidos web pendientes -->
+    <div class="col-xl-4">
+        <div class="card h-100 mb-0">
+            <div class="card-header">
+                <div class="card-head-row">
+                    <h3 class="card-title">{{ _('Pedidos web pendientes') }}</h3>
+                    <a href="{{ url_for('main.customer_orders') }}" class="btn btn-sm btn-light">{{ _('Ver todos') }}</a>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                {% if pending_web_orders %}
+                <ul class="list-clean">
+                    {% for o in pending_web_orders %}
+                    <li class="row-item">
+                        <span class="avatar" style="width:36px;height:36px;font-size:13px">{{ o.customer_name[:1] }}</span>
+                        <div class="grow">
+                            <div class="title">{{ o.customer_name }}</div>
+                            <div class="meta">#{{ o.id }} · {{ o.items|length }} {{ _('ítems') if o.items|length != 1 else _('ítem') }} · {{ o.created_at.strftime('%d/%m %H:%M') }}</div>
+                        </div>
+                        <span class="amount">{{ o.total_amount|money }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <div class="empty-state"><div class="ic"><i class="fas fa-inbox"></i></div><strong>{{ _('Todo al día') }}</strong>{{ _('No hay pedidos web esperando confirmación.') }}</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mt-0">
+    <div class="col-xl-7">
+        <div class="card h-100 mb-0">
+            <div class="card-header border-0"><div><h3 class="card-title">{{ _('Productos más vendidos') }}</h3><div class="card-sub">{{ _('Unidades · últimos 12 meses') }}</div></div></div>
+            <div class="card-body pt-2"><div class="chart-box"><canvas id="productSalesChart"></canvas></div></div>
+        </div>
+    </div>
+    <div class="col-xl-5">
+        <div class="card h-100 mb-0">
+            <div class="card-header border-0"><div><h3 class="card-title">{{ _('Ventas por categoría') }}</h3><div class="card-sub">{{ _('Facturación · últimos 12 meses') }}</div></div></div>
+            <div class="card-body pt-2">
+                <div class="donut-wrap">
+                    <div class="chart-box sm" style="height:200px"><canvas id="salesByCategoryChart"></canvas><div class="donut-center"><div><strong id="catTotal">—</strong><span>{{ _('total') }}</span></div></div></div>
+                    <div class="donut-legend" id="catLegend"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mt-0">
+    <div class="col-xl-8">
+        <div class="card h-100 mb-0">
+            <div class="card-header border-0"><div><h3 class="card-title">{{ _('Tendencia semanal') }}</h3><div class="card-sub">{{ _('Facturación de las últimas 12 semanas') }}</div></div></div>
+            <div class="card-body pt-2"><div class="chart-box"><canvas id="weeklySalesTrendsChart"></canvas></div></div>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="card h-100 mb-0">
+            <div class="card-header">
+                <div class="card-head-row">
+                    <div><h3 class="card-title">{{ _('Stock de filamento') }}</h3><div class="card-sub">{{ '%.1f'|format(total_filament_kg) }} kg {{ _('en total') }}</div></div>
+                    <a href="{{ url_for('main.materials_page') }}" class="btn btn-sm btn-light">{{ _('Gestionar') }}</a>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                {% if materials %}
+                    {% for m in materials %}
+                    {% set pct = m.remaining_percent %}
+                    <div class="stock-row">
+                        <div class="top"><strong>{{ m.brand }} {{ m.type }} · {{ m.color }}</strong><span>{{ '%.0f'|format(m.current_weight) }} g</span></div>
+                        <div class="progress"><div class="progress-bar {{ 'bg-danger' if pct < 15 else ('bg-warning' if pct < 50 else 'bg-success') }}" style="width: {{ [pct, 100]|min }}%"></div></div>
                     </div>
-                    <div class="col-lg-6">
+                    {% endfor %}
+                {% else %}
+                <div class="empty-state"><div class="ic"><i class="fas fa-layer-group"></i></div><strong>{{ _('Sin materiales cargados') }}</strong>{{ _('Cargá tus rollos para controlar el stock.') }}</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mt-0">
+    <div class="col-xl-6">
+        <div class="card h-100 mb-0">
+            <div class="card-header border-0">
+                <div class="card-head-row">
+                    <div><h3 class="card-title">{{ _('Proyección de ventas') }}</h3><div class="card-sub">{{ _('Promedio de los últimos 6 meses') }}</div></div>
+                    <div class="legend-inline"><span><i class="dot" style="background:#4d5ef0"></i>{{ _('Real') }}</span><span><i class="dot" style="background:#b95ae6"></i>{{ _('Proyectado') }}</span></div>
+                </div>
+            </div>
+            <div class="card-body pt-2"><div class="chart-box"><canvas id="salesProjectionChart"></canvas></div></div>
+        </div>
+    </div>
+    <div class="col-xl-6">
+        <div class="card h-100 mb-0">
+            <div class="card-header border-0">
+                <div class="card-head-row">
+                    <div><h3 class="card-title">{{ _('Este año vs. el anterior') }}</h3><div class="card-sub" id="yoySub">{{ _('Facturación mensual') }}</div></div>
+                    <div class="legend-inline"><span><i class="dot" style="background:#4d5ef0"></i><span id="yoyCur">{{ now.year }}</span></span><span><i class="dot" style="background:#d4d7e3"></i>{{ now.year - 1 }}</span></div>
+                </div>
+            </div>
+            <div class="card-body pt-2"><div class="chart-box"><canvas id="yearOverYearChart"></canvas></div></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mt-0">
+    <div class="col-xl-7">
+        <div class="card h-100 mb-0">
+            <div class="card-header border-0"><div><h3 class="card-title">{{ _('Rentabilidad por producto') }}</h3><div class="card-sub">{{ _('Ganancia y margen · top 10') }}</div></div></div>
+            <div class="card-body pt-2"><div class="chart-box"><canvas id="productProfitMarginChart"></canvas></div></div>
+        </div>
+    </div>
+    <div class="col-xl-5">
+        <div class="card h-100 mb-0">
+            <div class="card-header border-0"><div><h3 class="card-title">{{ _('Desperdicio de material') }}</h3><div class="card-sub">{{ _('Gramos perdidos por mes') }}</div></div></div>
+            <div class="card-body pt-2"><div class="chart-box"><canvas id="chartWasteTrends"></canvas></div></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mt-0">
+    <div class="col-xl-7">
+        <div class="card h-100 mb-0">
+            <div class="card-header">
+                <div class="card-head-row">
+                    <h3 class="card-title">{{ _('Últimas ventas') }}</h3>
+                    <a href="{{ url_for('main.sales') }}" class="btn btn-sm btn-light">{{ _('Ver todas') }}</a>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_orders %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead><tr><th>#</th><th>{{ _('Cliente') }}</th><th>{{ _('Fecha') }}</th><th>{{ _('Estado') }}</th><th class="text-end">{{ _('Total') }}</th></tr></thead>
+                        <tbody>
+                            {% for o in recent_orders %}
+                            <tr>
+                                <td class="text-muted">#{{ o.id }}</td>
+                                <td style="font-weight:600;color:var(--ink)">{{ o.customer.full_name if o.customer else _('Sin cliente') }}</td>
+                                <td class="text-muted">{{ o.date.strftime('%d/%m/%Y') }}</td>
+                                <td><span class="badge {{ status_badges.get(o.status, 'bg-secondary') }}">{{ status_labels.get(o.status, o.status) }}</span></td>
+                                <td class="text-end" style="font-weight:700">{{ (o.total_amount_billed or 0)|money }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state"><div class="ic"><i class="fas fa-cash-register"></i></div><strong>{{ _('Todavía no hay ventas') }}</strong>{{ _('Cuando registres o confirmes pedidos van a aparecer acá.') }}</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-5">
+        <div class="card h-100 mb-0">
+            <div class="card-header">
+                <div class="card-head-row">
+                    <h3 class="card-title">{{ _('Desglose de costos') }}</h3>
+                    <select id="productSelector" class="form-select form-select-sm" style="max-width:220px">
+                        <option value="">{{ _('Elegí un producto') }}</option>
+                    </select>
+                </div>
+            </div>
+            <div class="card-body">
+                <div id="costEmpty" class="empty-state" style="padding:24px 10px"><div class="ic"><i class="fas fa-calculator"></i></div><strong>{{ _('¿Cuánto cuesta hacer cada pieza?') }}</strong>{{ _('Elegí un producto para ver material, luz, amortización y mano de obra.') }}</div>
+                <div id="costBreakdownContainer" style="display:none">
+                    <div class="donut-wrap" style="grid-template-columns: 160px 1fr">
+                        <div class="chart-box" style="height:160px"><canvas id="chartCostBreakdown"></canvas></div>
                         <div id="costBreakdownTable"></div>
                     </div>
                 </div>
@@ -311,604 +293,162 @@
         </div>
     </div>
 </div>
+{% endblock %}
 
+{% block extra_js %}
 <script>
-// Initialize charts when page loads
-document.addEventListener('DOMContentLoaded', function() {
-    loadRevenueVsCostsChart();
-    loadProductSalesChart();
-    loadSalesByCategoryChart();
-    loadWeeklySalesTrendsChart();
-    loadSalesProjectionChart();
-    loadYearOverYearChart();
-    loadProductProfitMarginChart();
-    loadWasteTrendsChart();
-    loadProductSelector();
-});
+(function () {
+    const C = { accent: '#4d5ef0', accentSoft: 'rgba(77,94,240,.12)', grey: '#d4d7e3', violet: '#b95ae6', teal: '#22c3d3', green: '#13a26b', amber: '#f0a020', pink: '#ef7fd6', red: '#e0445a' };
+    const PALETTE = [C.accent, C.teal, C.violet, C.amber, C.pink, C.green, '#8d91a3', '#3542c9', '#0b7186', '#9a5b00'];
+    const compact = v => {
+        const a = Math.abs(v);
+        if (a >= 1e6) return '$ ' + (v / 1e6).toLocaleString('es-AR', { maximumFractionDigits: 1 }) + ' M';
+        if (a >= 1e3) return '$ ' + (v / 1e3).toLocaleString('es-AR', { maximumFractionDigits: 0 }) + ' k';
+        return '$ ' + v.toLocaleString('es-AR');
+    };
+    const moneyAxis = { ticks: { callback: v => compact(v), maxTicksLimit: 6 }, grid: { color: '#f0f1f5' }, beginAtZero: true };
+    const noGrid = { grid: { display: false } };
+    const moneyTip = { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${fmtMoney(ctx.parsed.y ?? ctx.parsed)}` } };
+    const MES = { Jan: 'Ene', Feb: 'Feb', Mar: 'Mar', Apr: 'Abr', May: 'May', Jun: 'Jun', Jul: 'Jul', Aug: 'Ago', Sep: 'Sep', Oct: 'Oct', Nov: 'Nov', Dec: 'Dic' };
+    const LANG = {{ current_lang|tojson }};
+    const esMonth = l => LANG === 'es' ? String(l).replace(/^([A-Z][a-z]{2})/, m => MES[m] || m) : String(l);
+    const ym = l => { const m = String(l).match(/^(\d{4})-(\d{2})$/); return m ? (LANG === 'es' ? ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'] : ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'])[+m[2] - 1] + ' ' + m[1].slice(2) : l; };
+    const get = url => fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    const gradient = (ctx, color) => { const g = ctx.createLinearGradient(0, 0, 0, ctx.canvas.clientHeight || 300); g.addColorStop(0, color.replace('1)', '.22)')); g.addColorStop(1, color.replace('1)', '0)')); return g; };
+    const emptyChart = (id, msg) => { const box = document.getElementById(id).parentElement; box.innerHTML = `<div class="empty-state" style="height:100%;display:grid;place-content:center"><div class="ic"><i class="fas fa-chart-simple"></i></div>${msg || '{{ _("Todavía no hay datos suficientes") }}'}</div>`; };
+    const allZero = arr => !arr || !arr.length || arr.every(v => !v);
 
-// Chart instances
-let chartRevenueVsCosts = null;
-let chartWasteTrends = null;
-let chartCostBreakdown = null;
-let chartProductSales = null;
-let chartSalesByCategory = null;
-let chartWeeklySalesTrends = null;
-let chartSalesProjection = null;
-let chartYearOverYear = null;
-let chartProductProfitMargin = null;
+    // Ingresos vs costos
+    get('/api/chart/revenue-vs-costs').then(d => {
+        const rev = d.datasets[0].data, cost = d.datasets[1].data;
+        if (allZero(rev) && allZero(cost)) return emptyChart('revenueVsCostsChart');
+        new Chart(document.getElementById('revenueVsCostsChart'), {
+            type: 'bar',
+            data: { labels: d.labels.map(esMonth), datasets: [
+                { label: '{{ _("Ingresos") }}', data: rev, backgroundColor: C.accent, barPercentage: .7, categoryPercentage: .7 },
+                { label: '{{ _("Costos") }}', data: cost, backgroundColor: C.grey, barPercentage: .7, categoryPercentage: .7 }
+            ] },
+            options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: moneyTip }, scales: { x: noGrid, y: moneyAxis }, interaction: { mode: 'index', intersect: false } }
+        });
+    }).catch(() => emptyChart('revenueVsCostsChart'));
 
-// Load Revenue vs Costs Chart
-function loadRevenueVsCostsChart() {
-    fetch('/api/chart/revenue-vs-costs')
-        .then(r => r.json())
-        .then(data => {
-            const canvas = document.getElementById('chartRevenueVsCosts');
-            if (!canvas) {
-                console.error('Canvas element not found: chartRevenueVsCosts');
-                return;
-            }
-            const ctx = canvas.getContext('2d');
-            if (chartRevenueVsCosts) chartRevenueVsCosts.destroy();
-            chartRevenueVsCosts = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: data.labels,
-                    datasets: [
-                        {
-                            label: 'Ingresos ($)',
-                            data: data.datasets[0].data,
-                            backgroundColor: '#28a745',
-                            borderColor: '#1e7e34',
-                            borderWidth: 1
-                        },
-                        {
-                            label: 'Costos ($)',
-                            data: data.datasets[1].data,
-                            backgroundColor: '#dc3545',
-                            borderColor: '#a71d2a',
-                            borderWidth: 1
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: true,
-                    plugins: {
-                        legend: { position: 'top' }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            title: { display: true, text: 'Monto ($)' }
-                        }
-                    }
-                }
-            });
-        })
-        .catch(err => console.error('Error loading chart:', err));
-}
+    // Productos más vendidos (barras horizontales)
+    get('/api/chart/product-sales').then(d => {
+        if (allZero(d.quantities)) return emptyChart('productSalesChart');
+        new Chart(document.getElementById('productSalesChart'), {
+            type: 'bar',
+            data: { labels: d.labels, datasets: [{ label: '{{ _("Unidades") }}', data: d.quantities, backgroundColor: d.quantities.map((_, i) => i === 0 ? C.accent : 'rgba(77,94,240,.35)'), barThickness: 16 }] },
+            options: { indexAxis: 'y', maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${c.parsed.x} {{ _("unidades") }} · ${fmtMoney(d.revenues[c.dataIndex])}` } } },
+                scales: { x: { grid: { color: '#f0f1f5' }, ticks: { precision: 0 } }, y: { grid: { display: false }, ticks: { color: '#12141f', font: { weight: '500' } } } } }
+        });
+    }).catch(() => emptyChart('productSalesChart'));
 
-// Load Product Sales Chart
-function loadProductSalesChart() {
-    fetch('/api/chart/product-sales')
-        .then(r => r.json())
-        .then(data => {
-            const canvas = document.getElementById('productSalesChart');
-            if (!canvas) {
-                console.error('Canvas element not found: productSalesChart');
-                return;
-            }
-            const ctx = canvas.getContext('2d');
-            if (chartProductSales) chartProductSales.destroy();
-            chartProductSales = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: data.labels,
-                    datasets: [{
-                        label: 'Cantidad Vendida',
-                        data: data.quantities,
-                        backgroundColor: 'rgba(54, 162, 235, 0.6)',
-                        borderColor: 'rgba(54, 162, 235, 1)',
-                        borderWidth: 1
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { position: 'top' }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            title: { display: true, text: 'Cantidad' }
-                        }
-                    }
-                }
-            });
-        })
-        .catch(err => console.error('Error loading product sales chart:', err));
-}
+    // Ventas por categoría (dona + leyenda propia)
+    get('/api/chart/sales-by-category').then(d => {
+        const total = d.revenues.reduce((a, b) => a + b, 0);
+        if (!total) return emptyChart('salesByCategoryChart');
+        document.getElementById('catTotal').textContent = compact(total);
+        document.getElementById('catLegend').innerHTML = d.labels.map((l, i) => `<div><i class="dot" style="background:${PALETTE[i % PALETTE.length]}"></i><span class="name">${l}</span><span class="val">${Math.round(d.revenues[i] / total * 100)}%</span></div>`).join('');
+        new Chart(document.getElementById('salesByCategoryChart'), {
+            type: 'doughnut',
+            data: { labels: d.labels, datasets: [{ data: d.revenues, backgroundColor: d.labels.map((_, i) => PALETTE[i % PALETTE.length]), hoverOffset: 6 }] },
+            options: { maintainAspectRatio: false, cutout: '72%', plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${c.label}: ${fmtMoney(c.parsed)}` } } } }
+        });
+    }).catch(() => emptyChart('salesByCategoryChart'));
 
-// Load Sales by Category Chart
-function loadSalesByCategoryChart() {
-    fetch('/api/chart/sales-by-category')
-        .then(r => r.json())
-        .then(data => {
-            const canvas = document.getElementById('salesByCategoryChart');
-            if (!canvas) {
-                console.error('Canvas element not found: salesByCategoryChart');
-                return;
-            }
-            const ctx = canvas.getContext('2d');
-            if (chartSalesByCategory) chartSalesByCategory.destroy();
-            chartSalesByCategory = new Chart(ctx, {
+    // Tendencia semanal
+    get('/api/chart/weekly-sales-trends').then(d => {
+        if (allZero(d.revenues)) return emptyChart('weeklySalesTrendsChart');
+        const ctx = document.getElementById('weeklySalesTrendsChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: { labels: d.labels.map(l => 'S' + String(l).split('W').pop()), datasets: [{ label: '{{ _("Facturación") }}', data: d.revenues, borderColor: C.accent, backgroundColor: gradient(ctx, 'rgba(77,94,240,1)'), fill: true, pointRadius: 3, pointBackgroundColor: '#fff', pointBorderColor: C.accent, pointBorderWidth: 2 }] },
+            options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${fmtMoney(c.parsed.y)} · ${d.quantities[c.dataIndex]} {{ _("unidades") }}` } } }, scales: { x: noGrid, y: moneyAxis }, interaction: { mode: 'index', intersect: false } }
+        });
+    }).catch(() => emptyChart('weeklySalesTrendsChart'));
+
+    // Proyección
+    get('/api/chart/sales-projection').then(d => {
+        if (allZero(d.historical_revenues)) return emptyChart('salesProjectionChart');
+        const labels = d.historical_labels.concat(d.projection_labels).map(ym);
+        const hist = d.historical_revenues.concat(d.projection_labels.map(() => null));
+        const proj = d.historical_revenues.map((v, i) => i === d.historical_revenues.length - 1 ? v : null).concat(d.projection_revenues);
+        const ctx = document.getElementById('salesProjectionChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: { labels, datasets: [
+                { label: '{{ _("Real") }}', data: hist, borderColor: C.accent, backgroundColor: gradient(ctx, 'rgba(77,94,240,1)'), fill: true, pointRadius: 3, pointBackgroundColor: '#fff', pointBorderColor: C.accent, pointBorderWidth: 2 },
+                { label: '{{ _("Proyectado") }}', data: proj, borderColor: C.violet, borderDash: [6, 5], pointRadius: 3, pointBackgroundColor: '#fff', pointBorderColor: C.violet, pointBorderWidth: 2, fill: false }
+            ] },
+            options: { maintainAspectRatio: false, spanGaps: false, plugins: { legend: { display: false }, tooltip: moneyTip }, scales: { x: noGrid, y: moneyAxis }, interaction: { mode: 'index', intersect: false } }
+        });
+    }).catch(() => emptyChart('salesProjectionChart'));
+
+    // Año vs año
+    get('/api/chart/year-over-year').then(d => {
+        if (allZero(d.current_year) && allZero(d.last_year)) return emptyChart('yearOverYearChart');
+        if (d.last_year_total > 0) {
+            const g = (d.current_year_total - d.last_year_total) / d.last_year_total * 100;
+            document.getElementById('yoySub').innerHTML = `${fmtMoney(d.current_year_total)} {{ _("en el año") }} · <span class="trend ${g >= 0 ? 'up' : 'down'}" style="height:18px;font-size:11px">${g >= 0 ? '+' : ''}${g.toFixed(0)}%</span>`;
+        }
+        new Chart(document.getElementById('yearOverYearChart'), {
+            type: 'bar',
+            data: { labels: d.months.map(m => LANG === 'es' ? m : ({ Ene: 'Jan', Abr: 'Apr', Ago: 'Aug', Dic: 'Dec' }[m] || m)), datasets: [
+                { label: '{{ now.year }}', data: d.current_year, backgroundColor: C.accent, barPercentage: .75, categoryPercentage: .7 },
+                { label: '{{ now.year - 1 }}', data: d.last_year, backgroundColor: C.grey, barPercentage: .75, categoryPercentage: .7 }
+            ] },
+            options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: moneyTip }, scales: { x: noGrid, y: moneyAxis }, interaction: { mode: 'index', intersect: false } }
+        });
+    }).catch(() => emptyChart('yearOverYearChart'));
+
+    // Rentabilidad
+    get('/api/chart/product-profit-margin').then(d => {
+        if (allZero(d.profits)) return emptyChart('productProfitMarginChart');
+        new Chart(document.getElementById('productProfitMarginChart'), {
+            type: 'bar',
+            data: { labels: d.labels, datasets: [
+                { type: 'line', label: '{{ _("Margen %") }}', data: d.margins, borderColor: C.violet, backgroundColor: C.violet, yAxisID: 'y1', pointRadius: 4, pointBackgroundColor: '#fff', pointBorderColor: C.violet, pointBorderWidth: 2, order: 0 },
+                { label: '{{ _("Ganancia") }}', data: d.profits, backgroundColor: 'rgba(34,195,211,.75)', yAxisID: 'y', barPercentage: .6, order: 1 }
+            ] },
+            options: { maintainAspectRatio: false, plugins: { legend: { position: 'top', align: 'end' }, tooltip: { callbacks: { label: c => c.dataset.yAxisID === 'y1' ? ` {{ _("Margen") }}: ${c.parsed.y.toFixed(1)}%` : ` {{ _("Ganancia") }}: ${fmtMoney(c.parsed.y)}` } } },
+                scales: { x: { grid: { display: false }, ticks: { maxRotation: 40, minRotation: 0, autoSkip: false, callback: function (v) { const l = this.getLabelForValue(v); return l.length > 14 ? l.slice(0, 13) + '…' : l; } } }, y: moneyAxis, y1: { position: 'right', min: 0, max: 100, grid: { display: false }, ticks: { callback: v => v + '%' } } },
+                interaction: { mode: 'index', intersect: false } }
+        });
+    }).catch(() => emptyChart('productProfitMarginChart'));
+
+    // Desperdicio
+    get('/api/chart/waste-trends').then(d => {
+        const data = d.datasets[0].data;
+        if (allZero(data)) return emptyChart('chartWasteTrends', '{{ _("Sin desperdicio registrado. ¡Bien ahí!") }}');
+        new Chart(document.getElementById('chartWasteTrends'), {
+            type: 'bar',
+            data: { labels: d.labels.map(esMonth), datasets: [{ label: '{{ _("Gramos") }}', data, backgroundColor: 'rgba(240,160,32,.8)', barPercentage: .55 }] },
+            options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${c.parsed.y} g` } } }, scales: { x: noGrid, y: { grid: { color: '#f0f1f5' }, beginAtZero: true, ticks: { callback: v => v + ' g' } } } }
+        });
+    }).catch(() => emptyChart('chartWasteTrends'));
+
+    // Desglose de costos por producto
+    let costChart = null;
+    const sel = document.getElementById('productSelector');
+    get('/api/products').then(list => {
+        list.forEach(p => { const o = document.createElement('option'); o.value = p.id; o.textContent = p.name; sel.appendChild(o); });
+    });
+    const LABELS = { Material: '{{ _("Material") }}', Electricity: '{{ _("Electricidad") }}', Depreciation: '{{ _("Amortización") }}', Labor: '{{ _("Mano de obra") }}', Additional: '{{ _("Adicionales") }}' };
+    sel.addEventListener('change', () => {
+        if (!sel.value) { document.getElementById('costBreakdownContainer').style.display = 'none'; document.getElementById('costEmpty').style.display = ''; return; }
+        get(`/api/chart/cost-breakdown/${sel.value}`).then(d => {
+            document.getElementById('costEmpty').style.display = 'none';
+            document.getElementById('costBreakdownContainer').style.display = '';
+            const labels = d.labels.map(l => LABELS[l] || l);
+            if (costChart) costChart.destroy();
+            costChart = new Chart(document.getElementById('chartCostBreakdown'), {
                 type: 'doughnut',
-                data: {
-                    labels: data.labels,
-                    datasets: [{
-                        label: 'Ventas por Categoría',
-                        data: data.revenues,
-                        backgroundColor: [
-                            'rgba(255, 99, 132, 0.8)',
-                            'rgba(54, 162, 235, 0.8)',
-                            'rgba(255, 206, 86, 0.8)',
-                            'rgba(75, 192, 192, 0.8)',
-                            'rgba(153, 102, 255, 0.8)',
-                            'rgba(255, 159, 64, 0.8)'
-                        ],
-                        borderColor: [
-                            'rgba(255, 99, 132, 1)',
-                            'rgba(54, 162, 235, 1)',
-                            'rgba(255, 206, 86, 1)',
-                            'rgba(75, 192, 192, 1)',
-                            'rgba(153, 102, 255, 1)',
-                            'rgba(255, 159, 64, 1)'
-                        ],
-                        borderWidth: 1
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { position: 'right' },
-                        tooltip: {
-                            callbacks: {
-                                label: function(context) {
-                                    const label = context.label || '';
-                                    const value = context.parsed || 0;
-                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
-                                    const percentage = ((value / total) * 100).toFixed(1);
-                                    return `${label}: $${value.toFixed(2)} (${percentage}%)`;
-                                }
-                            }
-                        }
-                    }
-                }
+                data: { labels, datasets: [{ data: d.data, backgroundColor: PALETTE.slice(0, d.data.length) }] },
+                options: { maintainAspectRatio: false, cutout: '66%', plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${c.label}: ${fmtMoney(c.parsed)}` } } } }
             });
-        })
-        .catch(err => console.error('Error loading sales by category chart:', err));
-}
-
-// Load Weekly Sales Trends Chart
-function loadWeeklySalesTrendsChart() {
-    fetch('/api/chart/weekly-sales-trends')
-        .then(r => r.json())
-        .then(data => {
-            const canvas = document.getElementById('weeklySalesTrendsChart');
-            if (!canvas) {
-                console.error('Canvas element not found: weeklySalesTrendsChart');
-                return;
-            }
-            const ctx = canvas.getContext('2d');
-            if (chartWeeklySalesTrends) chartWeeklySalesTrends.destroy();
-            chartWeeklySalesTrends = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: data.labels,
-                    datasets: [{
-                        label: 'Ingresos Semanales',
-                        data: data.revenues,
-                        borderColor: 'rgba(75, 192, 192, 1)',
-                        backgroundColor: 'rgba(75, 192, 192, 0.2)',
-                        fill: true,
-                        tension: 0.4
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { position: 'top' }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            title: { display: true, text: 'Ingresos ($)' }
-                        }
-                    }
-                }
-            });
-        })
-        .catch(err => console.error('Error loading weekly sales trends chart:', err));
-}
-
-// Load Sales Projection Chart
-function loadSalesProjectionChart() {
-    fetch('/api/chart/sales-projection')
-        .then(r => r.json())
-        .then(data => {
-            const canvas = document.getElementById('salesProjectionChart');
-            if (!canvas) {
-                console.error('Canvas element not found: salesProjectionChart');
-                return;
-            }
-            const ctx = canvas.getContext('2d');
-            if (chartSalesProjection) chartSalesProjection.destroy();
-            
-            // Combine historical and projection data
-            const allLabels = [...data.historical_labels, ...data.projection_labels];
-            const allRevenues = [...data.historical_revenues, ...data.projection_revenues];
-            
-            // Create dataset styling arrays
-            const backgroundColors = data.historical_revenues.map(() => 'rgba(54, 162, 235, 0.2)');
-            const borderColors = data.historical_revenues.map(() => 'rgba(54, 162, 235, 1)');
-            
-            // Add projection styling
-            const projectionCount = data.projection_revenues.length;
-            for (let i = 0; i < projectionCount; i++) {
-                backgroundColors.push('rgba(255, 99, 132, 0.2)');
-                borderColors.push('rgba(255, 99, 132, 1)');
-            }
-            
-            chartSalesProjection = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: allLabels,
-                    datasets: [{
-                        label: 'Ventas Históricas y Proyectadas',
-                        data: allRevenues,
-                        backgroundColor: backgroundColors,
-                        borderColor: borderColors,
-                        borderWidth: 2,
-                        fill: true,
-                        tension: 0.4,
-                        pointBackgroundColor: borderColors,
-                        pointRadius: 5
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { position: 'top' },
-                        tooltip: {
-                            callbacks: {
-                                label: function(context) {
-                                    const index = context.dataIndex;
-                                    const isProjection = index >= data.historical_revenues.length;
-                                    const label = isProjection ? 'Proyectado' : 'Histórico';
-                                    return `${label}: $${context.parsed.y.toFixed(2)}`;
-                                }
-                            }
-                        },
-                        annotation: {
-                            annotations: {
-                                line1: {
-                                    type: 'line',
-                                    xMin: data.historical_labels.length - 0.5,
-                                    xMax: data.historical_labels.length - 0.5,
-                                    borderColor: 'rgba(255, 99, 132, 1)',
-                                    borderWidth: 2,
-                                    borderDash: [5, 5]
-                                }
-                            }
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            title: { display: true, text: 'Ingresos ($)' }
-                        }
-                    }
-                }
-            });
-        })
-        .catch(err => console.error('Error loading sales projection chart:', err));
-}
-
-// Load Year Over Year Chart
-function loadYearOverYearChart() {
-    fetch('/api/chart/year-over-year')
-        .then(r => r.json())
-        .then(data => {
-            const canvas = document.getElementById('yearOverYearChart');
-            if (!canvas) {
-                console.error('Canvas element not found: yearOverYearChart');
-                return;
-            }
-            const ctx = canvas.getContext('2d');
-            if (chartYearOverYear) chartYearOverYear.destroy();
-            
-            const now = new Date();
-            const currentYear = now.getFullYear();
-            const lastYear = currentYear - 1;
-            
-            chartYearOverYear = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: data.months,
-                    datasets: [
-                        {
-                            label: `${lastYear}`,
-                            data: data.last_year,
-                            backgroundColor: 'rgba(201, 203, 207, 0.7)',
-                            borderColor: 'rgba(201, 203, 207, 1)',
-                            borderWidth: 1
-                        },
-                        {
-                            label: `${currentYear}`,
-                            data: data.current_year,
-                            backgroundColor: 'rgba(54, 162, 235, 0.7)',
-                            borderColor: 'rgba(54, 162, 235, 1)',
-                            borderWidth: 1
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { position: 'top' },
-                        tooltip: {
-                            callbacks: {
-                                label: function(context) {
-                                    return `${context.dataset.label}: $${context.parsed.y.toFixed(2)}`;
-                                }
-                            }
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            title: { display: true, text: 'Ingresos ($)' }
-                        }
-                    }
-                }
-            });
-        })
-        .catch(err => console.error('Error loading year over year chart:', err));
-}
-
-// Load Product Profit Margin Chart
-function loadProductProfitMarginChart() {
-    fetch('/api/chart/product-profit-margin')
-        .then(r => r.json())
-        .then(data => {
-            const canvas = document.getElementById('productProfitMarginChart');
-            if (!canvas) {
-                console.error('Canvas element not found: productProfitMarginChart');
-                return;
-            }
-            const ctx = canvas.getContext('2d');
-            if (chartProductProfitMargin) chartProductProfitMargin.destroy();
-            
-            chartProductProfitMargin = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: data.labels,
-                    datasets: [
-                        {
-                            label: 'Ganancia ($)',
-                            data: data.profits,
-                            backgroundColor: 'rgba(75, 192, 192, 0.7)',
-                            borderColor: 'rgba(75, 192, 192, 1)',
-                            borderWidth: 1,
-                            yAxisID: 'y'
-                        },
-                        {
-                            label: 'Margen (%)',
-                            data: data.margins,
-                            type: 'line',
-                            borderColor: 'rgba(255, 99, 132, 1)',
-                            backgroundColor: 'rgba(255, 99, 132, 0.2)',
-                            borderWidth: 2,
-                            yAxisID: 'y1'
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { position: 'top' },
-                        tooltip: {
-                            callbacks: {
-                                label: function(context) {
-                                    if (context.datasetIndex === 0) {
-                                        return `Ganancia: $${context.parsed.y.toFixed(2)}`;
-                                    } else {
-                                        return `Margen: ${context.parsed.y.toFixed(1)}%`;
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    scales: {
-                        y: {
-                            type: 'linear',
-                            display: true,
-                            position: 'left',
-                            title: { display: true, text: 'Ganancia ($)' },
-                            beginAtZero: true
-                        },
-                        y1: {
-                            type: 'linear',
-                            display: true,
-                            position: 'right',
-                            title: { display: true, text: 'Margen (%)' },
-                            beginAtZero: true,
-                            grid: {
-                                drawOnChartArea: false
-                            }
-                        }
-                    }
-                }
-            });
-        })
-        .catch(err => console.error('Error loading product profit margin chart:', err));
-}
-
-// Load Waste Trends Chart
-function loadWasteTrendsChart() {
-    fetch('/api/chart/waste-trends')
-        .then(r => r.json())
-        .then(data => {
-            const canvas = document.getElementById('chartWasteTrends');
-            if (!canvas) {
-                console.error('Canvas element not found: chartWasteTrends');
-                return;
-            }
-            const ctx = canvas.getContext('2d');
-            if (chartWasteTrends) chartWasteTrends.destroy();
-            chartWasteTrends = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: data.labels,
-                    datasets: data.datasets
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: true,
-                    plugins: {
-                        legend: { position: 'top' }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            title: { display: true, text: 'Desperdicio (gramos)' }
-                        }
-                    }
-                }
-            });
-        })
-        .catch(err => console.error('Error loading waste chart:', err));
-}
-
-// Load product selector
-function loadProductSelector() {
-    fetch('/api/products')
-        .then(r => r.json())
-        .then(products => {
-            const selector = document.getElementById('productSelector');
-            products.forEach(p => {
-                const option = document.createElement('option');
-                option.value = p.id;
-                option.textContent = p.name;
-                selector.appendChild(option);
-            });
-            
-            // Load first product on change
-            selector.addEventListener('change', function() {
-                if (this.value) {
-                    loadCostBreakdown(this.value);
-                }
-            });
-        })
-        .catch(err => console.error('Error loading products:', err));
-}
-
-// Load Cost Breakdown Chart
-function loadCostBreakdown(productId) {
-    fetch(`/api/chart/cost-breakdown/${productId}`)
-        .then(r => r.json())
-        .then(data => {
-            // Pie Chart
-            const canvas = document.getElementById('chartCostBreakdown');
-            if (!canvas) {
-                console.error('Canvas element not found: chartCostBreakdown');
-                return;
-            }
-            const ctx = canvas.getContext('2d');
-            if (chartCostBreakdown) chartCostBreakdown.destroy();
-            chartCostBreakdown = new Chart(ctx, {
-                type: 'doughnut',
-                data: {
-                    labels: data.labels,
-                    datasets: [{
-                        data: data.data,
-                        backgroundColor: [
-                            '#007bff', '#28a745', '#ffc107', '#dc3545', '#17a2b8'
-                        ]
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: true,
-                    plugins: {
-                        legend: { position: 'bottom' }
-                    }
-                }
-            });
-            
-            // Table
-            const table = `
-                <table class="table table-sm table-bordered">
-                    <thead class="table-light">
-                        <tr>
-                            <th>Componente</th>
-                            <th>Monto ($)</th>
-                            <th>% del Total</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${data.labels.map((label, i) => `
-                            <tr>
-                                <td>${label}</td>
-                                <td>$${data.data[i].toFixed(2)}</td>
-                                <td>${data.percentages[i].toFixed(1)}%</td>
-                            </tr>
-                        `).join('')}
-                        <tr class="fw-bold">
-                            <td>Costo Total de Producción</td>
-                            <td>$${data.total.toFixed(2)}</td>
-                            <td>100%</td>
-                        </tr>
-                    </tbody>
-                </table>
-            `;
-            document.getElementById('costBreakdownTable').innerHTML = table;
-        })
-        .catch(err => console.error('Error loading cost breakdown:', err));
-}
+            document.getElementById('costBreakdownTable').innerHTML = `<table class="table cost-table mb-0"><tbody>${labels.map((l, i) => `<tr><td><i class="dot" style="background:${PALETTE[i]};margin-right:8px"></i>${l}</td><td class="text-end text-muted">${d.percentages[i]}%</td><td class="text-end">${fmtMoney(d.data[i])}</td></tr>`).join('')}<tr><td>{{ _("Total por unidad") }}</td><td></td><td class="text-end">${fmtMoney(d.total)}</td></tr></tbody></table>`;
+        });
+    });
+})();
 </script>
-
-<style>
-.kpi-box {
-    background: white;
-    border-radius: 0.5rem;
-    padding: 1.5rem;
-    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
-    border-left: 4px solid;
-}
-
-.kpi-box.success { border-left-color: #28a745; }
-.kpi-box.info { border-left-color: #17a2b8; }
-.kpi-box.warning { border-left-color: #ffc107; }
-.kpi-box.danger { border-left-color: #dc3545; }
-
-.kpi-box .number {
-    font-size: 2.5rem;
-    font-weight: bold;
-    margin: 0.5rem 0;
-}
-
-.kpi-box .label {
-    color: #6c757d;
-    font-size: 0.875rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-}
-</style>
 {% endblock %}

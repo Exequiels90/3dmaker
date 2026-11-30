@@ -1,0 +1,44 @@
+{%- set brand = config.company_name if config and config.company_name else _('Impresión 3D') -%}
+{%- set logo = config.company_logo_url if config and config.company_logo_url else url_for('static', filename='img/logo_icon.png') -%}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ title }} · {{ brand }}</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0d18">
+<link rel="icon" href="{{ logo }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+<link href="{{ url_for('static', filename='css/public.css') }}" rel="stylesheet">
+<style>
+    .e-main { flex: 1; display: grid; place-items: center; padding: 40px 20px; text-align: center; }
+    .code { font-family: var(--display); font-size: clamp(96px, 18vw, 180px); font-weight: 800; line-height: .9; letter-spacing: -0.05em; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .e-main h1 { font-size: clamp(26px, 4vw, 36px); margin: 14px 0 10px; }
+    .e-main p { color: rgba(255,255,255,.65); max-width: 440px; margin: 0 auto 28px; font-size: 16px; }
+    .actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .btn-light { background: #fff; color: var(--ink); }
+    .btn-ghost { color: #fff; border: 1px solid rgba(255,255,255,.22); }
+    .btn-ghost:hover { background: rgba(255,255,255,.08); }
+</style>
+</head>
+<body>
+<div class="dark-shell">
+    <header class="pub-top"><div class="inner"><a href="{{ url_for('main.public_catalog') }}" class="pub-brand"><img src="{{ logo }}" alt=""><span>{{ brand }}</span></a></div></header>
+    <main class="e-main">
+        <div>
+            <div class="code">{{ code }}</div>
+            <h1>{{ title }}</h1>
+            <p>{{ message }}</p>
+            <div class="actions">
+                <a href="{{ url_for('main.public_catalog') }}" class="btn btn-light"><i class="fas fa-store"></i> {{ _('Ir al catálogo') }}</a>
+                {% if config and config.whatsapp_url %}<a href="{{ config.whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-ghost"><i class="fab fa-whatsapp"></i> {{ _('Escribinos') }}</a>{% endif %}
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

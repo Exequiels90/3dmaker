@@ -72,7 +72,8 @@ class Material(db.Model):
     purchase_cost = db.Column(db.Float, default=0.0, nullable=False)  # $ pagados por el rollo
     supplier_id = db.Column(db.Integer, db.ForeignKey('supplier.id'), nullable=True)
     purchase_date = db.Column(db.DateTime, default=datetime.utcnow)
-    
+    color_hex = db.Column(db.String(7), nullable=True)  # Muestra de color para el panel (#rrggbb)
+
     products = db.relationship('Product', backref='default_material', foreign_keys='Product.default_material_id')
 
     @property
@@ -202,6 +203,7 @@ class Product(db.Model):
     additional_costs = db.Column(db.Float, default=0.0)  # Tornillos, imanes, packaging, etc.
     image_url = db.Column(db.String(500), nullable=True)  # URL de imagen del producto
     video_url = db.Column(db.String(500), nullable=True)  # Link de video (Google Drive, YouTube o archivo directo)
+    colors_json = db.Column(db.Text, nullable=True)  # Colores disponibles (lista JSON de {name, hex})
     retail_price = db.Column(db.Float, default=0.0)  # Precio minorista (precio base)
     enable_quantity_discounts = db.Column(db.Boolean, default=True)  # Habilitar descuentos por cantidad
     quantity_discounts_json = db.Column(db.Text, nullable=True)  # Descuentos por cantidad personalizados (JSON)
@@ -309,6 +311,67 @@ class Product(db.Model):
                 pass
         
         return round(base_price * (1 - discount / 100.0), 2)
+
+    @property
+    def colors(self):
+        """Colores en los que se ofrece el producto: [{'name': 'Negro', 'hex': '#1d1d1f'}, ...]"""
+        try:
+            data = json.loads(self.colors_json or '[]')
+            return [c for c in data if isinstance(c, dict) and c.get('name')]
+        except (ValueError, TypeError):
+            return []
+
+    @property
+    def public_price(self):
+        """Precio unitario que ve el cliente en el catálogo."""
+        if self.retail_price and self.retail_price > 0:
+            return round(self.retail_price, 2)
+        return self.suggested_price or 0.0
+
+    def price_tiers(self):
+        """Escalones de precio por cantidad que aplican a este producto, listos para el catálogo.
+        Devuelve [{'min_qty': 5, 'discount': 10.0, 'unit_price': 900.0}, ...] ordenados por cantidad.
+        Usa exactamente la misma lógica que get_wholesale_price (reglas del producto y si no, las globales)."""
+        if not self.enable_quantity_discounts:
+            return []
+        thresholds = set()
+        sources = [self.quantity_discounts_json]
+        try:
+            config = GlobalConfig.get_singleton()
+            sources.append(config.wholesale_discounts_json)
+        except Exception:
+            pass
+        for raw in sources:
+            if not raw:
+                continue
+            try:
+                for rule in json.loads(raw):
+                    t = int(rule.get('threshold', 0) or 0)
+                    if t > 1 and rule.get('enabled', True):
+                        thresholds.add(t)
+            except Exception:
+                continue
+        base = self.public_price
+        tiers = []
+        last_price = base
+        for t in sorted(thresholds):
+            price = self.get_wholesale_price(t)
+            if price < last_price - 0.004:
+                tiers.append({
+                    'min_qty': t,
+                    'discount': round((1 - price / base) * 100, 1) if base else 0.0,
+                    'unit_price': price,
+                })
+                last_price = price
+        return tiers
+
+    def unit_price_for_quantity(self, quantity):
+        """Precio unitario final para una cantidad dada (respeta si el producto tiene descuentos habilitados)."""
+        price = self.public_price
+        for tier in self.price_tiers():
+            if quantity >= tier['min_qty']:
+                price = tier['unit_price']
+        return price
 
     def __repr__(self):
         return f'<Product {self.name}>'
@@ -445,6 +508,7 @@ class GlobalConfig(db.Model):
     backup_smtp_password = db.Column(db.String(200), nullable=True)  # Contraseña de aplicación de Gmail
     backup_enabled = db.Column(db.Boolean, default=False)  # Activar/desactivar backups automáticos
     backup_last_sent_at = db.Column(db.DateTime, nullable=True)  # Última vez que se envió un backup
+    customer_email_enabled = db.Column(db.Boolean, default=False)  # Avisar por email al cliente cuando cambia el estado de su pedido
 
     @classmethod
     def get_singleton(cls):
@@ -498,6 +562,7 @@ class CustomerOrder(db.Model):
     # Items de la orden (JSON con productos, cantidades y precios)
     items_json = db.Column(db.Text, nullable=False)
     total_amount = db.Column(db.Float, default=0.0, nullable=False)
+    notes = db.Column(db.Text, nullable=True)  # Comentarios del cliente (color, medida, envío...)
     
     @property
     def items(self):

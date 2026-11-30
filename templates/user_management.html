@@ -1,114 +1,87 @@
 {% extends "layout.html" %}
 
-{% block title %}{{ _('Gestión de Usuarios') }}{% endblock %}
+{% block title %}{{ _('Usuarios') }}{% endblock %}
+{% block page_title %}{{ _('Usuarios') }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .users-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+    .user-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow-xs); }
+    .user-card .top { display: flex; align-items: center; gap: 12px; }
+    .user-card .avatar { width: 46px; height: 46px; border-radius: 14px; font-size: 18px; }
+    .user-card .name { font-weight: 700; color: var(--ink); font-size: 15.5px; display: flex; align-items: center; gap: 8px; }
+    .user-card .meta { font-size: 12.5px; color: var(--faint); }
+    .user-card .actions { display: flex; gap: 8px; margin-top: auto; }
+    .user-card .actions .btn { flex: 1; }
+    .role-info { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 22px; }
+    .role-info div { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; font-size: 13px; color: var(--muted); }
+    .role-info strong { display: block; color: var(--ink); margin-bottom: 4px; }
+    .add-card { border: 1.5px dashed var(--line-2); background: transparent; box-shadow: none; align-items: center; justify-content: center; color: var(--muted); font-weight: 600; min-height: 160px; cursor: pointer; transition: border-color .15s, color .15s; }
+    .add-card:hover { border-color: var(--ink); color: var(--ink); }
+    .add-card i { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--bg); font-size: 16px; }
+    @media (max-width: 640px) { .role-info { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="content-wrapper">
-    <div class="content-header">
-        <div class="container-fluid">
-            <div class="row mb-2">
-                <div class="col-sm-6">
-                    <h1 class="m-0">{{ _('Gestión de Usuarios') }}</h1>
-                </div>
-                <div class="col-sm-6">
-                    <ol class="breadcrumb float-sm-right">
-                        <li class="breadcrumb-item"><a href="{{ url_for('main.dashboard') }}">{{ _('Inicio') }}</a></li>
-                        <li class="breadcrumb-item active">Usuarios</li>
-                    </ol>
-                </div>
+<div class="users-grid">
+    {% for user in users %}
+    <div class="user-card">
+        <div class="top">
+            <span class="avatar">{{ user.username[:1] }}</span>
+            <div style="min-width:0">
+                <div class="name">{{ user.username }}{% if user.id == current_user.id %}<span class="badge bg-light">{{ _('vos') }}</span>{% endif %}</div>
+                <div class="meta">{{ _('Desde el') }} {{ user.created_at.strftime('%d/%m/%Y') }}</div>
             </div>
+            <span class="badge {{ 'bg-primary' if user.role == 'admin' else 'bg-info' }} ms-auto">{{ _('Admin') if user.role == 'admin' else _('Vendedor') }}</span>
+        </div>
+        <div class="actions">
+            <button class="btn btn-secondary btn-sm" onclick="editUser({{ user.id }})"><i class="fas fa-pen"></i> {{ _('Editar') }}</button>
+            {% if user.id != current_user.id %}
+            <button class="btn btn-danger btn-sm" onclick="deleteUser({{ user.id }}, {{ user.username|tojson }})"><i class="fas fa-trash"></i> {{ _('Eliminar') }}</button>
+            {% endif %}
         </div>
     </div>
-
-    <section class="content">
-        <div class="container-fluid">
-            <div class="row">
-                <div class="col-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <h3 class="card-title">{{ _('Lista de Usuarios') }}</h3>
-                            <button class="btn btn-primary float-right" onclick="showAddUserModal()">
-                                <i class="fas fa-plus"></i> {{ _('Nuevo Usuario') }}
-                            </button>
-                        </div>
-                        <div class="card-body">
-                            <div class="table-responsive">
-                            <table id="usersTable" class="table table-bordered table-striped">
-                                <thead>
-                                    <tr>
-                                        <th>{{ _('ID') }}</th>
-                                        <th>{{ _('Usuario') }}</th>
-                                        <th>{{ _('Rol') }}</th>
-                                        <th>{{ _('Primer Login') }}</th>
-                                        <th>{{ _('Creado') }}</th>
-                                        <th>{{ _('Acciones') }}</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {% for user in users %}
-                                    <tr>
-                                        <td>{{ user.id }}</td>
-                                        <td>{{ user.username }}</td>
-                                        <td>
-                                            <span class="badge {% if user.role == 'admin' %}bg-danger{% else %}bg-info{% endif %}">
-                                                {{ user.role }}
-                                            </span>
-                                        </td>
-                                        <td>{{ 'Sí' if user.is_first_login else 'No' }}</td>
-                                        <td>{{ user.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
-                                        <td>
-                                            <button class="btn btn-sm btn-warning" onclick="editUser({{ user.id }})">
-                                                <i class="fas fa-edit"></i>
-                                            </button>
-                                            <button class="btn btn-sm btn-danger" onclick="deleteUser({{ user.id }})">
-                                                <i class="fas fa-trash"></i>
-                                            </button>
-                                        </td>
-                                    </tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+    {% endfor %}
+    <button type="button" class="user-card add-card" onclick="showAddUserModal()"><i class="fas fa-user-plus"></i>{{ _('Agregar usuario') }}</button>
 </div>
 
-<!-- Add/Edit User Modal -->
+<div class="role-info">
+    <div><strong><i class="fas fa-user-shield me-1" style="color:var(--accent)"></i> {{ _('Administrador') }}</strong>{{ _('Acceso completo, incluida la configuración del negocio y la gestión de usuarios.') }}</div>
+    <div><strong><i class="fas fa-user-tag me-1" style="color:var(--info)"></i> {{ _('Vendedor') }}</strong>{{ _('Carga ventas, productos, gastos y gestiona pedidos. No ve Configuración ni Usuarios.') }}</div>
+</div>
+
 <div class="modal fade" id="userModal" tabindex="-1">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="userModalTitle">Nuevo Usuario</h5>
+                <h5 class="modal-title" id="userModalTitle">{{ _('Nuevo usuario') }}</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <form id="userForm">
+                <form id="userForm" autocomplete="off">
                     <input type="hidden" id="userId">
                     <div class="form-group">
-                        <label>Usuario</label>
-                        <input type="text" id="username" class="form-control" required>
+                        <label for="username">{{ _('Usuario') }}</label>
+                        <input type="text" id="username" class="form-control" autocapitalize="none" required>
                     </div>
                     <div class="form-group">
-                        <label>Contraseña</label>
-                        <input type="password" id="password" class="form-control">
-                        <small class="text-muted">Dejar vacío para mantener la contraseña actual al editar</small>
+                        <label for="password">{{ _('Contraseña') }}</label>
+                        <input type="password" id="password" class="form-control" autocomplete="new-password" minlength="6">
+                        <small class="form-text" id="pwHint">{{ _('Mínimo 6 caracteres.') }}</small>
                     </div>
-                    <div class="form-group">
-                        <label>Rol</label>
-                        <select id="role" class="form-control">
-                            <option value="vendedor">Vendedor</option>
-                            <option value="admin">Administrador</option>
+                    <div class="form-group mb-0">
+                        <label for="role">{{ _('Rol') }}</label>
+                        <select id="role" class="form-select">
+                            <option value="vendedor">{{ _('Vendedor') }}</option>
+                            <option value="admin">{{ _('Administrador') }}</option>
                         </select>
                     </div>
                 </form>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                <button type="button" class="btn btn-primary" onclick="saveUser()">Guardar</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ _('Cancelar') }}</button>
+                <button type="button" class="btn btn-primary" onclick="saveUser()">{{ _('Guardar') }}</button>
             </div>
         </div>
     </div>
@@ -117,72 +90,45 @@
 
 {% block extra_js %}
 <script>
-$(document).ready(function() {
-    $('#usersTable').DataTable();
-});
-
+const modalEl = document.getElementById('userModal');
+async function api(url, opts) {
+    const r = await fetch(url, opts); const d = await r.json().catch(() => ({}));
+    if (!r.ok || d.success === false) throw new Error(d.error || '{{ _("Algo salió mal") }}');
+    return d;
+}
 function showAddUserModal() {
     document.getElementById('userForm').reset();
     document.getElementById('userId').value = '';
-    document.getElementById('userModalTitle').textContent = 'Nuevo Usuario';
-    document.getElementById('password').required = true;
-    new bootstrap.Modal(document.getElementById('userModal')).show();
+    document.getElementById('userModalTitle').textContent = '{{ _("Nuevo usuario") }}';
+    document.getElementById('pwHint').textContent = '{{ _("Mínimo 6 caracteres.") }}';
+    bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    setTimeout(() => document.getElementById('username').focus(), 300);
 }
-
 function editUser(userId) {
-    fetch(`/api/users/${userId}`)
-        .then(r => r.json())
-        .then(user => {
-            document.getElementById('userId').value = user.id;
-            document.getElementById('username').value = user.username;
-            document.getElementById('password').value = '';
-            document.getElementById('password').required = false;
-            document.getElementById('role').value = user.role;
-            document.getElementById('userModalTitle').textContent = 'Editar Usuario';
-            new bootstrap.Modal(document.getElementById('userModal')).show();
-        });
-}
-
-function saveUser() {
-    const userId = document.getElementById('userId').value;
-    const data = {
-        username: document.getElementById('username').value,
-        password: document.getElementById('password').value,
-        role: document.getElementById('role').value
-    };
-    
-    const url = userId ? `/api/users/${userId}` : '/api/users/create';
-    const method = userId ? 'PUT' : 'POST';
-    
-    fetch(url, {
-        method: method,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
-    })
-    .then(r => r.json())
-    .then(data => {
-        if (data.success) {
-            alert('Usuario guardado exitosamente');
-            location.reload();
-        } else {
-            alert('Error: ' + data.error);
-        }
+    fetch(`/api/users/${userId}`).then(r => r.json()).then(user => {
+        document.getElementById('userId').value = user.id;
+        document.getElementById('username').value = user.username;
+        document.getElementById('password').value = '';
+        document.getElementById('role').value = user.role;
+        document.getElementById('userModalTitle').textContent = '{{ _("Editar usuario") }}';
+        document.getElementById('pwHint').textContent = '{{ _("Dejala vacía para no cambiarla.") }}';
+        bootstrap.Modal.getOrCreateInstance(modalEl).show();
     });
 }
-
-function deleteUser(userId) {
-    if (confirm('¿Eliminar este usuario? Esta acción no se puede deshacer.')) {
-        fetch(`/api/users/${userId}`, { method: 'DELETE' })
-            .then(r => r.json())
-            .then(data => {
-                if (data.success) {
-                    alert('Usuario eliminado exitosamente');
-                    location.reload();
-                } else {
-                    alert('Error: ' + data.error);
-                }
-            });
-    }
+function saveUser() {
+    const userId = document.getElementById('userId').value;
+    const data = { username: document.getElementById('username').value.trim(), password: document.getElementById('password').value, role: document.getElementById('role').value };
+    if (!data.username) return adminToast('{{ _("Poné un nombre de usuario") }}', 'error');
+    if (!userId && data.password.length < 6) return adminToast('{{ _("La contraseña tiene que tener al menos 6 caracteres") }}', 'error');
+    api(userId ? `/api/users/${userId}` : '/api/users/create', { method: userId ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+        .then(() => { adminToast('{{ _("Usuario guardado") }}'); setTimeout(() => location.reload(), 500); })
+        .catch(err => adminToast(err.message, 'error'));
+}
+function deleteUser(userId, name) {
+    if (!confirm(`{{ _("¿Eliminar a") }} ${name}? {{ _("Esta acción no se puede deshacer.") }}`)) return;
+    api(`/api/users/${userId}`, { method: 'DELETE' })
+        .then(() => { adminToast('{{ _("Usuario eliminado") }}'); setTimeout(() => location.reload(), 500); })
+        .catch(err => adminToast(err.message, 'error'));
 }
 </script>
 {% endblock %}

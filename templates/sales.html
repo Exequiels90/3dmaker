@@ -108,10 +108,10 @@
                                             </select>
                                         </td>
                                         <td><input type="number" class="form-control form-control-sm quantity-input" value="1" min="1" required></td>
-                                        <td><span class="prod-cost">0.00</span></td>
-                                        <td><span class="suggested-price">0.00</span></td>
+                                        <td><span class="prod-cost">$ 0</span></td>
+                                        <td><span class="suggested-price">$ 0</span></td>
                                         <td><input type="number" class="form-control form-control-sm unit-price-input" value="0" min="0" step="0.01" required></td>
-                                        <td><span class="line-total">0.00</span></td>
+                                        <td><span class="line-total">$ 0</span></td>
                                         <td><button type="button" class="btn btn-sm btn-danger remove-row">
                                             <i class="fas fa-trash"></i>
                                         </button></td>
@@ -177,15 +177,15 @@
                 <table id="salesTable" class="table table-striped table-hover">
                     <thead class="table-light">
                         <tr>
-                            <th>ID Orden</th>
-                            <th>Cliente</th>
-                            <th>Fecha</th>
-                            <th>Ítems</th>
-                            <th>Monto Facturado</th>
-                            <th>Costo de Producción</th>
-                            <th>Ganancia Neta</th>
-                            <th>Estado</th>
-                            <th>Acciones</th>
+                            <th>#</th>
+                            <th>{{ _('Cliente') }}</th>
+                            <th>{{ _('Fecha') }}</th>
+                            <th class="text-end">{{ _('Ítems') }}</th>
+                            <th class="text-end">{{ _('Facturado') }}</th>
+                            <th class="text-end">{{ _('Costo') }}</th>
+                            <th class="text-end">{{ _('Ganancia') }}</th>
+                            <th>{{ _('Estado') }}</th>
+                            <th>{{ _('Cambiar estado') }}</th>
                         </tr>
                     </thead>
                     <tbody id="salesBody">
@@ -250,7 +250,7 @@ document.getElementById('newOrderForm').addEventListener('submit', async functio
         
         const result = await response.json();
         if (response.ok) {
-            alert(`¡Orden creada! ID: ${result.order_id}, Ganancia: $${result.profit.toFixed(2)}`);
+            alert(`¡Orden creada! ID: ${result.order_id}, Ganancia: ${fmtMoney(result.profit)}`);
             this.reset();
             document.getElementById('itemsBody').innerHTML = '<tr class="item-row">...</tr>';
             loadSalesHistory();
@@ -291,9 +291,9 @@ function addItemRow() {
     row.querySelector('.product-select').value = '';
     row.querySelector('.quantity-input').value = '1';
     row.querySelector('.unit-price-input').value = '0';
-    row.querySelector('.prod-cost').textContent = '0.00';
-    row.querySelector('.suggested-price').textContent = '0.00';
-    row.querySelector('.line-total').textContent = '0.00';
+    row.querySelector('.prod-cost').textContent = '$ 0';
+    row.querySelector('.suggested-price').textContent = '$ 0';
+    row.querySelector('.line-total').textContent = '$ 0';
     document.getElementById('itemsBody').appendChild(row);
 }
 
@@ -303,8 +303,8 @@ function updateRowValues(row) {
     const prodCost = parseFloat(select.options[select.selectedIndex]?.dataset.cost || 0);
     const suggestedPrice = parseFloat(select.options[select.selectedIndex]?.dataset.suggested || 0);
     
-    row.querySelector('.prod-cost').textContent = prodCost.toFixed(2);
-    row.querySelector('.suggested-price').textContent = suggestedPrice.toFixed(2);
+    row.querySelector('.prod-cost').textContent = fmtMoney(prodCost);
+    row.querySelector('.suggested-price').textContent = fmtMoney(suggestedPrice);
     
     // Auto-fill unit price if empty
     const unitPriceInput = row.querySelector('.unit-price-input');
@@ -313,7 +313,7 @@ function updateRowValues(row) {
     }
     
     const unitPrice = parseFloat(unitPriceInput.value) || 0;
-    row.querySelector('.line-total').textContent = (unitPrice * quantity).toFixed(2);
+    row.querySelector('.line-total').textContent = fmtMoney(unitPrice * quantity);
 }
 
 function updateTotalAmount() {
@@ -328,62 +328,59 @@ function updateTotalAmount() {
 }
 
 // Load sales history
+const STATUS_ES = { 'Pending': ['Pendiente', 'bg-warning'], 'In Production': ['En producción', 'bg-primary'], 'Ready': ['Listo', 'bg-info'], 'Delivered': ['Entregado', 'bg-success'], 'Cancelled': ['Cancelado', 'bg-secondary'] };
+const PAGE = 15;
+let salesCache = [], salesShown = PAGE;
+const escH = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
 function loadSalesHistory() {
     const status = document.getElementById('filterStatus').value;
     const channel = document.getElementById('filterChannel').value;
-    
-    let url = '/api/sales/list';
     const params = new URLSearchParams();
     if (status) params.append('status', status);
     if (channel) params.append('channel', channel);
-    if (params.toString()) url += '?' + params.toString();
-    
-    fetch(url)
+    fetch('/api/sales/list' + (params.toString() ? '?' + params : ''))
         .then(r => r.json())
-        .then(orders => {
-            const tbody = document.getElementById('salesBody');
-            tbody.innerHTML = '';
-            orders.forEach(order => {
-                const row = `
-                    <tr>
-                        <td><strong>#${order.id}</strong></td>
-                        <td>${order.customer}</td>
-                        <td>${new Date(order.date).toLocaleDateString()}</td>
-                        <td>${order.items_count}</td>
-                        <td>$${order.amount_billed.toFixed(2)}</td>
-                        <td>$${order.production_cost.toFixed(2)}</td>
-                        <td><strong class="${order.profit > 0 ? 'text-success' : 'text-danger'}">$${order.profit.toFixed(2)}</strong></td>
-                        <td><span class="badge bg-${statusColor(order.status)}">${order.status}</span></td>
-                        <td>
-                            <select class="form-select form-select-sm status-selector" data-order-id="${order.id}" value="${order.status}">
-                                <option value="Pending">Pendiente</option>
-                                <option value="In Production">En Producción</option>
-                                <option value="Ready">Listo</option>
-                                <option value="Delivered">Entregado</option>
-                                <option value="Cancelled">Cancelado</option>
-                            </select>
-                        </td>
-                    </tr>
-                `;
-                tbody.innerHTML += row;
-            });
-        });
+        .then(orders => { salesCache = orders; salesShown = PAGE; renderSales(); });
+}
+
+function renderSales() {
+    const tbody = document.getElementById('salesBody');
+    if (!salesCache.length) {
+        tbody.innerHTML = `<tr><td colspan="9"><div class="empty-state"><div class="ic"><i class="fas fa-cash-register"></i></div><strong>Sin ventas para mostrar</strong>Registrá una venta arriba o cambiá los filtros.</div></td></tr>`;
+    } else {
+        tbody.innerHTML = salesCache.slice(0, salesShown).map(order => {
+            const st = STATUS_ES[order.status] || [order.status, 'bg-secondary'];
+            const opts = Object.entries(STATUS_ES).map(([k, v]) => `<option value="${k}" ${k === order.status ? 'selected' : ''}>${v[0]}</option>`).join('');
+            return `
+                <tr>
+                    <td class="text-muted">#${order.id}</td>
+                    <td style="font-weight:600;color:var(--ink)">${escH(order.customer)}</td>
+                    <td style="white-space:nowrap">${new Date(order.date).toLocaleDateString('es-AR')}</td>
+                    <td class="text-end">${order.items_count}</td>
+                    <td class="text-end"><strong>${fmtMoney(order.amount_billed)}</strong></td>
+                    <td class="text-end text-muted">${fmtMoney(order.production_cost)}</td>
+                    <td class="text-end"><strong class="${order.profit > 0 ? 'text-success' : 'text-danger'}">${fmtMoney(order.profit)}</strong></td>
+                    <td><span class="badge ${st[1]}">${st[0]}</span></td>
+                    <td><select class="form-select form-select-sm status-selector" data-order-id="${order.id}" style="min-width:140px">${opts}</select></td>
+                </tr>`;
+        }).join('');
+    }
+    let more = document.getElementById('salesMore');
+    if (!more) {
+        more = document.createElement('div');
+        more.id = 'salesMore';
+        more.className = 'd-flex justify-content-between align-items-center mt-3 small text-muted';
+        tbody.closest('.table-responsive').after(more);
+    }
+    const remaining = salesCache.length - salesShown;
+    more.innerHTML = salesCache.length ? `<span>Mostrando ${Math.min(salesShown, salesCache.length)} de ${salesCache.length} ventas</span>${remaining > 0 ? `<button type="button" class="btn btn-sm btn-secondary" id="salesMoreBtn">Ver ${Math.min(PAGE, remaining)} más</button>` : ''}` : '';
+    const btn = document.getElementById('salesMoreBtn');
+    if (btn) btn.onclick = () => { salesShown += PAGE; renderSales(); };
 }
 
 function statusColor(status) {
-    const colors = {
-        'Pending': 'warning',
-        'In Production': 'info',
-        'Ready': 'primary',
-        'Delivered': 'success',
-        'Cancelled': 'danger',
-        'Pendiente': 'warning',
-        'En Producción': 'info',
-        'Listo': 'primary',
-        'Entregado': 'success',
-        'Cancelado': 'danger'
-    };
-    return colors[status] || 'secondary';
+    return ((STATUS_ES[status] || [null, 'bg-secondary'])[1]).replace('bg-', '');
 }
 
 // Event listeners
@@ -406,7 +403,8 @@ document.addEventListener('change', function(e) {
         })
         .then(r => r.json())
         .then(result => {
-            if (!result.success) alert('Error updating status');
+            if (!result.success) adminToast('No se pudo actualizar el estado', 'error');
+            else adminToast(`Venta #${orderId}: ${(STATUS_ES[newStatus] || [newStatus])[0]}`);
             loadSalesHistory();
         });
     }

@@ -4,6 +4,8 @@ from werkzeug.utils import secure_filename
 from models import (db, Product, Material, Printer, GlobalConfig, Order, OrderItem,
                     Customer, WasteLog, MaintenanceLog, Supplier, ProductMaterial, Expense, User, CustomerOrder, ProductImage, Category, QuoteRequest)
 from extensions import limiter
+from images import save_product_image, thumb_path_for
+from emails import notify_customer_status, STATUS_EMAIL_COPY
 from datetime import datetime, timedelta
 from sqlalchemy import func, extract
 import json
@@ -12,6 +14,21 @@ import os
 import uuid
 
 main = Blueprint('main', __name__)
+
+
+def admin_required(view):
+    """Restringe una vista a usuarios con rol 'admin' (usar debajo de @login_required)."""
+    from functools import wraps
+
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+        if not current_user.is_authenticated or current_user.role != 'admin':
+            if request.path.startswith('/api/'):
+                return jsonify({'error': 'Solo un administrador puede hacer esto'}), 403
+            flash('Esa sección es solo para administradores.', 'warning')
+            return redirect(url_for('main.dashboard'))
+        return view(*args, **kwargs)
+    return wrapped
 
 QUOTE_UPLOAD_SUBDIR = os.path.join('instance', 'uploads', 'quotes')
 ALLOWED_QUOTE_EXTENSIONS = {'.stl', '.obj', '.3mf', '.step', '.stp', '.jpg', '.jpeg', '.png', '.pdf'}
@@ -65,8 +82,28 @@ def _delete_local_product_image(url):
     try:
         if os.path.isfile(full_path):
             os.remove(full_path)
+        thumb = thumb_path_for(_product_image_upload_dir(), filename)
+        if os.path.isfile(thumb):
+            os.remove(thumb)
     except OSError:
         pass
+
+
+def _thumb_url(url):
+    """Versión liviana de una imagen para las tarjetas del catálogo.
+    - Subida al servidor: la miniatura de static/uploads/products/thumbs/ (si existe).
+    - Google Drive (lh3.googleusercontent.com): Google la entrega achicada con el sufijo =w720.
+    - Cualquier otro link: la misma imagen."""
+    if not url:
+        return url
+    if _is_local_product_image(url):
+        filename = os.path.basename(url.split(PRODUCT_IMAGE_URL_MARKER)[-1].split('?')[0])
+        if os.path.isfile(thumb_path_for(_product_image_upload_dir(), filename)):
+            return PRODUCT_IMAGE_URL_MARKER + 'thumbs/' + os.path.splitext(filename)[0] + '.jpg'
+        return url
+    if 'lh3.googleusercontent.com/d/' in url and '=' not in url.rsplit('/', 1)[-1]:
+        return url + '=w720'
+    return url
 
 
 # ==================== TELEGRAM NOTIFICATIONS ====================
@@ -103,13 +140,21 @@ def send_telegram_message(text, config=None, force=False):
         return False
 
 
+def _h(value):
+    """Escapa texto ingresado por clientes antes de mandarlo a Telegram (parse_mode HTML)."""
+    import html
+    return html.escape(str(value or ''), quote=False)
+
+
 def notify_new_customer_order(customer_order):
     """Arma y envía el mensaje de aviso de un pedido nuevo desde el catálogo."""
     try:
         items = customer_order.items if hasattr(customer_order, 'items') else json.loads(customer_order.items_json)
         lines = []
         for item in items:
-            name = item.get('name', 'Producto')
+            name = _h(item.get('name', 'Producto'))
+            if item.get('color'):
+                name += f" ({_h(item['color'])})"
             qty = item.get('quantity', 1)
             unit_price = item.get('unit_price', 0)
             lines.append(f"• {name} x{qty} — ${unit_price:.2f}" if isinstance(unit_price, (int, float)) else f"• {name} x{qty}")
@@ -117,11 +162,13 @@ def notify_new_customer_order(customer_order):
 
         text = (
             f"🛎️ <b>¡Nuevo pedido en el catálogo!</b>\n\n"
-            f"👤 <b>Cliente:</b> {customer_order.customer_name}\n"
-            f"📞 <b>Teléfono:</b> {customer_order.customer_phone}\n"
+            f"👤 <b>Cliente:</b> {_h(customer_order.customer_name)}\n"
+            f"📞 <b>Teléfono:</b> {_h(customer_order.customer_phone)}\n"
         )
         if customer_order.customer_email:
-            text += f"✉️ <b>Email:</b> {customer_order.customer_email}\n"
+            text += f"✉️ <b>Email:</b> {_h(customer_order.customer_email)}\n"
+        if getattr(customer_order, 'notes', None):
+            text += f"📝 <b>Comentarios:</b> {_h(customer_order.notes)}\n"
         text += (
             f"\n🧾 <b>Pedido #{customer_order.id}</b>\n{items_text}\n\n"
             f"💰 <b>Total:</b> ${customer_order.total_amount:.2f}\n"
@@ -165,14 +212,14 @@ def notify_new_quote_request(quote):
     try:
         text = (
             f"🧩 <b>¡Nueva solicitud de cotización!</b>\n\n"
-            f"👤 <b>Cliente:</b> {quote.customer_name}\n"
-            f"📞 <b>Teléfono:</b> {quote.customer_phone}\n"
+            f"👤 <b>Cliente:</b> {_h(quote.customer_name)}\n"
+            f"📞 <b>Teléfono:</b> {_h(quote.customer_phone)}\n"
         )
         if quote.customer_email:
-            text += f"✉️ <b>Email:</b> {quote.customer_email}\n"
-        text += f"\n📝 <b>Descripción:</b>\n{quote.description}\n\n📦 <b>Cantidad:</b> {quote.quantity}\n"
+            text += f"✉️ <b>Email:</b> {_h(quote.customer_email)}\n"
+        text += f"\n📝 <b>Descripción:</b>\n{_h(quote.description)}\n\n📦 <b>Cantidad:</b> {quote.quantity}\n"
         if quote.reference_link:
-            text += f"🔗 <b>Referencia:</b> {quote.reference_link}\n"
+            text += f"🔗 <b>Referencia:</b> {_h(quote.reference_link)}\n"
         text += f"\n🔖 Cotización #{quote.id}"
 
         if quote.file_path:
@@ -255,15 +302,15 @@ def set_language(lang):
 
 @main.route('/')
 def index():
-    """Redirigir a setup si no hay usuarios, si no a login"""
+    """Página de inicio del dominio: el catálogo para los visitantes, el panel si ya iniciaste sesión."""
     try:
-        user_count = User.query.count()
-        if user_count == 0:
+        if User.query.count() == 0:
             return redirect(url_for('main.setup'))
-    except:
-        # Si hay error en la base de datos, ir a setup
+    except Exception:
         return redirect(url_for('main.setup'))
-    return redirect(url_for('main.dashboard'))
+    if current_user.is_authenticated:
+        return redirect(url_for('main.dashboard'))
+    return redirect(url_for('main.public_catalog'))
 
 
 @main.route('/dashboard')
@@ -313,47 +360,73 @@ def dashboard():
     printers_needing_maintenance = [p for p in Printer.query.all() if p.needs_maintenance]
     total_alerts = len(low_stock_materials) + len(printers_needing_maintenance)
     
-    # KPI 5: Monthly growth percentage
-    last_month_date = now - timedelta(days=30)
-    last_month_start = datetime(last_month_date.year, last_month_date.month, 1)
-    last_month_end = datetime(now.year, now.month, 1)
-    
+    # KPI 5: Crecimiento mensual. Se compara "mes en curso hasta hoy" contra el MISMO
+    # tramo del mes anterior (antes se comparaba contra el mes anterior completo y el
+    # resultado salía casi siempre negativo a mitad de mes).
+    last_month_start = datetime(now.year - 1, 12, 1) if now.month == 1 else datetime(now.year, now.month - 1, 1)
+    elapsed = now - month_start
+    last_month_cutoff = min(last_month_start + elapsed, month_start)
+
     last_month_orders = Order.query.filter(
         Order.date >= last_month_start,
-        Order.date < last_month_end,
+        Order.date < last_month_cutoff,
         Order.status != 'Cancelled'
     ).all()
-    
+
     last_month_revenue = sum(o.total_amount_billed or 0.0 for o in last_month_orders)
-    
+
     if last_month_revenue > 0:
         monthly_growth = ((monthly_revenue - last_month_revenue) / last_month_revenue) * 100
     else:
         monthly_growth = 0 if monthly_revenue == 0 else 100
-    
+
     # KPI 6: Average order value
     average_order_value = monthly_revenue / orders_count if orders_count > 0 else 0
-    
+
+    # Actividad reciente para el panel
+    pending_web_orders = (CustomerOrder.query.filter_by(status='Pendiente')
+                          .order_by(CustomerOrder.created_at.desc()).limit(5).all())
+    pending_web_count = CustomerOrder.query.filter_by(status='Pendiente').count()
+    new_quotes_count = QuoteRequest.query.filter_by(status='Nueva').count()
+    recent_orders = Order.query.order_by(Order.date.desc()).limit(6).all()
+    in_production_count = Order.query.filter(Order.status.in_(['Pending', 'In Production'])).count()
+    materials = sorted(Material.query.all(), key=lambda m: m.remaining_percent)[:6]
+    products_count = Product.query.count()
+    visible_products_count = Product.query.filter_by(visible=True).count()
+
     context = {
         'monthly_revenue': round(monthly_revenue, 2),
         'orders_count': orders_count,
         'monthly_profit': round(monthly_profit, 2),
         'monthly_expenses': round(monthly_expenses_total, 2),
+        'monthly_costs': round(monthly_costs + monthly_fees, 2),
         'total_filament_kg': round(total_filament_kg, 2),
         'total_alerts': total_alerts,
         'low_stock_count': len(low_stock_materials),
         'maintenance_count': len(printers_needing_maintenance),
         'low_stock_materials': low_stock_materials,
+        'printers_needing_maintenance': printers_needing_maintenance,
         'monthly_growth': round(monthly_growth, 1),
+        'last_month_revenue': round(last_month_revenue, 2),
         'total_orders': orders_count,
         'average_order_value': round(average_order_value, 2),
+        'pending_web_orders': pending_web_orders,
+        'pending_web_count': pending_web_count,
+        'new_quotes_count': new_quotes_count,
+        'recent_orders': recent_orders,
+        'in_production_count': in_production_count,
+        'materials': materials,
+        'products_count': products_count,
+        'visible_products_count': visible_products_count,
+        'now': now,
         'config': config
     }
-    
+
     return render_template('dashboard.html', **context)
 
 
 @main.route('/api/kpis')
+@login_required
 def api_kpis():
     """API endpoint para KPIs del dashboard"""
     config = GlobalConfig.get_singleton()
@@ -384,6 +457,7 @@ def api_kpis():
 
 
 @main.route('/api/chart/revenue-vs-costs')
+@login_required
 def api_chart_revenue_vs_costs():
     """Gráfico de ingresos vs costos por mes"""
     # Get last 12 months data
@@ -421,6 +495,7 @@ def api_chart_revenue_vs_costs():
 
 
 @main.route('/api/chart/cost-breakdown/<int:product_id>')
+@login_required
 def api_chart_cost_breakdown(product_id):
     """Desglose de costos de un producto específico"""
     product = Product.query.get_or_404(product_id)
@@ -449,6 +524,7 @@ def api_chart_cost_breakdown(product_id):
 
 
 @main.route('/api/chart/waste-trends')
+@login_required
 def api_chart_waste_trends():
     """Gráfico de tendencia de desperdicio mensual"""
     data_by_month = {}
@@ -485,6 +561,7 @@ def api_chart_waste_trends():
 
 
 @main.route('/api/chart/product-sales')
+@login_required
 def api_chart_product_sales():
     """API endpoint para gráfico de ventas por producto"""
     # Get sales by product for the last 12 months
@@ -517,6 +594,7 @@ def api_chart_product_sales():
 
 
 @main.route('/api/chart/sales-by-category')
+@login_required
 def api_chart_sales_by_category():
     """API endpoint para gráfico de ventas por categoría"""
     now = datetime.utcnow()
@@ -545,6 +623,7 @@ def api_chart_sales_by_category():
 
 
 @main.route('/api/chart/weekly-sales-trends')
+@login_required
 def api_chart_weekly_sales_trends():
     """API endpoint para gráfico de tendencias de ventas semanales"""
     now = datetime.utcnow()
@@ -579,6 +658,7 @@ def api_chart_weekly_sales_trends():
 
 
 @main.route('/api/chart/sales-projection')
+@login_required
 def api_chart_sales_projection():
     """API endpoint para proyección de ventas basada en datos históricos"""
     now = datetime.utcnow()
@@ -636,6 +716,7 @@ def api_chart_sales_projection():
 
 
 @main.route('/api/chart/year-over-year')
+@login_required
 def api_chart_year_over_year():
     """API endpoint para comparación año vs año"""
     now = datetime.utcnow()
@@ -703,6 +784,7 @@ def api_chart_year_over_year():
 
 
 @main.route('/api/chart/monthly-growth')
+@login_required
 def api_chart_monthly_growth():
     """API endpoint para análisis de crecimiento mensual"""
     now = datetime.utcnow()
@@ -778,6 +860,7 @@ def api_chart_monthly_growth():
 
 
 @main.route('/api/chart/product-profit-margin')
+@login_required
 def api_chart_product_profit_margin():
     """API endpoint para gráfico de margen de ganancia por producto"""
     now = datetime.utcnow()
@@ -854,6 +937,7 @@ def sales():
 
 
 @main.route('/api/sales/create', methods=['POST'])
+@login_required
 def api_sales_create():
     """Crear una nueva orden de venta"""
     try:
@@ -901,12 +985,12 @@ def api_sales_create():
             if product.materials:
                 # Multi-material support
                 for pm in product.materials:
-                    required_weight = pm.weight_grams * quantity
+                    required_weight = (pm.weight_grams or 0) * quantity
                     if pm.material and pm.material.current_weight < required_weight:
                         return jsonify({'error': f'Insufficient stock for {pm.material.brand} {pm.material.color} in product {product.name}'}), 400
             else:
                 # Legacy single material
-                required_weight = product.slicer_weight * quantity
+                required_weight = (product.slicer_weight or 0) * quantity
                 if product.default_material and product.default_material.current_weight < required_weight:
                     return jsonify({'error': f'Insufficient stock for {product.name}'}), 400
             
@@ -926,22 +1010,20 @@ def api_sales_create():
             # Deduct stock immediately - multi-material support
             if product.materials:
                 for pm in product.materials:
-                    required_weight = pm.weight_grams * quantity
+                    required_weight = (pm.weight_grams or 0) * quantity
                     if pm.material:
                         old_weight = pm.material.current_weight
-                        pm.material.current_weight -= required_weight
-                        print(f"DEBUG: Stock deduction - Material: {pm.material.brand} {pm.material.color}, Old: {old_weight}g, Deducted: {required_weight}g, New: {pm.material.current_weight}g")
+                        pm.material.current_weight = max(0, (pm.material.current_weight or 0) - required_weight)
             else:
                 # Legacy single material
-                required_weight = product.slicer_weight * quantity
+                required_weight = (product.slicer_weight or 0) * quantity
                 if product.default_material:
                     old_weight = product.default_material.current_weight
-                    product.default_material.current_weight -= required_weight
-                    print(f"DEBUG: Stock deduction - Material: {product.default_material.brand} {product.default_material.color}, Old: {old_weight}g, Deducted: {required_weight}g, New: {product.default_material.current_weight}g")
+                    product.default_material.current_weight = max(0, (product.default_material.current_weight or 0) - required_weight)
             
             # Update printer hours
             if product.default_printer:
-                product.default_printer.accumulated_hours += product.print_time_hours * quantity
+                product.default_printer.accumulated_hours = (product.default_printer.accumulated_hours or 0) + (product.print_time_hours or 0) * quantity
             
             total_billed += unit_price * quantity
         
@@ -967,6 +1049,7 @@ def api_sales_create():
 
 
 @main.route('/api/sales/list')
+@login_required
 def api_sales_list():
     """Listar órdenes de venta con filtros"""
     status = request.args.get('status')
@@ -1000,6 +1083,7 @@ def api_sales_list():
 
 
 @main.route('/api/sales/<int:order_id>/update-status', methods=['POST'])
+@login_required
 def api_sales_update_status(order_id):
     """Actualizar estado de una orden"""
     order = Order.query.get_or_404(order_id)
@@ -1021,13 +1105,31 @@ def api_sales_update_status(order_id):
 def inventory():
     """Vista de inventario"""
     products = Product.query.all()
-    materials = Material.query.all()
+    materials = Material.query.order_by(Material.type, Material.color).all()
+    printers = Printer.query.order_by(Printer.name).all()
     config = GlobalConfig.get_singleton()
 
     return render_template('inventory.html',
                           products=products,
                           materials=materials,
+                          printers=printers,
                           config=config)
+
+
+@main.route('/materiales')
+@login_required
+def materials_page():
+    """Rollos de filamento: stock, costo por gramo y desperdicio."""
+    materials = Material.query.order_by(Material.type, Material.brand, Material.color).all()
+    suppliers = Supplier.query.order_by(Supplier.name).all()
+    waste = WasteLog.query.order_by(WasteLog.date.desc()).limit(12).all()
+    year_start = datetime(datetime.utcnow().year, 1, 1)
+    waste_year = WasteLog.query.filter(WasteLog.date >= year_start).all()
+    return render_template('materials.html', materials=materials, suppliers=suppliers, waste=waste,
+                           waste_year_g=sum(w.weight_wasted for w in waste_year),
+                           waste_year_cost=sum(w.cost_impact for w in waste_year),
+                           stock_value=sum(m.current_weight * m.cost_per_gram for m in materials),
+                           total_kg=sum(m.current_weight for m in materials) / 1000)
 
 
 @main.route('/cargar-producto')
@@ -1039,6 +1141,7 @@ def quick_add_product():
 
 
 @main.route('/api/products')
+@login_required
 def api_products():
     """Lista de productos con costos"""
     products = Product.query.all()
@@ -1056,10 +1159,13 @@ def api_products():
         'power_consumption': p.power_consumption,
         'postproc_time': p.post_process_hours,
         'printer_id': p.default_printer_id,
+        'material_id': p.default_material_id,
         'additional_costs': p.additional_costs,
         'production_cost': p.calculate_production_cost(config)['total'],
         'suggested_price': p.suggested_price,
         'image_url': p.image_url,
+        'thumb_url': _thumb_url(_to_direct_image_url(p.image_url)) if p.image_url else None,
+        'colors': p.colors,
         'video_url': p.video_url,
         'images': [img.image_url for img in p.images] if hasattr(p, 'images') else [],
         'enable_quantity_discounts': p.enable_quantity_discounts,
@@ -1069,6 +1175,7 @@ def api_products():
 
 
 @main.route('/api/products/<int:product_id>')
+@login_required
 def api_product_detail(product_id):
     """Detalle completo de un producto"""
     product = Product.query.get_or_404(product_id)
@@ -1108,8 +1215,8 @@ def api_products_upload_image():
         if size > MAX_PRODUCT_IMAGE_SIZE:
             return jsonify({'error': f'El archivo supera el tamaño máximo permitido ({MAX_PRODUCT_IMAGE_SIZE // (1024*1024)}MB)'}), 400
 
-        stored_filename = f"{uuid.uuid4().hex}{ext}"
-        uploaded_file.save(os.path.join(_product_image_upload_dir(), stored_filename))
+        # Se guarda optimizada (orientación corregida, tamaño razonable) + miniatura para el catálogo
+        stored_filename = save_product_image(uploaded_file, _product_image_upload_dir(), ext)
 
         url = url_for('static', filename=f'uploads/products/{stored_filename}')
         return jsonify({'success': True, 'url': url}), 201
@@ -1141,7 +1248,8 @@ def api_products_create():
             video_url=data.get('video_url') or None,
             enable_quantity_discounts=data.get('enable_quantity_discounts', True),
             visible=data.get('visible', True),
-            quantity_discounts_json=data.get('quantity_discounts_json')
+            quantity_discounts_json=data.get('quantity_discounts_json'),
+            colors_json=_clean_colors(data.get('colors'))
         )
         
         db.session.add(product)
@@ -1212,6 +1320,8 @@ def api_products_update(product_id):
         product.image_url = data.get('image_url', product.image_url)
         product.video_url = data.get('video_url', product.video_url)
         product.enable_quantity_discounts = data.get('enable_quantity_discounts', product.enable_quantity_discounts)
+        if 'colors' in data:
+            product.colors_json = _clean_colors(data.get('colors'))
         product.visible = data.get('visible', product.visible)
         product.quantity_discounts_json = data.get('quantity_discounts_json')
         
@@ -1283,6 +1393,7 @@ def api_products_delete(product_id):
 
 
 @main.route('/api/materials')
+@login_required
 def api_materials():
     """Lista de materiales en stock"""
     materials = Material.query.all()
@@ -1297,27 +1408,40 @@ def api_materials():
         'remaining_percent': m.remaining_percent,
         'cost_per_gram': m.cost_per_gram,
         'status': m.stock_status,
-        'purchase_cost': m.purchase_cost
+        'purchase_cost': m.purchase_cost,
+        'color_hex': m.color_hex
     } for m in materials])
 
 
 @main.route('/api/materials/create', methods=['POST'])
+@login_required
 def api_materials_create():
     """Crear nuevo material"""
     try:
-        data = request.get_json()
-        
+        data = request.get_json() or {}
+        if not (str(data.get('brand') or '').strip() and str(data.get('type') or '').strip() and str(data.get('color') or '').strip()):
+            return jsonify({'error': 'Completá marca, tipo y color'}), 400
+
         material = Material(
-            brand=data['brand'],
-            type=data['type'],
-            color=data['color'],
-            total_weight=data.get('total_weight', 1000),
-            current_weight=data.get('current_weight', 1000),
-            purchase_cost=data.get('purchase_cost', 0),
-            supplier_id=data.get('supplier_id')
+            brand=str(data['brand']).strip()[:120],
+            type=str(data['type']).strip()[:50],
+            color=str(data['color']).strip()[:50],
+            color_hex=_clean_hex(data.get('color_hex')),
+            total_weight=float(data.get('total_weight') or 1000),
+            current_weight=float(data.get('current_weight') if data.get('current_weight') not in (None, '') else data.get('total_weight') or 1000),
+            purchase_cost=float(data.get('purchase_cost') or 0),
+            supplier_id=data.get('supplier_id') or None
         )
-        
+
         db.session.add(material)
+        db.session.flush()
+        # Opcional: anotar la compra del rollo como gasto en el mismo paso
+        if data.get('register_expense') and material.purchase_cost > 0:
+            db.session.add(Expense(
+                date=datetime.utcnow(), category='Filamento',
+                description=f"Rollo {material.brand} {material.type} {material.color}",
+                amount=material.purchase_cost, material_id=material.id
+            ))
         db.session.commit()
         
         return jsonify({'success': True, 'material_id': material.id}), 201
@@ -1327,6 +1451,7 @@ def api_materials_create():
 
 
 @main.route('/api/materials/<int:material_id>')
+@login_required
 def api_material_detail(material_id):
     """Detalle de un material"""
     material = Material.query.get_or_404(material_id)
@@ -1342,7 +1467,8 @@ def api_material_detail(material_id):
         'cost_per_gram': material.cost_per_gram,
         'status': material.stock_status,
         'purchase_cost': material.purchase_cost,
-        'supplier_id': material.supplier_id
+        'supplier_id': material.supplier_id,
+        'color_hex': material.color_hex
     })
 
 
@@ -1361,7 +1487,9 @@ def api_materials_update(material_id):
         material.current_weight = data.get('current_weight', material.current_weight)
         material.purchase_cost = data.get('purchase_cost', material.purchase_cost)
         material.supplier_id = data.get('supplier_id', material.supplier_id)
-        
+        if 'color_hex' in data:
+            material.color_hex = _clean_hex(data.get('color_hex'))
+
         db.session.commit()
         
         return jsonify({'success': True})
@@ -1394,6 +1522,7 @@ def api_materials_delete(material_id):
 # ==================== WASTE TRACKING ====================
 
 @main.route('/api/waste/log', methods=['POST'])
+@login_required
 def api_waste_log():
     """Registrar desperdicio"""
     try:
@@ -1429,6 +1558,7 @@ def api_waste_log():
 
 @main.route('/users')
 @login_required
+@admin_required
 def user_management():
     """Página de gestión de usuarios"""
     users = User.query.order_by(User.created_at.desc()).all()
@@ -1437,6 +1567,7 @@ def user_management():
 
 @main.route('/api/users')
 @login_required
+@admin_required
 def api_users_list():
     """Listar usuarios"""
     users = User.query.order_by(User.created_at.desc()).all()
@@ -1451,6 +1582,7 @@ def api_users_list():
 
 @main.route('/api/users/<int:user_id>')
 @login_required
+@admin_required
 def api_user_get(user_id):
     """Obtener usuario por ID"""
     user = User.query.get_or_404(user_id)
@@ -1465,23 +1597,28 @@ def api_user_get(user_id):
 
 @main.route('/api/users/create', methods=['POST'])
 @login_required
+@admin_required
 def api_user_create():
     """Crear nuevo usuario"""
     try:
-        data = request.get_json()
-        
-        if not data.get('username') or not data.get('password'):
+        data = request.get_json() or {}
+        username = str(data.get('username') or '').strip()[:80]
+        password = data.get('password') or ''
+
+        if not username or not password:
             return jsonify({'error': 'Usuario y contraseña son requeridos'}), 400
-        
+        if len(password) < 6:
+            return jsonify({'error': 'La contraseña tiene que tener al menos 6 caracteres'}), 400
+
         # Verificar si el usuario ya existe
-        if User.query.filter_by(username=data['username']).first():
+        if User.query.filter_by(username=username).first():
             return jsonify({'error': 'El usuario ya existe'}), 400
-        
+
         user = User(
-            username=data['username'],
-            role=data.get('role', 'vendedor')
+            username=username,
+            role=data.get('role') if data.get('role') in ('admin', 'vendedor') else 'vendedor'
         )
-        user.set_password(data['password'])
+        user.set_password(password)
         db.session.add(user)
         db.session.commit()
         
@@ -1493,6 +1630,7 @@ def api_user_create():
 
 @main.route('/api/users/<int:user_id>', methods=['PUT'])
 @login_required
+@admin_required
 def api_user_update(user_id):
     """Actualizar usuario"""
     try:
@@ -1506,10 +1644,16 @@ def api_user_update(user_id):
                 return jsonify({'error': 'El usuario ya existe'}), 400
             user.username = data['username']
         
-        if data.get('role'):
+        if data.get('role') in ('admin', 'vendedor') and data['role'] != user.role:
+            if user.role == 'admin' and User.query.filter_by(role='admin').count() <= 1:
+                return jsonify({'error': 'Tiene que quedar al menos un administrador'}), 400
+            if user.id == current_user.id:
+                return jsonify({'error': 'No podés cambiar tu propio rol'}), 400
             user.role = data['role']
-        
+
         if data.get('password'):
+            if len(data['password']) < 6:
+                return jsonify({'error': 'La contraseña tiene que tener al menos 6 caracteres'}), 400
             user.set_password(data['password'])
         
         db.session.commit()
@@ -1521,14 +1665,16 @@ def api_user_update(user_id):
 
 @main.route('/api/users/<int:user_id>', methods=['DELETE'])
 @login_required
+@admin_required
 def api_user_delete(user_id):
     """Eliminar usuario"""
     try:
         user = User.query.get_or_404(user_id)
         
-        # No permitir eliminar al usuario admin actual
-        if user.username == 'admin':
-            return jsonify({'error': 'No se puede eliminar el usuario admin'}), 400
+        if user.id == current_user.id:
+            return jsonify({'error': 'No podés eliminar tu propio usuario'}), 400
+        if user.role == 'admin' and User.query.filter_by(role='admin').count() <= 1:
+            return jsonify({'error': 'Tiene que quedar al menos un administrador'}), 400
         
         db.session.delete(user)
         db.session.commit()
@@ -1545,7 +1691,7 @@ def api_user_delete(user_id):
 def customer_orders():
     """Página de gestión de órdenes de clientes"""
     orders = CustomerOrder.query.order_by(CustomerOrder.created_at.desc()).all()
-    return render_template('customer_orders.html', orders=orders)
+    return render_template('customer_orders.html', orders=orders, now_utc=datetime.utcnow())
 
 
 @main.route('/api/customer-orders/<int:order_id>/confirm', methods=['POST'])
@@ -1592,11 +1738,11 @@ def api_customer_order_confirm(order_id):
             # Verificar stock para todos los materiales
             if product.materials:
                 for pm in product.materials:
-                    required_weight = pm.weight_grams * quantity
+                    required_weight = (pm.weight_grams or 0) * quantity
                     if pm.material and pm.material.current_weight < required_weight:
                         return jsonify({'error': f'Stock insuficiente para {pm.material.brand} {pm.material.color} en producto {product.name}'}), 400
             else:
-                required_weight = product.slicer_weight * quantity
+                required_weight = (product.slicer_weight or 0) * quantity
                 if product.default_material and product.default_material.current_weight < required_weight:
                     return jsonify({'error': f'Stock insuficiente para {product.name}'}), 400
             
@@ -1616,19 +1762,19 @@ def api_customer_order_confirm(order_id):
             # Deduct stock - soporte multi-material
             if product.materials:
                 for pm in product.materials:
-                    required_weight = pm.weight_grams * quantity
+                    required_weight = (pm.weight_grams or 0) * quantity
                     if pm.material:
                         old_weight = pm.material.current_weight
-                        pm.material.current_weight -= required_weight
+                        pm.material.current_weight = max(0, (pm.material.current_weight or 0) - required_weight)
             else:
-                required_weight = product.slicer_weight * quantity
+                required_weight = (product.slicer_weight or 0) * quantity
                 if product.default_material:
                     old_weight = product.default_material.current_weight
-                    product.default_material.current_weight -= required_weight
+                    product.default_material.current_weight = max(0, (product.default_material.current_weight or 0) - required_weight)
             
             # Actualizar horas de impresora
             if product.default_printer:
-                product.default_printer.accumulated_hours += product.print_time_hours * quantity
+                product.default_printer.accumulated_hours = (product.default_printer.accumulated_hours or 0) + (product.print_time_hours or 0) * quantity
             
             total_billed += unit_price * quantity
         
@@ -1680,9 +1826,19 @@ def api_customer_order_update_tracking(order_id):
         if not order.tracking_code:
             order.tracking_code = _generate_tracking_code()
 
+        changed = order.tracking_status != new_status
         order.tracking_status = new_status
         db.session.commit()
-        return jsonify({'success': True, 'tracking_status': order.tracking_status, 'tracking_code': order.tracking_code})
+
+        # Aviso por email al cliente (si está activado en Configuración y dejó su email)
+        config = GlobalConfig.get_singleton()
+        will_email = bool(changed and config.customer_email_enabled and order.customer_email
+                          and new_status in STATUS_EMAIL_COPY and config.backup_smtp_user and config.backup_smtp_password)
+        if will_email:
+            notify_customer_status(current_app._get_current_object(), order.id,
+                                   url_for('main.track_order', code=order.tracking_code, _external=True), TRACKING_STEPS)
+        return jsonify({'success': True, 'tracking_status': order.tracking_status,
+                        'tracking_code': order.tracking_code, 'emailed': will_email})
     except Exception as e:
         db.session.rollback()
         return jsonify({'error': str(e)}), 400
@@ -1710,18 +1866,40 @@ def expenses():
     """Página de gestión de gastos"""
     expenses = Expense.query.order_by(Expense.date.desc()).all()
     materials = Material.query.all()
-    return render_template('expenses.html', expenses=expenses, materials=materials)
+    now = datetime.utcnow()
+    month_start = datetime(now.year, now.month, 1)
+    prev_start = datetime(now.year - 1, 12, 1) if now.month == 1 else datetime(now.year, now.month - 1, 1)
+    year_start = datetime(now.year, 1, 1)
+    this_month = sum(e.amount for e in expenses if e.date >= month_start)
+    last_month = sum(e.amount for e in expenses if prev_start <= e.date < month_start)
+    this_year = [e for e in expenses if e.date >= year_start]
+    by_category = {}
+    for e in this_year:
+        by_category[e.category] = by_category.get(e.category, 0) + e.amount
+    by_category = sorted(by_category.items(), key=lambda kv: kv[1], reverse=True)
+    months_with_data = len({(e.date.year, e.date.month) for e in this_year}) or 1
+    categories = ['Filamento', 'Repuestos', 'Electricidad', 'Herramientas', 'Packaging', 'Envíos', 'Publicidad', 'Otros']
+    categories += sorted({e.category for e in expenses if e.category and e.category not in categories})
+    return render_template('expenses.html', expenses=expenses, materials=materials,
+                           this_month=this_month, last_month=last_month,
+                           year_total=sum(e.amount for e in this_year),
+                           monthly_avg=sum(e.amount for e in this_year) / months_with_data,
+                           by_category=by_category, expense_categories=categories)
 
 
 @main.route('/categories')
 @login_required
 def categories_page():
     """Página de gestión de categorías"""
-    categories = Category.query.all()
-    return render_template('categories.html', categories=categories)
+    categories = Category.query.order_by(Category.id).all()
+    counts = dict(db.session.query(Product.category, db.func.count(Product.id)).group_by(Product.category).all())
+    known = {c.name for c in categories}
+    orphan = sorted((name, n) for name, n in counts.items() if name and name not in known)
+    return render_template('categories.html', categories=categories, counts=counts, orphan=orphan)
 
 
 @main.route('/api/expenses')
+@login_required
 def api_expenses_list():
     """Listar gastos con filtros"""
     category = request.args.get('category')
@@ -1753,6 +1931,7 @@ def api_expenses_list():
 
 
 @main.route('/api/expenses/create', methods=['POST'])
+@login_required
 def api_expenses_create():
     """Crear nuevo gasto"""
     try:
@@ -1779,6 +1958,7 @@ def api_expenses_create():
 
 
 @main.route('/api/expenses/<int:expense_id>', methods=['DELETE'])
+@login_required
 def api_expenses_delete(expense_id):
     """Eliminar un gasto"""
     try:
@@ -1794,6 +1974,7 @@ def api_expenses_delete(expense_id):
 # ==================== CATALOG EXPORT ====================
 
 @main.route('/catalogo/export')
+@login_required
 def catalog_export():
     """Exportar catálogo estático como HTML"""
     products = Product.query.all()
@@ -1930,6 +2111,7 @@ def catalog_export():
 
 @main.route('/config')
 @login_required
+@admin_required
 def config_page():
     """Página de configuración"""
     config = GlobalConfig.get_singleton()
@@ -1948,6 +2130,7 @@ def config_page():
 
 @main.route('/api/config/update', methods=['POST'])
 @login_required
+@admin_required
 def api_config_update():
     """Actualizar configuración global"""
     try:
@@ -1984,8 +2167,11 @@ def api_config_update():
             config.backup_email_to = data['backup_email_to']
         if 'backup_smtp_user' in data:
             config.backup_smtp_user = data['backup_smtp_user']
-        if 'backup_smtp_password' in data:
-            config.backup_smtp_password = data['backup_smtp_password']
+        if data.get('backup_smtp_password'):
+            # Vacío = mantener la guardada (la contraseña ya no se muestra en la página)
+            config.backup_smtp_password = data['backup_smtp_password'].replace(' ', '')
+        if 'customer_email_enabled' in data:
+            config.customer_email_enabled = bool(data['customer_email_enabled'])
         if 'backup_enabled' in data:
             config.backup_enabled = bool(data['backup_enabled'])
 
@@ -1999,6 +2185,7 @@ def api_config_update():
 
 @main.route('/api/config/test-backup', methods=['POST'])
 @login_required
+@admin_required
 def api_config_test_backup():
     """Envía un backup de prueba de la base de datos ahora mismo."""
     config = GlobalConfig.get_singleton()
@@ -2010,6 +2197,7 @@ def api_config_test_backup():
 
 @main.route('/api/config/test-telegram', methods=['POST'])
 @login_required
+@admin_required
 def api_config_test_telegram():
     """Envía un mensaje de prueba a Telegram con la configuración guardada."""
     config = GlobalConfig.get_singleton()
@@ -2029,6 +2217,7 @@ def api_config_test_telegram():
 
 
 @main.route('/api/printers')
+@login_required
 def api_printers():
     """Lista de impresoras"""
     printers = Printer.query.all()
@@ -2057,10 +2246,17 @@ def api_categories():
             'description': c.description
         } for c in categories])
     elif request.method == 'POST':
+        if not current_user.is_authenticated:
+            return jsonify({'error': 'No autorizado'}), 401
         try:
-            data = request.get_json()
+            data = request.get_json() or {}
+            name = str(data.get('name') or '').strip()[:100]
+            if not name:
+                return jsonify({'error': 'Poné un nombre'}), 400
+            if Category.query.filter_by(name=name).first():
+                return jsonify({'error': f'Ya existe la categoría "{name}"'}), 400
             category = Category(
-                name=data['name'],
+                name=name,
                 description=data.get('description', '')
             )
             db.session.add(category)
@@ -2072,31 +2268,47 @@ def api_categories():
 
 
 @main.route('/api/categories/<int:category_id>', methods=['PUT', 'DELETE'])
+@login_required
 def api_category_detail(category_id):
     """Actualiza o elimina una categoría"""
     category = Category.query.get_or_404(category_id)
     
     if request.method == 'PUT':
         try:
-            data = request.get_json()
-            category.name = data.get('name', category.name)
+            data = request.get_json() or {}
+            new_name = str(data.get('name') or category.name).strip()[:100]
+            if not new_name:
+                return jsonify({'error': 'El nombre no puede quedar vacío'}), 400
+            clash = Category.query.filter(Category.name == new_name, Category.id != category.id).first()
+            if clash:
+                return jsonify({'error': f'Ya existe la categoría "{new_name}"'}), 400
+            old_name = category.name
+            category.name = new_name
             category.description = data.get('description', category.description)
+            # Los productos guardan la categoría como texto: se renombran también
+            moved = 0
+            if old_name != new_name:
+                moved = Product.query.filter_by(category=old_name).update({'category': new_name})
             db.session.commit()
-            return jsonify({'success': True})
+            return jsonify({'success': True, 'products_updated': moved})
         except Exception as e:
             db.session.rollback()
             return jsonify({'error': str(e)}), 400
     elif request.method == 'DELETE':
         try:
+            # Los productos de esta categoría pasan a la que se indique (o a "General")
+            target = (request.args.get('move_to') or 'General').strip()[:100] or 'General'
+            moved = Product.query.filter_by(category=category.name).update({'category': target})
             db.session.delete(category)
             db.session.commit()
-            return jsonify({'success': True})
+            return jsonify({'success': True, 'products_moved': moved, 'moved_to': target})
         except Exception as e:
             db.session.rollback()
             return jsonify({'error': str(e)}), 400
 
 
 @main.route('/api/printers/create', methods=['POST'])
+@login_required
 def api_printers_create():
     """Crear nueva impresora"""
     try:
@@ -2120,6 +2332,7 @@ def api_printers_create():
 
 
 @main.route('/api/maintenance/log', methods=['POST'])
+@login_required
 def api_maintenance_log():
     """Registrar mantenimiento"""
     try:
@@ -2181,21 +2394,161 @@ def _to_direct_image_url(url):
     return url
 
 
+def _clean_hex(value):
+    import re
+    value = str(value or '').strip()
+    return value.lower() if re.fullmatch(r'#[0-9a-fA-F]{6}', value) else None
+
+
+def _clean_colors(raw):
+    """Valida la lista de colores que manda el admin: [{'name': str, 'hex': '#rrggbb'}]."""
+    import re
+    if not isinstance(raw, list):
+        return None
+    out, seen = [], set()
+    for c in raw[:30]:
+        if not isinstance(c, dict):
+            continue
+        name = str(c.get('name') or '').strip()[:40]
+        hexv = str(c.get('hex') or '').strip()
+        if not name or name.lower() in seen:
+            continue
+        if not re.fullmatch(r'#[0-9a-fA-F]{6}', hexv):
+            hexv = '#c8cbd6'
+        seen.add(name.lower())
+        out.append({'name': name, 'hex': hexv.lower()})
+    return json.dumps(out, ensure_ascii=False) if out else None
+
+
+@main.route('/manifest.webmanifest')
+def web_manifest():
+    """Permite "Agregar a pantalla de inicio" en el celular (catálogo, o el panel con ?app=panel)."""
+    config = GlobalConfig.get_singleton()
+    brand = (config.company_name if config and config.company_name else 'Impresión 3D')
+    panel = request.args.get('app') == 'panel'
+    data = {
+        'name': f"{brand} · Panel" if panel else brand,
+        'short_name': 'Panel' if panel else brand[:12],
+        'start_url': url_for('main.dashboard') if panel else url_for('main.public_catalog'),
+        'scope': '/',
+        'display': 'standalone',
+        'background_color': '#0b0d18',
+        'theme_color': '#0b0d18',
+        'lang': 'es-AR',
+        'icons': [
+            {'src': url_for('static', filename='img/icon-192.png'), 'sizes': '192x192', 'type': 'image/png'},
+            {'src': url_for('static', filename='img/icon-512.png'), 'sizes': '512x512', 'type': 'image/png', 'purpose': 'any maskable'},
+        ],
+    }
+    if panel:
+        data['shortcuts'] = [
+            {'name': 'Cargar producto', 'url': url_for('main.quick_add_product')},
+            {'name': 'Pedidos web', 'url': url_for('main.customer_orders')},
+        ]
+    return Response(json.dumps(data, ensure_ascii=False), mimetype='application/manifest+json')
+
+
+def _slugify(text):
+    import re
+    import unicodedata
+    text = unicodedata.normalize('NFKD', text or '').encode('ascii', 'ignore').decode('ascii')
+    return re.sub(r'[^a-z0-9]+', '-', text.lower()).strip('-') or 'producto'
+
+
+def _absolute_url(url):
+    """Las imágenes subidas al servidor son rutas relativas: para og:image hace falta la URL completa."""
+    if url and url.startswith('/'):
+        return request.url_root.rstrip('/') + url
+    return url
+
+
+def _catalog_product_payload(p, new_cutoff):
+    """Datos de un producto tal como los usa el catálogo público (sin costos internos)."""
+    images = []
+    for img in sorted(p.images, key=lambda i: i.sort_order) if p.images else []:
+        if img.image_url:
+            images.append(_to_direct_image_url(img.image_url))
+    if not images and p.image_url:
+        images.append(_to_direct_image_url(p.image_url))
+    # imagen principal primero, sin duplicados
+    if p.image_url:
+        main_img = _to_direct_image_url(p.image_url)
+        images = [main_img] + [i for i in images if i != main_img]
+    return {
+        'id': p.id,
+        'name': p.name,
+        'slug': _slugify(p.name),
+        'description': (p.description or '').strip(),
+        'category': p.category or 'General',
+        'price': p.public_price,
+        'tiers': p.price_tiers(),
+        'images': images,
+        'thumbs': [_thumb_url(i) for i in images],
+        'colors': p.colors,
+        'video': p.video_url or '',
+        'is_new': bool(p.created_at and p.created_at >= new_cutoff),
+        'url': url_for('main.public_product', product_id=p.id, slug=_slugify(p.name)),
+    }
+
+
 @main.route('/catalogo')
 def public_catalog():
     """Catálogo público para clientes"""
-    products = Product.query.filter_by(visible=True).all()
+    return _render_catalog()
+
+
+@main.route('/catalogo/p/<int:product_id>')
+@main.route('/catalogo/p/<int:product_id>-<slug>')
+def public_product(product_id, slug=None):
+    """Link propio de cada producto: comparte bien en WhatsApp/Instagram (vista previa con la
+    foto del producto) y abre el catálogo con la ficha del producto ya desplegada."""
+    product = Product.query.filter_by(id=product_id, visible=True).first()
+    if not product:
+        return redirect(url_for('main.public_catalog'))
+    return _render_catalog(focus_product=product)
+
+
+def _render_catalog(focus_product=None):
     config = GlobalConfig.get_singleton()
+    products = (Product.query.filter_by(visible=True)
+                .order_by(Product.created_at.desc(), Product.id.desc()).all())
+    new_cutoff = datetime.utcnow() - timedelta(days=21)
+    catalog = [_catalog_product_payload(p, new_cutoff) for p in products]
+    # "Destacados": primero los que tienen foto (el catálogo se ve mucho mejor), después los nuevos
+    catalog.sort(key=lambda item: 0 if item['images'] else 1)
 
+    # Categorías con productos visibles, respetando el orden cargado en el admin
+    counts = {}
+    for item in catalog:
+        counts[item['category']] = counts.get(item['category'], 0) + 1
+    ordered = [c.name for c in Category.query.order_by(Category.id).all() if c.name in counts]
+    ordered += sorted(c for c in counts if c not in ordered)
+    categories = [{'name': c, 'count': counts[c]} for c in ordered]
+
+    try:
+        payment_methods = json.loads(config.payment_methods_json or '[]')
+    except (ValueError, TypeError):
+        payment_methods = []
+
+    max_discount = max((t['discount'] for item in catalog for t in item['tiers']), default=0)
+    hero_products = [item for item in catalog if item['images']][:3]
+
+    focus = None
     og_image = None
-    if config and config.company_logo_url:
-        og_image = _to_direct_image_url(config.company_logo_url)
-    else:
-        first_with_image = next((p for p in products if p.image_url), None)
-        if first_with_image:
-            og_image = _to_direct_image_url(first_with_image.image_url)
+    if focus_product:
+        focus = next((item for item in catalog if item['id'] == focus_product.id), None)
+        if focus and focus['images']:
+            og_image = _absolute_url(focus['images'][0])
+    if not og_image:
+        if config and config.company_logo_url:
+            og_image = _absolute_url(_to_direct_image_url(config.company_logo_url))
+        elif hero_products:
+            og_image = _absolute_url(hero_products[0]['images'][0])
 
-    return render_template('public_catalog.html', products=products, config=config, og_image=og_image)
+    return render_template('public_catalog.html', config=config, catalog=catalog,
+                           categories=categories, payment_methods=payment_methods,
+                           max_discount=max_discount, hero_products=hero_products,
+                           focus=focus, og_image=og_image)
 
 
 @main.route('/robots.txt')
@@ -2205,6 +2558,7 @@ def robots_txt():
         "User-agent: *",
         "Allow: /catalogo",
         "Allow: /cotizar",
+        "Disallow: /seguimiento/",
         "Disallow: /dashboard",
         "Disallow: /inventory",
         "Disallow: /sales",
@@ -2229,6 +2583,8 @@ def sitemap_xml():
         {'loc': url_for('main.public_catalog', _external=True), 'priority': '1.0'},
         {'loc': url_for('main.quote_request_form', _external=True), 'priority': '0.8'},
     ]
+    for p in Product.query.filter_by(visible=True).all():
+        pages.append({'loc': url_for('main.public_product', product_id=p.id, slug=_slugify(p.name), _external=True), 'priority': '0.7'})
     xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for page in pages:
         xml.append(f"  <url><loc>{page['loc']}</loc><priority>{page['priority']}</priority></url>")
@@ -2263,18 +2619,57 @@ def api_customer_orders_create():
         if not data.get('items') or len(data['items']) == 0:
             return jsonify({'error': 'La orden debe tener al menos un item'}), 400
 
+        # Los precios se recalculan acá con los datos reales del producto: nunca se
+        # confía en el precio/total que manda el navegador (se podría manipular).
+        clean_items = []
+        parsed = []
+        for raw in data['items'][:50]:
+            if not isinstance(raw, dict):
+                continue
+            try:
+                product_id = int(raw.get('product_id'))
+                quantity = max(1, min(int(raw.get('quantity', 1)), 9999))
+            except (TypeError, ValueError):
+                continue
+            product = db.session.get(Product, product_id)
+            if not product or not product.visible:
+                continue
+            parsed.append((product, quantity, raw))
+        # El descuento por cantidad se calcula por producto sumando todos sus colores
+        # (3 negros + 3 blancos = 6 unidades del mismo producto).
+        qty_by_product = {}
+        for product, quantity, _raw in parsed:
+            qty_by_product[product.id] = qty_by_product.get(product.id, 0) + quantity
+        for product, quantity, raw in parsed:
+            line = {
+                'product_id': product.id,
+                'name': product.name,
+                'quantity': quantity,
+                'unit_price': product.unit_price_for_quantity(qty_by_product[product.id]),
+            }
+            # Color elegido: sólo se acepta si es uno de los que ofrece el producto
+            wanted = str(raw.get('color') or '').strip().lower()
+            match = next((c['name'] for c in product.colors if c['name'].lower() == wanted), None)
+            if match:
+                line['color'] = match
+            clean_items.append(line)
+        if not clean_items:
+            return jsonify({'error': 'Los productos del carrito ya no están disponibles'}), 400
+        total_amount = round(sum(i['quantity'] * i['unit_price'] for i in clean_items), 2)
+
         # Calcular fecha de expiración (48 horas)
         expires_at = datetime.utcnow() + timedelta(hours=48)
 
         # Crear orden de cliente
         customer_order = CustomerOrder(
-            customer_name=data['customer_name'],
-            customer_phone=data['customer_phone'],
-            customer_email=data.get('customer_email'),
+            customer_name=str(data['customer_name']).strip()[:200],
+            customer_phone=str(data['customer_phone']).strip()[:50],
+            customer_email=(str(data.get('customer_email') or '').strip()[:120] or None),
             status='Pendiente',
             expires_at=expires_at,
-            items_json=json.dumps(data['items']),
-            total_amount=data.get('total_amount', 0),
+            items_json=json.dumps(clean_items),
+            total_amount=total_amount,
+            notes=(str(data.get('notes') or '').strip()[:1000] or None),
             tracking_code=_generate_tracking_code(),
             tracking_status='Recibido'
         )
@@ -2291,7 +2686,9 @@ def api_customer_orders_create():
             'order_id': customer_order.id,
             'expires_at': expires_at.isoformat(),
             'tracking_code': customer_order.tracking_code,
-            'tracking_url': url_for('main.track_order', code=customer_order.tracking_code, _external=True)
+            'tracking_url': url_for('main.track_order', code=customer_order.tracking_code, _external=True),
+            'total_amount': total_amount,
+            'items': clean_items
         }), 201
     except Exception as e:
         db.session.rollback()
@@ -2315,7 +2712,8 @@ def api_customer_orders_list():
         'items': o.items,
         'total_amount': o.total_amount,
         'tracking_code': o.tracking_code,
-        'tracking_status': o.tracking_status
+        'tracking_status': o.tracking_status,
+        'notes': o.notes
     } for o in orders])
 
 
@@ -2453,25 +2851,21 @@ def api_quote_request_delete(quote_id):
 @limiter.limit("15 per 5 minutes", methods=['POST'])
 def login():
     """Página de login"""
+    if current_user.is_authenticated:
+        return redirect(url_for('main.dashboard'))
     if request.method == 'POST':
-        username = request.form.get('username')
-        password = request.form.get('password')
-        
-        print(f"DEBUG: Login attempt - Username: {username}")
-        
+        username = (request.form.get('username') or '').strip()
+        password = request.form.get('password') or ''
+
         user = User.query.filter_by(username=username).first()
-        
-        print(f"DEBUG: User found: {user is not None}")
-        if user:
-            print(f"DEBUG: User username: {user.username}")
-            print(f"DEBUG: Password hash exists: {user.password_hash is not None}")
-        
         if user and user.check_password(password):
-            print(f"DEBUG: Password check successful")
-            login_user(user)
+            login_user(user, remember=bool(request.form.get('remember')))
+            # Volver a la página que pidió login (sólo rutas internas, nunca a otro dominio)
+            next_url = request.args.get('next') or ''
+            if next_url.startswith('/') and not next_url.startswith('//'):
+                return redirect(next_url)
             return redirect(url_for('main.dashboard'))
         else:
-            print(f"DEBUG: Password check failed or user not found")
             flash('Usuario o contraseña incorrectos', 'error')
     
     return render_template('login.html')
@@ -2486,31 +2880,32 @@ def logout():
 
 
 @main.route('/setup', methods=['GET', 'POST'])
+@limiter.limit("10 per hour", methods=['POST'])
 def setup():
-    """Crear usuario admin inicial automáticamente"""
-    try:
-        user_count = User.query.count()
-        print(f"DEBUG: Setup route - User count: {user_count}")
-        
-        if user_count > 0:
-            print(f"DEBUG: Setup route - Users already exist, redirecting to login")
-            return redirect(url_for('main.login'))
-        
-        # Crear usuario admin automáticamente
-        print(f"DEBUG: Setup route - Creating admin user")
-        user = User(username='admin', role='admin', is_first_login=True)
-        user.set_password('1234')
-        db.session.add(user)
-        db.session.commit()
-        
-        print(f"DEBUG: Setup route - Admin user created successfully")
-        flash('Usuario admin creado automáticamente. Usuario: admin, Contraseña: 1234', 'success')
+    """Primer arranque: si todavía no hay usuarios, permite crear el administrador eligiendo
+    usuario y contraseña. (Antes se creaba solo con contraseña "1234", y cualquiera que entrara
+    primero a la web podía usarla.)"""
+    if User.query.count() > 0:
         return redirect(url_for('main.login'))
-    except Exception as e:
-        print(f"DEBUG: Setup route - Error: {e}")
-        db.session.rollback()
-        flash(f'Error al crear usuario admin: {e}', 'error')
-        return redirect(url_for('main.login'))
+    error = None
+    if request.method == 'POST':
+        username = (request.form.get('username') or '').strip()[:80]
+        password = request.form.get('password') or ''
+        if not username:
+            error = 'Elegí un nombre de usuario.'
+        elif len(password) < 6:
+            error = 'La contraseña tiene que tener al menos 6 caracteres.'
+        elif password != request.form.get('password2'):
+            error = 'Las contraseñas no coinciden.'
+        else:
+            user = User(username=username, role='admin')
+            user.set_password(password)
+            db.session.add(user)
+            db.session.commit()
+            login_user(user, remember=True)
+            flash('¡Listo! Tu usuario administrador quedó creado.', 'success')
+            return redirect(url_for('main.config_page'))
+    return render_template('setup.html', error=error)
 
 
 # ==================== REPORTS ====================
@@ -2526,13 +2921,25 @@ def reports():
 @login_required
 def api_reports():
     """API para obtener datos de reportes"""
-    report_type = request.args.get('type', 'daily')
-    period_offset = int(request.args.get('offset', 0))
-    specific_date = request.args.get('date')
-    
+    return jsonify(_build_report(request.args))
+
+
+def _build_report(args):
+    """Calcula el reporte de ventas para el período pedido (lo usan la API y la exportación)."""
+    report_type = args.get('type', 'monthly')
+    try:
+        period_offset = int(args.get('offset', 0))
+    except (TypeError, ValueError):
+        period_offset = 0
+    specific_date = args.get('date')
+
     now = datetime.utcnow()
     if specific_date:
-        now = datetime.strptime(specific_date, '%Y-%m-%d')
+        try:
+            now = datetime.strptime(specific_date, '%Y-%m-%d')
+        except ValueError:
+            pass
+    now = datetime(now.year, now.month, now.day)
     
     # Calculate date range based on report type and offset
     if report_type == 'daily':
@@ -2542,9 +2949,9 @@ def api_reports():
         start_date = now - timedelta(weeks=period_offset)
         start_date = start_date - timedelta(days=start_date.weekday())  # Start of week (Monday)
         end_date = start_date + timedelta(weeks=1)
-    else:  # monthly
-        start_date = now - timedelta(days=period_offset * 30)
-        start_date = datetime(start_date.year, start_date.month, 1)
+    else:  # monthly (aritmética de meses exacta: "3 anteriores" = 3 meses calendario atrás)
+        month_index = now.year * 12 + (now.month - 1) - period_offset
+        start_date = datetime(month_index // 12, month_index % 12 + 1, 1)
         if start_date.month == 12:
             end_date = datetime(start_date.year + 1, 1, 1)
         else:
@@ -2560,7 +2967,7 @@ def api_reports():
     # Calculate totals
     total_revenue = sum(o.total_amount_billed or 0 for o in orders)
     total_orders = len(orders)
-    total_products = sum(len(o.items) for o in orders)
+    total_products = sum(item.quantity for o in orders for item in o.items)
     total_profit = sum(
         sum((item.unit_price_sold - item.unit_production_cost_snapshot) * item.quantity for item in o.items)
         for o in orders
@@ -2583,10 +2990,11 @@ def api_reports():
     
     # Prepare orders data for table
     orders_data = []
-    for order in orders:
+    for order in sorted(orders, key=lambda o: o.date, reverse=True):
         products_list = ', '.join([item.product.name if item.product else 'Unknown' for item in order.items])
         quantity = sum(item.quantity for item in order.items)
         orders_data.append({
+            'id': order.id,
             'date': order.date.isoformat(),
             'customer_name': order.customer.full_name if order.customer else '-',
             'products': products_list,
@@ -2595,7 +3003,9 @@ def api_reports():
             'status': order.status
         })
     
-    return jsonify({
+    return {
+        'start': start_date.strftime('%Y-%m-%d'),
+        'end': (end_date - timedelta(days=1)).strftime('%Y-%m-%d'),
         'total_revenue': total_revenue,
         'total_orders': total_orders,
         'total_products': total_products,
@@ -2609,4 +3019,29 @@ def api_reports():
             'data': [p[1] for p in top_products]
         },
         'orders': orders_data
-    })
+    }
+
+
+@main.route('/api/reports/export')
+@login_required
+def api_reports_export():
+    """Descarga el reporte del período como CSV (se abre directo en Excel / Google Sheets)."""
+    import csv
+    import io
+    data = _build_report(request.args)
+    out = io.StringIO()
+    out.write('\ufeff')  # BOM: Excel reconoce los acentos
+    w = csv.writer(out, delimiter=';')
+    w.writerow(['Reporte de ventas', f"{data['start']} al {data['end']}"])
+    w.writerow(['Ingresos', f"{data['total_revenue']:.2f}".replace('.', ',')])
+    w.writerow(['Ganancia estimada', f"{data['total_profit']:.2f}".replace('.', ',')])
+    w.writerow(['Ventas', data['total_orders']])
+    w.writerow(['Unidades vendidas', data['total_products']])
+    w.writerow([])
+    w.writerow(['#', 'Fecha', 'Cliente', 'Productos', 'Unidades', 'Total', 'Estado'])
+    for o in data['orders']:
+        w.writerow([o['id'], o['date'][:10], o['customer_name'], o['products'], o['quantity'],
+                    f"{o['total']:.2f}".replace('.', ','), o['status']])
+    filename = f"reporte_{data['start']}_{data['end']}.csv"
+    return Response(out.getvalue(), mimetype='text/csv; charset=utf-8',
+                    headers={'Content-Disposition': f'attachment; filename="{filename}"'})

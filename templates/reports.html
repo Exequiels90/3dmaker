@@ -1,271 +1,141 @@
 {% extends "layout.html" %}
 
-{% block title %}{{ _('Reportes - Gestión de Taller 3D') }}{% endblock %}
-
+{% block title %}{{ _('Reportes') }}{% endblock %}
 {% block page_title %}{{ _('Reportes') }}{% endblock %}
 
+{% block extra_css %}
+<style>
+    .filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 22px; }
+    .filters .period-label { font-family: var(--display); font-size: 20px; font-weight: 700; color: var(--ink); margin-right: auto; display: flex; align-items: center; gap: 10px; }
+    .filters .nav-btn { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); display: inline-grid; place-items: center; }
+    .filters .nav-btn:hover { border-color: var(--line-2); }
+    .filters .nav-btn:disabled { opacity: .4; }
+    .filters input[type=date] { width: auto; }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="row">
-    <div class="col-lg-12">
-        <div class="card card-info">
-            <div class="card-header">
-                <h3 class="card-title">
-                    <i class="fas fa-chart-line mr-2"></i> {{ _('Reportes de Ventas y Producción') }}
-                </h3>
-            </div>
-            
-            <div class="card-body">
-                <!-- Report Type Selector -->
-                <div class="row mb-4">
-                    <div class="col-md-3">
-                        <label>{{ _('Tipo de Reporte') }}</label>
-                        <select id="reportType" class="form-control" onchange="updateReport()">
-                            <option value="daily">{{ _('Diario') }}</option>
-                            <option value="weekly">{{ _('Semanal') }}</option>
-                            <option value="monthly">{{ _('Mensual') }}</option>
-                        </select>
-                    </div>
-                    <div class="col-md-3">
-                        <label>{{ _('Período') }}</label>
-                        <select id="periodOffset" class="form-control" onchange="updateReport()">
-                            <option value="0">{{ _('Actual') }}</option>
-                            <option value="1">{{ _('Anterior') }}</option>
-                            <option value="2">{{ _('2 anteriores') }}</option>
-                            <option value="3">{{ _('3 anteriores') }}</option>
-                            <option value="6">{{ _('6 anteriores') }}</option>
-                            <option value="12">{{ _('12 anteriores') }}</option>
-                        </select>
-                    </div>
-                    <div class="col-md-3">
-                        <label>{{ _('Fecha Específica') }}</label>
-                        <input type="date" id="specificDate" class="form-control" onchange="updateReport()">
-                    </div>
-                    <div class="col-md-3">
-                        <label>&nbsp;</label>
-                        <button class="btn btn-primary w-100" onclick="exportReport()">
-                            <i class="fas fa-download mr-2"></i> {{ _('Exportar') }}
-                        </button>
-                    </div>
-                </div>
-                
-                <!-- Summary Cards -->
-                <div class="row mb-4">
-                    <div class="col-md-3">
-                        <div class="card bg-primary">
-                            <div class="card-body">
-                                <h5 class="card-title">{{ _('Ingresos Totales') }}</h5>
-                                <h3 id="totalRevenue">$0</h3>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="card bg-success">
-                            <div class="card-body">
-                                <h5 class="card-title">{{ _('Órdenes') }}</h5>
-                                <h3 id="totalOrders">0</h3>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="card bg-warning">
-                            <div class="card-body">
-                                <h5 class="card-title">{{ _('Productos Vendidos') }}</h5>
-                                <h3 id="totalProducts">0</h3>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="card bg-danger">
-                            <div class="card-body">
-                                <h5 class="card-title">{{ _('Ganancia Estimada') }}</h5>
-                                <h3 id="totalProfit">$0</h3>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Charts -->
-                <div class="row mb-4">
-                    <div class="col-md-6">
-                        <div class="card">
-                            <div class="card-header">
-                                <h5 class="card-title">{{ _('Ingresos por Día') }}</h5>
-                            </div>
-                            <div class="card-body">
-                                <canvas id="revenueChart"></canvas>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="card">
-                            <div class="card-header">
-                                <h5 class="card-title">{{ _('Productos Más Vendidos') }}</h5>
-                            </div>
-                            <div class="card-body">
-                                <canvas id="productsChart"></canvas>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Detailed Table -->
-                <div class="card">
-                    <div class="card-header">
-                        <h5 class="card-title">{{ _('Detalle de Órdenes') }}</h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="table-responsive">
-                            <table class="table table-striped table-hover" id="ordersTable">
-                                <thead>
-                                    <tr>
-                                        <th>{{ _('Fecha') }}</th>
-                                        <th>{{ _('Cliente') }}</th>
-                                        <th>{{ _('Productos') }}</th>
-                                        <th>{{ _('Cantidad') }}</th>
-                                        <th>{{ _('Total') }}</th>
-                                        <th>{{ _('Estado') }}</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="ordersTableBody">
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
+<div class="filters">
+    <div class="period-label">
+        <button type="button" class="nav-btn" id="prevBtn" aria-label="{{ _('Período anterior') }}"><i class="fas fa-chevron-left"></i></button>
+        <span id="periodLabel">—</span>
+        <button type="button" class="nav-btn" id="nextBtn" aria-label="{{ _('Período siguiente') }}"><i class="fas fa-chevron-right"></i></button>
+    </div>
+    <div class="seg" id="typeSeg">
+        <button type="button" data-type="daily">{{ _('Día') }}</button>
+        <button type="button" data-type="weekly">{{ _('Semana') }}</button>
+        <button type="button" data-type="monthly" class="active">{{ _('Mes') }}</button>
+    </div>
+    <input type="date" id="specificDate" class="form-control" aria-label="{{ _('Fecha de referencia') }}">
+    <button class="btn btn-primary" id="exportBtn"><i class="fas fa-file-arrow-down"></i> {{ _('Exportar CSV') }}</button>
+</div>
+
+<div class="row g-3 mb-1">
+    <div class="col-xl-3 col-md-6"><div class="kpi hero"><div class="kpi-top"><span class="kpi-label">{{ _('Ingresos') }}</span><span class="kpi-ic"><i class="fas fa-sack-dollar"></i></span></div><div class="kpi-value" id="totalRevenue">—</div><div class="kpi-foot" id="revenueFoot">&nbsp;</div></div></div>
+    <div class="col-xl-3 col-md-6"><div class="kpi"><div class="kpi-top"><span class="kpi-label">{{ _('Ganancia estimada') }}</span><span class="kpi-ic green"><i class="fas fa-chart-pie"></i></span></div><div class="kpi-value" id="totalProfit">—</div><div class="kpi-foot" id="profitFoot">{{ _('Precio de venta − costo de producción') }}</div></div></div>
+    <div class="col-xl-3 col-md-6"><div class="kpi"><div class="kpi-top"><span class="kpi-label">{{ _('Ventas') }}</span><span class="kpi-ic violet"><i class="fas fa-bag-shopping"></i></span></div><div class="kpi-value" id="totalOrders">—</div><div class="kpi-foot" id="ticketFoot">&nbsp;</div></div></div>
+    <div class="col-xl-3 col-md-6"><div class="kpi"><div class="kpi-top"><span class="kpi-label">{{ _('Unidades vendidas') }}</span><span class="kpi-ic amber"><i class="fas fa-cubes"></i></span></div><div class="kpi-value" id="totalProducts">—</div><div class="kpi-foot">{{ _('Piezas entregadas o en curso') }}</div></div></div>
+</div>
+
+<div class="row g-3">
+    <div class="col-xl-7">
+        <div class="card h-100 mb-0">
+            <div class="card-header border-0"><h3 class="card-title">{{ _('Ingresos por día') }}</h3></div>
+            <div class="card-body pt-2"><div class="chart-box"><canvas id="revenueChart"></canvas></div></div>
+        </div>
+    </div>
+    <div class="col-xl-5">
+        <div class="card h-100 mb-0">
+            <div class="card-header border-0"><h3 class="card-title">{{ _('Productos más vendidos') }}</h3></div>
+            <div class="card-body pt-2"><div class="chart-box"><canvas id="productsChart"></canvas></div></div>
         </div>
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<div class="card mt-3">
+    <div class="card-header"><h3 class="card-title"><i class="fas fa-list"></i> {{ _('Detalle de ventas') }}</h3><div class="card-tools"><span class="small text-muted" id="tableCount"></span></div></div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover" id="ordersTable">
+                <thead><tr><th>#</th><th>{{ _('Fecha') }}</th><th>{{ _('Cliente') }}</th><th>{{ _('Productos') }}</th><th class="text-end">{{ _('Unid.') }}</th><th class="text-end">{{ _('Total') }}</th><th>{{ _('Estado') }}</th></tr></thead>
+                <tbody id="ordersTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
 <script>
-let revenueChart = null;
-let productsChart = null;
+(function () {
+    const STATUS = { Pending: ['{{ _("Pendiente") }}', 'bg-warning'], 'In Production': ['{{ _("En producción") }}', 'bg-primary'], Ready: ['{{ _("Listo") }}', 'bg-info'], Delivered: ['{{ _("Entregado") }}', 'bg-success'], Cancelled: ['{{ _("Cancelado") }}', 'bg-secondary'] };
+    const LANG = {{ current_lang|tojson }};
+    const LOC = LANG === 'es' ? 'es-AR' : 'en-US';
+    const MONTHS = LANG === 'es' ? ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'] : ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const state = { type: 'monthly', offset: 0, date: new Date().toISOString().slice(0, 10) };
+    let revenueChart = null, productsChart = null;
+    const dateInput = document.getElementById('specificDate');
+    dateInput.value = state.date;
 
-document.addEventListener('DOMContentLoaded', function() {
-    // Set default date to today
-    document.getElementById('specificDate').valueAsDate = new Date();
-    updateReport();
-});
-
-function updateReport() {
-    const reportType = document.getElementById('reportType').value;
-    const periodOffset = parseInt(document.getElementById('periodOffset').value);
-    const specificDate = document.getElementById('specificDate').value;
-    
-    fetch('/api/reports?' + new URLSearchParams({
-        type: reportType,
-        offset: periodOffset,
-        date: specificDate
-    }))
-    .then(response => response.json())
-    .then(data => {
-        updateSummaryCards(data);
-        updateCharts(data);
-        updateTable(data.orders);
-    })
-    .catch(error => console.error('Error fetching report:', error));
-}
-
-function updateSummaryCards(data) {
-    document.getElementById('totalRevenue').textContent = '$' + (data.total_revenue || 0).toFixed(2);
-    document.getElementById('totalOrders').textContent = data.total_orders || 0;
-    document.getElementById('totalProducts').textContent = data.total_products || 0;
-    document.getElementById('totalProfit').textContent = '$' + (data.total_profit || 0).toFixed(2);
-}
-
-function updateCharts(data) {
-    // Revenue Chart
-    const revenueCtx = document.getElementById('revenueChart').getContext('2d');
-    if (revenueChart) {
-        revenueChart.destroy();
+    const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+    const fmtDay = d => d.toLocaleDateString(LOC, { day: 'numeric', month: 'short' });
+    function label(data) {
+        const s = parse(data.start), e = parse(data.end);
+        if (state.type === 'daily') return s.toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' });
+        if (state.type === 'weekly') return `${fmtDay(s)} – ${fmtDay(e)}`;
+        return `${MONTHS[s.getMonth()][0].toUpperCase() + MONTHS[s.getMonth()].slice(1)} ${s.getFullYear()}`;
     }
-    revenueChart = new Chart(revenueCtx, {
-        type: 'line',
-        data: {
-            labels: data.revenue_by_day.labels || [],
-            datasets: [{
-                label: '{{ _('Ingresos') }}',
-                data: data.revenue_by_day.data || [],
-                borderColor: '#007bff',
-                backgroundColor: 'rgba(0, 123, 255, 0.1)',
-                fill: true
-            }]
-        },
-        options: {
-            responsive: true,
-            scales: {
-                y: {
-                    beginAtZero: true
-                }
-            }
-        }
-    });
-    
-    // Products Chart
-    const productsCtx = document.getElementById('productsChart').getContext('2d');
-    if (productsChart) {
-        productsChart.destroy();
+    const qs = () => new URLSearchParams({ type: state.type, offset: state.offset, date: state.date });
+
+    function load() {
+        document.getElementById('nextBtn').disabled = state.offset <= 0;
+        fetch('/api/reports?' + qs()).then(r => r.json()).then(render).catch(() => adminToast('{{ _("No se pudo cargar el reporte") }}', 'error'));
     }
-    productsChart = new Chart(productsCtx, {
-        type: 'bar',
-        data: {
-            labels: data.top_products.labels || [],
-            datasets: [{
-                label: '{{ _('Cantidad') }}',
-                data: data.top_products.data || [],
-                backgroundColor: '#28a745'
-            }]
-        },
-        options: {
-            responsive: true,
-            scales: {
-                y: {
-                    beginAtZero: true
-                }
-            }
-        }
-    });
-}
 
-function updateTable(orders) {
-    const tbody = document.getElementById('ordersTableBody');
-    tbody.innerHTML = '';
-    
-    orders.forEach(order => {
-        const row = document.createElement('tr');
-        row.innerHTML = `
-            <td>${new Date(order.date).toLocaleDateString()}</td>
-            <td>${order.customer_name || '-'}</td>
-            <td>${order.products || '-'}</td>
-            <td>${order.quantity || 0}</td>
-            <td>$${(order.total || 0).toFixed(2)}</td>
-            <td><span class="badge badge-${getStatusClass(order.status)}">${order.status}</span></td>
-        `;
-        tbody.appendChild(row);
-    });
-}
+    function render(d) {
+        document.getElementById('periodLabel').textContent = label(d);
+        document.getElementById('totalRevenue').textContent = fmtMoney(d.total_revenue);
+        document.getElementById('totalProfit').textContent = fmtMoney(d.total_profit);
+        document.getElementById('totalOrders').textContent = d.total_orders;
+        document.getElementById('totalProducts').textContent = d.total_products;
+        document.getElementById('ticketFoot').innerHTML = d.total_orders ? `{{ _("Ticket promedio") }} <strong style="color:var(--ink)">${fmtMoney(d.total_revenue / d.total_orders)}</strong>` : '&nbsp;';
+        document.getElementById('revenueFoot').textContent = d.total_revenue ? `${Math.round(d.total_profit / d.total_revenue * 100)}% {{ _("de margen") }}` : '{{ _("Sin ventas en el período") }}';
 
-function getStatusClass(status) {
-    switch(status) {
-        case 'Completed': return 'success';
-        case 'In Production': return 'warning';
-        case 'Pending': return 'info';
-        case 'Cancelled': return 'danger';
-        default: return 'secondary';
+        const labels = d.revenue_by_day.labels.map(l => fmtDay(parse(l)));
+        if (revenueChart) revenueChart.destroy();
+        const ctx = document.getElementById('revenueChart').getContext('2d');
+        const g = ctx.createLinearGradient(0, 0, 0, 300); g.addColorStop(0, 'rgba(77,94,240,.22)'); g.addColorStop(1, 'rgba(77,94,240,0)');
+        revenueChart = new Chart(ctx, {
+            type: labels.length > 1 ? 'line' : 'bar',
+            data: { labels, datasets: [{ label: '{{ _("Ingresos") }}', data: d.revenue_by_day.data, borderColor: '#4d5ef0', backgroundColor: labels.length > 1 ? g : '#4d5ef0', fill: true, pointRadius: 3, pointBackgroundColor: '#fff', pointBorderColor: '#4d5ef0', pointBorderWidth: 2, barThickness: 40 }] },
+            options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ' ' + fmtMoney(c.parsed.y) } } }, scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: '#f0f1f5' }, ticks: { callback: v => fmtMoney(v), maxTicksLimit: 6 } } } }
+        });
+
+        if (productsChart) productsChart.destroy();
+        productsChart = new Chart(document.getElementById('productsChart'), {
+            type: 'bar',
+            data: { labels: d.top_products.labels, datasets: [{ label: '{{ _("Unidades") }}', data: d.top_products.data, backgroundColor: d.top_products.data.map((_, i) => i === 0 ? '#22c3d3' : 'rgba(34,195,211,.4)'), barThickness: 14 }] },
+            options: { indexAxis: 'y', maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#f0f1f5' } }, y: { grid: { display: false }, ticks: { color: '#12141f' } } } }
+        });
+
+        const tbody = document.getElementById('ordersTableBody');
+        document.getElementById('tableCount').textContent = `${d.orders.length} {{ _("ventas") }}`;
+        tbody.innerHTML = d.orders.length ? d.orders.map(o => {
+            const st = STATUS[o.status] || [o.status, 'bg-secondary'];
+            return `<tr><td class="text-muted">#${o.id}</td><td style="white-space:nowrap">${new Date(o.date).toLocaleDateString(LOC)}</td><td style="font-weight:600;color:var(--ink)">${esc(o.customer_name)}</td><td class="text-muted" style="max-width:340px">${esc(o.products)}</td><td class="text-end">${o.quantity}</td><td class="text-end"><strong>${fmtMoney(o.total)}</strong></td><td><span class="badge ${st[1]}">${st[0]}</span></td></tr>`;
+        }).join('') : `<tr><td colspan="7"><div class="empty-state"><div class="ic"><i class="fas fa-calendar-xmark"></i></div><strong>{{ _("Sin ventas en este período") }}</strong>{{ _("Probá con otro rango de fechas.") }}</div></td></tr>`;
     }
-}
 
-function exportReport() {
-    const reportType = document.getElementById('reportType').value;
-    const periodOffset = parseInt(document.getElementById('periodOffset').value);
-    const specificDate = document.getElementById('specificDate').value;
-    
-    window.location.href = '/api/reports/export?' + new URLSearchParams({
-        type: reportType,
-        offset: periodOffset,
-        date: specificDate
-    });
-}
+    document.querySelectorAll('#typeSeg button').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('#typeSeg button').forEach(x => x.classList.toggle('active', x === b));
+        state.type = b.dataset.type; state.offset = 0; load();
+    }));
+    document.getElementById('prevBtn').addEventListener('click', () => { state.offset++; load(); });
+    document.getElementById('nextBtn').addEventListener('click', () => { if (state.offset > 0) { state.offset--; load(); } });
+    dateInput.addEventListener('change', () => { state.date = dateInput.value || new Date().toISOString().slice(0, 10); state.offset = 0; load(); });
+    document.getElementById('exportBtn').addEventListener('click', () => { window.location.href = '/api/reports/export?' + qs(); });
+    load();
+})();
 </script>
 {% endblock %}
